@@ -54,8 +54,10 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     const l = (await call('GET', '/api/data', null, b)).j.data.likes; assert.deepStrictEqual(l.map((x) => x.id), ['g2__bob']);
   });
   await t('이벤트 코인은 한 번만, 끝난 이벤트는 못 받음', async () => {
-    assert.strictEqual((await call('POST', '/api/claim-drop', { id: 'launch500' }, b)).s, 200);
-    assert.strictEqual((await call('POST', '/api/claim-drop', { id: 'launch500' }, b)).s, 409);
+    const live = Date.now() < Date.UTC(2026, 11, 14, 23, 59, 59) - 9 * 36e5; // 오픈 기념 이벤트는 12/14 에 끝나요
+    const first = (await call('POST', '/api/claim-drop', { id: 'launch500' }, b)).s;
+    if (live) { assert.strictEqual(first, 200); assert.strictEqual((await call('POST', '/api/claim-drop', { id: 'launch500' }, b)).s, 409); }
+    else assert.ok(first >= 400, '끝난 이벤트는 받을 수 없어요');
     assert.strictEqual((await call('POST', '/api/doc', { col: 'drops', data: { coins: 5, title: 'x' } }, b)).s, 403);
     assert.strictEqual((await call('POST', '/api/doc', { col: 'drops', id: 'd1', data: { coins: 20, title: '이벤트', end: Date.now() + 1e6 } }, admin)).s, 200);
     assert.strictEqual((await call('POST', '/api/claim-drop', { id: 'd1' }, b)).s, 200);
