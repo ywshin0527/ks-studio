@@ -1,7 +1,7 @@
 'use strict';
 // 서버 규칙 자동 점검: STORE=memory 로 서버를 띄우고 실제 요청을 보내 봐요.  실행: node test.js
 process.env.STORE = 'memory'; process.env.PORT = '0'; process.env.ADMIN_ID = 'boss'; process.env.ADMIN_PASSWORD = 'adminpw1';
-process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0'; process.env.SUB_ADMINS = 'lk_studio'; // 보조 어드민 기능 시험용
+process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0'; process.env.BATTLE_DAILY = '2'; process.env.WRITE_LIMIT = '2000'; process.env.SUB_ADMINS = 'lk_studio'; // 보조 어드민 기능 시험용
 const assert = require('assert');
 const { boot, server } = require('./server');
 let base, pass = 0;
@@ -122,12 +122,12 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
   });
   await t('아이템 상점: 값, 보관, 코드 만들기, 한 번만 쓰는 코드', async () => {
     const eve = (await call('POST', '/api/signup', { id: 'eve', pw: 'pw1234' })).j.token;
-    await call('POST', '/api/admin/give', { id: 'eve', coins: 500 }, admin); // 100 + 500 = 600
+    await call('POST', '/api/admin/give', { id: 'eve', coins: 1400 }, admin); // 100 + 1400 = 1500
     assert.strictEqual((await call('POST', '/api/shop-buy', { item: 'skincase' })).s, 401);
     assert.strictEqual((await call('POST', '/api/shop-buy', { item: 'nope' }, eve)).s, 400);
     assert.strictEqual((await call('POST', '/api/shop-buy', { item: 'ticket', qty: 99 }, eve)).s, 400);
-    const r = await call('POST', '/api/shop-buy', { item: 'skincase', qty: 2 }, eve); assert.strictEqual(r.s, 200); assert.strictEqual(r.j.coins, 200); assert.strictEqual(r.j.count, 2);
-    const r2 = await call('POST', '/api/shop-buy', { item: 'ticket_ltd', qty: 2 }, eve); assert.strictEqual(r2.j.coins, 0);
+    const r = await call('POST', '/api/shop-buy', { item: 'skincase', qty: 2 }, eve); assert.strictEqual(r.s, 200); assert.strictEqual(r.j.coins, 500); assert.strictEqual(r.j.count, 2); // 스킨 케이스 500
+    const r2 = await call('POST', '/api/shop-buy', { item: 'ticket_ltd', qty: 2 }, eve); assert.strictEqual(r2.j.coins, 0); // 한정 티켓 250
     assert.strictEqual((await call('POST', '/api/shop-buy', { item: 'ticket' }, eve)).s, 400); // 스타더스트 부족
     assert.strictEqual((await call('POST', '/api/item-code', { item: 'ticket' }, eve)).s, 400); // 가진 게 없어요
     const c = await call('POST', '/api/item-code', { item: 'skincase' }, eve); assert.strictEqual(c.s, 200); assert.ok(/^KS-[0-9A-F]{10}$/.test(c.j.code));
@@ -136,6 +136,26 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/voucher/redeem', { code: c.j.code })).s, 409);
     assert.strictEqual((await call('POST', '/api/voucher/redeem', { code: 'KS-NOPE' })).s, 404);
     const snap = await call('GET', '/api/data', null, eve); assert.strictEqual(snap.j.data.wallets.find((w) => w.id === 'eve').items.skincase, 1);
+  });
+  await t('마스코트 배틀: 시작, 판정, 하루 보상 제한, 다른 사람 마스코트', async () => {
+    const fy = (await call('POST', '/api/signup', { id: 'fay', pw: 'pw1234' })).j.token, gus = (await call('POST', '/api/signup', { id: 'gus', pw: 'pw1234' })).j.token;
+    assert.strictEqual((await call('POST', '/api/battle/start', {})).s, 401);
+    assert.strictEqual((await call('POST', '/api/battle/start', {}, fy)).s, 400); // 마스코트 없음
+    await call('POST', '/api/mascot', { id: 'bulbul' }, fy); await call('POST', '/api/mascot', { id: 'malang' }, gus);
+    const op = await call('GET', '/api/battle/opponents', null, fy); assert.ok(op.j.list.some((x) => x.id === 'gus')); assert.ok(!op.j.list.some((x) => x.id === 'fay'));
+    assert.strictEqual((await call('POST', '/api/battle/start', { mode: 'player', uid: 'fay' }, fy)).s, 404); // 나 자신은 안 돼요
+    let wins = 0, rewarded = 0, before = (await call('GET', '/api/data', null, fy)).j.data.wallets.find((w) => w.id === 'fay').coins;
+    for (let g = 0; g < 8 && rewarded < 3; g++) {
+      const st = await call('POST', '/api/battle/start', g % 2 ? { mode: 'player', uid: 'gus' } : { level: 'easy' }, fy); assert.strictEqual(st.s, 200); assert.strictEqual(st.j.me.moves.length, 4);
+      let r, n = 0; do { r = await call('POST', '/api/battle/move', { id: st.j.id, move: n % 5 === 4 ? 3 : 2 }, fy); if (r.s === 400) r = await call('POST', '/api/battle/move', { id: st.j.id, move: 1 }, fy); assert.strictEqual(r.s, 200); n++; } while (!r.j.over && n < 80);
+      assert.ok(r.j.over); if (r.j.win) { wins++; if (r.j.reward) rewarded++; else assert.ok(r.j.capped); }
+      assert.strictEqual((await call('POST', '/api/battle/move', { id: st.j.id, move: 1 }, fy)).s, 404); // 끝난 배틀은 사라져요
+    }
+    const after = (await call('GET', '/api/data', null, fy)).j.data.wallets.find((w) => w.id === 'fay');
+    assert.ok(rewarded <= 2, '하루 보상 제한'); assert.strictEqual(after.bw, wins); assert.ok(after.coins >= before);
+    const st2 = await call('POST', '/api/battle/start', { level: 'normal' }, fy);
+    assert.strictEqual((await call('POST', '/api/battle/move', { id: st2.j.id, move: 1 }, gus)).s, 404); // 남의 배틀은 못 건드려요
+    assert.strictEqual((await call('POST', '/api/battle/move', { id: st2.j.id, move: 9 }, fy)).s, 400);
   });
   await t('보조 어드민(lk_studio): 어드민 기능은 쓰되 이벤트·백업 불러오기는 못 함', async () => {
     const lk = (await call('POST', '/api/signup', { id: 'lk_studio', pw: 'pw1234' })).j.token;

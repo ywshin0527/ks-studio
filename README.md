@@ -55,4 +55,4 @@ const r = await fetch("https://ksstudio-server.onrender.com/api/voucher/redeem",
 // 실패: { ok:false, error:"이미 쓴 코드예요" }  (없는 코드 404, 이미 사용 409, 기간 지남 410)
 ```
 
-가격: 스킨 케이스 200 · CATWAR 한정 뽑기 티켓 100 · 일반 뽑기 티켓 30 (스타더스트, 1개당)
+가격: 스킨 케이스 500 · CATWAR 한정 뽑기 티켓 250 · 일반 뽑기 티켓 80 (스타더스트, 1개당)

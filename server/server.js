@@ -93,11 +93,62 @@ const FOODS = {
 const FULL_HOURS = 10, FULL_BLOCK = 80;            // 배부름 100 → 0 까지 10시간, 80 이상이면 더 못 먹어요
 const BOND_GIFT_EVERY = 30;                        // 호감도 30마다 확정 선물
 function fullness(w) { return Math.max(0, (w.fed || 0) - (now() - (w.fedAt || 0)) / 36e5 * (100 / FULL_HOURS)); }
+
+/* ───── 마스코트 배틀 (턴제, 서버가 판정해요) ───── */
+const BT_TYPE = { bulbul: 'fire', coini: 'star', doldol: 'grass', gamdol: 'elec', jjirit: 'elec', banjjak: 'star', malang: 'water', hexa: 'grass' };
+const BT_BASE = { // [체력, 공격, 방어, 속도]
+  bulbul: [90, 16, 9, 12], coini: [105, 12, 12, 10], doldol: [115, 12, 14, 7], gamdol: [95, 14, 10, 13],
+  jjirit: [85, 14, 9, 16], banjjak: [95, 15, 10, 12], malang: [120, 11, 12, 8], hexa: [100, 13, 13, 10],
+};
+const BT_ADV = { fire: ['grass'], grass: ['water', 'elec'], water: ['fire'], elec: ['water'] }; // 앞 속성이 뒤 속성에 강해요
+const BT_MOVES = {
+  fire:  [['불꽃 튀기', 55, 95], ['활활 폭발', 80, 75]], water: [['물총 발사', 55, 95], ['큰 파도', 80, 75]],
+  grass: [['덩굴 채찍', 55, 95], ['잎사귀 폭풍', 80, 75]], elec: [['찌릿 번개', 55, 95], ['벼락 내리치기', 80, 75]],
+  star:  [['별빛 발사', 55, 95], ['유성우', 80, 75]],
+};
+const BT_DAILY = Math.max(0, +process.env.BATTLE_DAILY || 5);
+const BT_REWARD = { easy: 8, normal: 15, hard: 28, player: 15 };
+const BT_NAMES = ['별빛 훈련사', '광산 반장', '번개 소년', '슬라임 장인', '카트 선수', '별지기'];
+const BT = new Map();
+setInterval(() => { const t = now(); for (const [k, b] of BT) if (t - b.t > 15 * 60000) BT.delete(k); }, 60000).unref();
+const btLevel = (w) => Math.min(25, 1 + Math.floor(((w && w.bond) || 0) / 20));
+function btFighter(mid, lv, name) {
+  const b = BT_BASE[mid], k = 1 + 0.04 * (lv - 1);
+  const max = Math.round(b[0] * k);
+  return { mid, name, type: BT_TYPE[mid], lv, hp: max, max, atk: b[1] * k, def: b[2] * k, spd: b[3] * k, heal: 2 };
+}
+const btMove = (f, k) => k === 0 ? ['몸통박치기', 35, 100] : k === 3 ? ['기운 모으기', 0, 100] : BT_MOVES[f.type][k - 1];
+const btPub = (f) => ({ mid: f.mid, name: f.name, type: f.type, lv: f.lv, hp: f.hp, max: f.max, heal: f.heal, moves: [0, 1, 2, 3].map((k) => { const m = btMove(f, k); return { n: m[0], pow: m[1], acc: m[2] }; }) });
+function btAct(a, d, k, side, log) {
+  const m = btMove(a, k), st = () => ({ me: side === 'me' ? a.hp : d.hp, foe: side === 'me' ? d.hp : a.hp });
+  if (k === 3) {
+    if (a.heal <= 0) { log.push({ s: side, t: a.name + '은(는) 더 이상 기운을 모을 수 없어요!' }); return; }
+    a.heal--; const h = Math.round(a.max * 0.35); a.hp = Math.min(a.max, a.hp + h);
+    log.push(Object.assign({ s: side, t: a.name + '의 ' + m[0] + '! 체력 +' + h, heal: h }, st())); return;
+  }
+  if (Math.random() * 100 >= m[2]) { log.push({ s: side, t: a.name + '의 ' + m[0] + '… 빗나갔어요!', miss: true }); return; }
+  let eff = 1; if ((BT_ADV[a.type] || []).includes(d.type)) eff = 1.6; else if ((BT_ADV[d.type] || []).includes(a.type)) eff = 0.6;
+  const crit = Math.random() < 1 / 12 ? 1.5 : 1;
+  const dmg = Math.max(1, Math.round(m[1] * (a.atk / d.def) * 0.3 * eff * (0.85 + Math.random() * 0.15) * crit));
+  d.hp = Math.max(0, d.hp - dmg);
+  log.push(Object.assign({ s: side, t: a.name + '의 ' + m[0] + '! ' + dmg + ' 피해' + (eff > 1 ? ' · 효과가 굉장했어요!' : eff < 1 ? ' · 효과가 별로예요…' : '') + (crit > 1 ? ' · 급소!' : ''), dmg, eff, crit: crit > 1 }, st()));
+}
+function btAi(f, foe, lvl) {
+  if (f.hp < f.max * 0.35 && f.heal > 0 && Math.random() < 0.6) return 3;
+  if (lvl === 'easy') return Math.floor(Math.random() * 3);
+  let best = 0, bs = -1;
+  for (const k of [0, 1, 2]) {
+    const m = btMove(f, k); let e = 1; if ((BT_ADV[f.type] || []).includes(foe.type)) e = 1.6; else if ((BT_ADV[foe.type] || []).includes(f.type)) e = 0.6;
+    const sc = m[1] * m[2] / 100 * e * (lvl === 'hard' ? 1 : 0.7 + Math.random() * 0.6);
+    if (sc > bs) { bs = sc; best = k; }
+  }
+  return best;
+}
 /* ───── 아이템 상점 (게임 안에서 쓰는 아이템) ───── */
 const ITEMS = {
-  skincase:   { game: 'SHOTTER', n: '스킨 케이스',       cost: 200 },
-  ticket_ltd: { game: 'CATWAR',  n: '한정 뽑기 티켓',    cost: 100 },
-  ticket:     { game: 'CATWAR',  n: '일반 뽑기 티켓',    cost: 30 },
+  skincase:   { game: 'SHOTTER', n: '스킨 케이스',       cost: 500 },
+  ticket_ltd: { game: 'CATWAR',  n: '한정 뽑기 티켓',    cost: 250 },
+  ticket:     { game: 'CATWAR',  n: '일반 뽑기 티켓',    cost: 80 },
 };
 const VOUCHER_MS = 7 * 864e5;
 function newWallet(id) { return { coins: START_COINS, name: id, claims: {} }; }
@@ -349,6 +400,55 @@ async function route(req, method, path, q, body, u, ip) {
     v.used = now(); await store.put('vouchers', code, v);
     return { ok: true, item: v.item, game: it.game, name: it.n, user: v.u };
   }
+  if (method === 'GET' && path === '/api/battle/opponents') {
+    need(); const mine = wallet(u);
+    const all = Object.keys(C.wallets).filter((id) => id !== u && MASCOTS.includes(C.wallets[id].mascot));
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    return ok({ list: all.slice(0, 6).map((id) => { const w = C.wallets[id]; return { id, name: str(w.name, 16) || id, mascot: w.mascot, lv: btLevel(w), win: w.bw || 0 }; }), left: Math.max(0, BT_DAILY - (mine.btDay === kst() ? mine.btN || 0 : 0)), daily: BT_DAILY });
+  }
+  if (method === 'POST' && path === '/api/battle/start') {
+    need(); if (!limit(hits, 'bts|' + u, 30, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    const w = wallet(u); if (!MASCOTS.includes(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
+    const mylv = btLevel(w), me = btFighter(w.mascot, mylv, (str(w.name, 16) || u) + '의 마스코트');
+    let foe, kind;
+    if (body.mode === 'player') {
+      const t = C.wallets[str(body.uid, 30).toLowerCase()]; if (!t || !MASCOTS.includes(t.mascot) || t === w) throw bad('상대를 찾지 못했어요', 404);
+      foe = btFighter(t.mascot, btLevel(t), (str(t.name, 16) || '친구') + '의 마스코트'); kind = 'player';
+    } else {
+      kind = ['easy', 'normal', 'hard'].includes(body.level) ? body.level : 'normal';
+      const mid = MASCOTS[Math.floor(Math.random() * MASCOTS.length)], lv = Math.max(1, Math.min(30, mylv + (kind === 'easy' ? -3 : kind === 'hard' ? 4 : 0)));
+      foe = btFighter(mid, lv, 'AI ' + BT_NAMES[Math.floor(Math.random() * BT_NAMES.length)] + '의 마스코트');
+    }
+    const id = rid(); BT.set(id, { id, u, t: now(), me, foe, kind, over: false, turn: 0 });
+    const day = w.btDay === kst() ? w.btN || 0 : 0;
+    return ok({ id, me: btPub(me), foe: btPub(foe), kind, left: Math.max(0, BT_DAILY - day), reward: BT_REWARD[kind] });
+  }
+  if (method === 'POST' && path === '/api/battle/move') {
+    need(); if (!limit(hits, 'btm|' + u, 200, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    const b = BT.get(str(body.id, 20)); if (!b || b.u !== u) throw bad('진행 중인 배틀이 없어요', 404);
+    if (b.over) throw bad('이미 끝난 배틀이에요', 409);
+    const k = Math.floor(+body.move); if (!(k >= 0 && k <= 3)) throw bad('없는 기술이에요');
+    if (k === 3 && b.me.heal <= 0) throw bad('기운 모으기를 다 썼어요');
+    b.t = now(); b.turn++;
+    const fk = btAi(b.foe, b.me, b.kind === 'player' ? 'hard' : b.kind), log = [];
+    const meFirst = b.me.spd * (0.9 + Math.random() * 0.2) >= b.foe.spd * (0.9 + Math.random() * 0.2);
+    const order = meFirst ? [['me', b.me, b.foe, k], ['foe', b.foe, b.me, fk]] : [['foe', b.foe, b.me, fk], ['me', b.me, b.foe, k]];
+    for (const [side, a, d, mk] of order) { if (a.hp <= 0 || d.hp <= 0) break; btAct(a, d, mk, side, log); }
+    const res = { log, me: b.me.hp, foe: b.foe.hp, healLeft: b.me.heal, foeHeal: b.foe.heal, over: false };
+    if (b.me.hp <= 0 || b.foe.hp <= 0) {
+      b.over = true; const win = b.foe.hp <= 0, w = wallet(u);
+      res.over = true; res.win = win; res.reward = 0;
+      if (win) {
+        w.bw = (w.bw || 0) + 1;
+        const day = w.btDay === kst() ? w.btN || 0 : 0;
+        if (day < BT_DAILY) { res.reward = BT_REWARD[b.kind]; w.coins += res.reward; w.bond = (w.bond || 0) + 1; w.btDay = kst(); w.btN = day + 1; }
+        else res.capped = true;
+      } else w.bl = (w.bl || 0) + 1;
+      await put('wallets', u, w); res.coins = w.coins; res.bw = w.bw || 0; res.bl = w.bl || 0;
+      res.left = Math.max(0, BT_DAILY - (w.btDay === kst() ? w.btN || 0 : 0)); BT.delete(b.id);
+    }
+    return ok(res);
+  }
   if (method === 'POST' && path === '/api/mascot-feed') {
     need(); if (!limit(hits, 'feed|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
     const f = FOODS[str(body.food, 10)]; if (!f) throw bad('없는 먹이예요');
@@ -440,7 +540,7 @@ const server = http.createServer((req, res) => {
   req.on('data', (c) => { size += c.length; if (size > maxBody) { req.destroy(); } else chunks.push(c); });
   req.on('end', async () => {
     try {
-      if (req.method !== 'GET' && !limit(hits, 'w|' + ip, 120, 60000)) throw bad('요청이 너무 많아요', 429);
+      if (req.method !== 'GET' && !limit(hits, 'w|' + ip, +process.env.WRITE_LIMIT || 120, 60000)) throw bad('요청이 너무 많아요', 429);
       let body = {};
       if (chunks.length) { try { body = JSON.parse(Buffer.concat(chunks).toString()); } catch (e) { throw bad('요청 형식이 올바르지 않아요'); } }
       const auth = req.headers.authorization || '', u = verify(auth.startsWith('Bearer ') ? auth.slice(7) : '');
