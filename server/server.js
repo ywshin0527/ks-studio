@@ -37,7 +37,7 @@ const BOOT = crypto.randomBytes(4).toString('hex');
 const now = () => Date.now();
 const rid = () => now().toString(36) + crypto.randomBytes(3).toString('hex');
 // 보조 어드민: 어드민 기능은 다 쓰지만 이벤트(스타더스트 뿌리기·전체 지급·백업 불러오기)는 못 열어요.
-const SUB_ADMINS = new Set(['lk_studio'].concat((process.env.SUB_ADMINS || '').split(',')).map((s) => s.trim().toLowerCase()).filter((s) => s && !ADMINS.has(s)));
+const SUB_ADMINS = new Set((process.env.SUB_ADMINS || '').split(',').map((s) => s.trim().toLowerCase()).filter((s) => s && !ADMINS.has(s)));
 const isOwner = (u) => !!u && ADMINS.has(u);                 // 전체 권한
 const isAdmin = (u) => !!u && (ADMINS.has(u) || SUB_ADMINS.has(u));
 function kst(d) { const k = new Date((d === undefined ? now() : d) + 9 * 36e5); return k.getUTCFullYear() + '-' + ('0' + (k.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + k.getUTCDate()).slice(-2); }

@@ -1,7 +1,7 @@
 'use strict';
 // 서버 규칙 자동 점검: STORE=memory 로 서버를 띄우고 실제 요청을 보내 봐요.  실행: node test.js
 process.env.STORE = 'memory'; process.env.PORT = '0'; process.env.ADMIN_ID = 'boss'; process.env.ADMIN_PASSWORD = 'adminpw1';
-process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0';
+process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0'; process.env.SUB_ADMINS = 'lk_studio'; // 보조 어드민 기능 시험용
 const assert = require('assert');
 const { boot, server } = require('./server');
 let base, pass = 0;
