@@ -476,7 +476,7 @@ function drawHome(){
   $("officialCards").innerHTML=off.map(card).join("")||'<p class="note">'+(S.q?"찾는 게임이 없어요":"KS STUDIO 게임이 곧 올라와요!")+'</p>';
   var us=S.games.filter(function(g){return !g.official&&matches(g)}).sort(function(a,b){return score(b)-score(a)});
   $("gameCards").innerHTML=us.map(card).join("")||'<p class="note">'+(S.q?"찾는 게임이 없어요":"아직 올라온 게임이 없어요. 첫 번째로 올려 보세요!")+'</p>';
-  $("mineCards").innerHTML='<a class="card" href="#" data-kart><div class="thumb" style="background:linear-gradient(135deg,#ff7a59,#8b5cf6)">🏎️<span class="tag">클리어 <i class=ci></i> +10</span></div><b>카트 레이스</b><small>3등 안에 들면 맵 클리어!</small></a>'+S.mines.map(function(m){
+  $("mineCards").innerHTML='<a class="card" href="#" data-kart><div class="thumb" style="background:linear-gradient(135deg,#ff7a59,#8b5cf6)">🏎️<span class="tag">하루 1번 <i class=ci></i> +10</span></div><b>카트 레이스</b><small>3등 안에 들면 맵 클리어!</small></a>'+S.mines.map(function(m){
     var done=w.claims&&w.claims[m.id]===today();
     return '<div><a class="card" href="'+esc(/^https:\/\//.test(m.url)?m.url:"#")+'" target="_blank" rel="noopener noreferrer"><div class="thumb" style="background:linear-gradient(135deg,hsl('+hue(m.name)+',55%,45%),hsl('+((hue(m.name)+50)%360)+',55%,25%))">⛏<span class="tag">'+(done?"✅ 오늘 완료":"<i class=ci></i> +"+m.coins)+'</span></div><b>'+esc(m.name)+'</b><small>'+esc(m.sub)+'</small></a><div class="uc-act"><button data-claim="'+esc(m.id)+'"><i class=ci></i> 오늘 보상 받기</button></div></div>';
   }).join("");
@@ -780,7 +780,7 @@ async function claimMine(id){
   if(w.claims[id]===today())return toast("오늘은 이미 받았어요. 내일 또 오세요!");
   try{var j=await Store.call("/api/claim-mine",{id:id});toast("⛏ +"+(j.coins+j.bonus)+" 스타더스트!"+(j.bonus?" (연속 "+j.streak+"일 보너스 +"+j.bonus+")":""))}catch(e){toast("❌ "+e.message)}
 }
-window.KS_API={loggedIn:function(){return !!S.uid},reward:async function(n){if(!S.uid)return false;try{var j=await Store.call("/api/reward",{n:n});if(j.bonus)toast("🔥 연속 "+j.streak+"일 보너스 +"+j.bonus+" 스타더스트!");drawMiner();return true}catch(e){return false}}};
+window.KS_API={loggedIn:function(){return !!S.uid},reward:async function(n){if(!S.uid)return false;try{var j=await Store.call("/api/reward",{n:n});if(j.bonus)toast("🔥 연속 "+j.streak+"일 보너스 +"+j.bonus+" 스타더스트!");drawMiner();return true}catch(e){return /오늘/.test(e.message||"")?"done":false}}};
 async function exportBackup(){
   try{var j=await Store.get("/api/admin/export");var b=new Blob([JSON.stringify(j.docs)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ksstudio-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("⬇ 백업을 내려받았어요 ("+j.docs.length+"개)")}catch(e){toast("❌ "+e.message)}
 }
@@ -992,7 +992,7 @@ function mascotSVG(m){return SPF[m.sp]?SPF[m.sp]():""}
 function masTone(m,t){return t+" "+m.cp}
 function masTopics(){return [
  {k:"스타더스트",t:"스타더스트는 KS STUDIO 광장 안에서만 쓰는 별가루 화폐예요. 가입하면 "+START_COINS+"개를 주고, 스타더스트 이벤트와 별 광산에서 더 모을 수 있어요."},
- {k:"별 광산",t:"별 광산에서 게임을 깨면 스타더스트를 받아요. 카트 레이스는 3등 안에 들면 +10! 연속으로 채굴하면 보너스가 붙고(최대 +5), 채굴량이 쌓이면 "+TIERS.map(function(x){return x.i}).join("→")+" 순서로 광부 등급이 올라가요."},
+ {k:"별 광산",t:"별 광산에서 게임을 깨면 스타더스트를 받아요. 카트 레이스는 3등 안에 들면 +10(하루 한 번)! 연속으로 채굴하면 보너스가 붙고(최대 +5), 채굴량이 쌓이면 "+TIERS.map(function(x){return x.i}).join("→")+" 순서로 광부 등급이 올라가요."},
  {k:"게임 올리기",t:"플레이어 게임의 '게임 올리기' 버튼으로 내 게임 링크를 올릴 수 있어요. 올라온 게임은 새 창에서 열리고, 플레이와 좋아요가 많으면 순위가 올라가요."},
  {k:"소식·이야기",t:"소식·이야기에서 글과 댓글을 쓸 수 있어요. 스타더스트 이벤트가 열리면 '받기' 버튼으로 스타더스트를 가져가요. 기간이 끝나면 못 받으니 서둘러요!"},
  {k:"오리지널",t:"ORIGINALS는 KS STUDIO가 직접 만든 공식 게임이에요. 카드를 누르면 설명이 나오고, 플레이 버튼으로 새 창에서 열려요."},
@@ -1839,8 +1839,14 @@ function stepKart(k,dt,inp,M){
   if(k.v>max)k.v=Math.max(max,k.v-ACC*2.2*dt);
   if(k.v<-70)k.v=-70;
   k.a+=inp.st*TURN*dt*Math.min(1,Math.abs(k.v)/80)*(k.v<0?-1:1)*(1-.25*Math.min(1,k.v/MAXV));
-  k.x+=Math.cos(k.a)*k.v*dt;k.y+=Math.sin(k.a)*k.v*dt;k.boost-=dt;
-  k.x=clamp(k.x,6,TS-6);k.y=clamp(k.y,6,TS-6);
+  var ox=k.x,oy=k.y,nx=k.x+Math.cos(k.a)*k.v*dt,ny=k.y+Math.sin(k.a)*k.v*dt;k.boost-=dt;
+  /* 투명벽: 도로 바깥으로는 못 나가요. 벽에 닿으면 벽을 따라 미끄러지고 속도가 줄어요 */
+  if(terr(M,ox,oy)!==0&&terr(M,nx,ny)===0){
+    if(terr(M,nx,oy)!==0){ny=oy;k.v*=1-1.4*dt}
+    else if(terr(M,ox,ny)!==0){nx=ox;k.v*=1-1.4*dt}
+    else{nx=ox;ny=oy;k.v*=.5}
+  }
+  k.x=clamp(nx,6,TS-6);k.y=clamp(ny,6,TS-6);
 }
 function aiInput(k,M,pProg){
   var N=M.N,tgt=M.cl[(k.idx+16)%N],tn=M.cl[(k.idx+17)%N],dx=tn[0]-tgt[0],dy=tn[1]-tgt[1],l=Math.hypot(dx,dy)||1,tx=tgt[0]-dy/l*k.off,ty=tgt[1]+dx/l*k.off;
@@ -1895,7 +1901,7 @@ function finish(){
   var clear=place<=CLEAR_PLACE;
   S.res={place:place,clear:clear,rank:rank,time:S.t,coin:"none"};
   if(clear){
-    if(api&&api.loggedIn&&api.loggedIn()){S.res.coin="pending";Promise.resolve(api.reward(REWARD)).then(function(ok){S.res.coin=ok?"ok":"fail";showResult()})}
+    if(api&&api.loggedIn&&api.loggedIn()){S.res.coin="pending";Promise.resolve(api.reward(REWARD)).then(function(ok){S.res.coin=ok==="done"?"done":ok?"ok":"fail";showResult()})}
     else S.res.coin="login";
   }
   setTimeout(showResult,1200);
@@ -2041,7 +2047,7 @@ function preview(i){var M=buildMap(MAPS[i]);var c=document.createElement("canvas
 function menu(){
   S=null;
   var logged=api&&api.loggedIn&&api.loggedIn();
-  var p=panel('<h2>🏎️ 카트 레이스</h2><div style="color:#a49ec8">6대가 3바퀴를 달려요. <b style="color:#ffd54f">3등 안에 들면 맵 클리어 → <i class=ci></i> '+REWARD+' 스타더스트!</b> (클리어할 때마다 받아요)</div>'+
+  var p=panel('<h2>🏎️ 카트 레이스</h2><div style="color:#a49ec8">6대가 3바퀴를 달려요. <b style="color:#ffd54f">3등 안에 들면 맵 클리어 → <i class=ci></i> '+REWARD+' 스타더스트!</b> (<b>하루에 한 번</b>만 받아요 · 연습은 얼마든지!)</div>'+
     (logged?"":'<div style="color:#ffb74d">⚠ 로그인하지 않았어요. 로그인해야 스타더스트를 받아요.</div>')+
     '<div class="kt-maps">'+MAPS.map(function(m,i){return '<button class="kt-map" data-i="'+i+'"><img src="'+preview(i)+'" alt=""><b>'+m.emoji+' '+m.name+'</b><small>'+m.desc+'</small></button>'}).join("")+'</div>'+
     '<small style="color:#a49ec8">자동 가속! ← → 핸들 · ↓/스페이스 브레이크 · 핸들 보조가 트랙을 따라가게 도와줘요 (터치는 왼쪽 조이스틱 + 오른쪽 GO · 브레이크 버튼) · 주황 화살표 판은 부스트!</small>');
@@ -2050,7 +2056,7 @@ function menu(){
 function start(i){hidePanel();newRace(i);cur.map=i}
 function showResult(){
   if(!S||!S.res)return;var r=S.res;
-  var coinMsg=r.clear?(r.coin==="ok"?'<div style="color:#69f0ae;font-weight:800"><i class=ci></i> +'+REWARD+' 스타더스트를 받았어요!</div>':r.coin==="pending"?'<div><i class=ci></i> 스타더스트 저장 중…</div>':r.coin==="login"?'<div style="color:#ffb74d">로그인하면 <i class=ci></i> '+REWARD+' 스타더스트를 받을 수 있어요</div>':'<div style="color:#ff8a80">스타더스트를 저장하지 못했어요</div>'):'<div style="color:#a49ec8">3등 안에 들어야 클리어예요. 다시 도전해요!</div>';
+  var coinMsg=r.clear?(r.coin==="ok"?'<div style="color:#69f0ae;font-weight:800"><i class=ci></i> +'+REWARD+' 스타더스트를 받았어요!</div>':r.coin==="done"?'<div style="color:#ffb74d">오늘 카트 보상은 이미 받았어요 (하루 한 번) · 내일 또 도전해요!</div>':r.coin==="pending"?'<div><i class=ci></i> 스타더스트 저장 중…</div>':r.coin==="login"?'<div style="color:#ffb74d">로그인하면 <i class=ci></i> '+REWARD+' 스타더스트를 받을 수 있어요</div>':'<div style="color:#ff8a80">스타더스트를 저장하지 못했어요</div>'):'<div style="color:#a49ec8">3등 안에 들어야 클리어예요. 다시 도전해요!</div>';
   var p=panel('<h2>'+(r.clear?"🏆 맵 클리어! "+r.place+"등":"🏁 "+r.place+"등")+'</h2>'+coinMsg+'<div class="kt-rank">'+r.rank.map(function(k,i){return '<div class="'+(k.pl?"me":"")+'"><b>'+(i+1)+'</b><span style="color:'+k.col+'">●</span><span style="flex:1">'+k.n+'</span>'+(k.fin?'<small>'+((k.finT/60)|0)+':'+('0'+(k.finT%60).toFixed(1)).slice(-4)+'</small>':'<small>—</small>')+'</div>'}).join("")+'</div>'+
     '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="kt-b" id="ktAgain">🔁 다시 달리기</button><button class="kt-g" id="ktMaps">🗺 맵 고르기</button><button class="kt-g" id="ktOut">나가기</button></div>');
   document.getElementById("ktAgain").onclick=function(){start(S.mi)};

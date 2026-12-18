@@ -67,10 +67,11 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     const r = await call('POST', '/api/claim-mine', { id: 'm1' }, a); assert.strictEqual(r.s, 200); assert.strictEqual(r.j.bonus, 0);
     assert.strictEqual((await call('POST', '/api/claim-mine', { id: 'm1' }, a)).s, 409);
   });
-  await t('카트 보상은 1~10, 하루 20번까지', async () => {
+  await t('카트 보상은 1~10, 하루 한 번만', async () => {
     assert.strictEqual((await call('POST', '/api/reward', { n: 999 }, a)).s, 400);
-    let last; for (let i = 0; i < 21; i++) last = await call('POST', '/api/reward', { n: 10 }, b);
-    assert.strictEqual(last.s, 429);
+    assert.strictEqual((await call('POST', '/api/reward', { n: 10 }, b)).s, 200);
+    const again = await call('POST', '/api/reward', { n: 10 }, b);
+    assert.strictEqual(again.s, 429); assert.ok(/오늘/.test(again.j.error));
   });
   await t('일반 유저는 어드민 기능을 못 씀', async () => {
     for (const p of ['/api/admin/give', '/api/admin/gift-all', '/api/admin/reset-password', '/api/admin/official', '/api/admin/import'])

@@ -10,7 +10,7 @@ const ADMIN_ID = (process.env.ADMIN_ID || 'scp신jam67').toLowerCase();
 const ADMINS = new Set((process.env.ADMINS || ADMIN_ID).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const START_COINS = 100;
-const KART_REWARD_MAX = 10, KART_COOLDOWN_MS = +(process.env.KART_COOLDOWN_MS || 20000), KART_DAILY_MAX = +(process.env.KART_DAILY_MAX || 20);
+const KART_REWARD_MAX = 10, KART_COOLDOWN_MS = +(process.env.KART_COOLDOWN_MS || 20000), KART_DAILY_MAX = +(process.env.KART_DAILY_MAX || 1);
 const HOSTS = ['itch.io', 'github.io', 'vercel.app', 'netlify.app', 'pages.dev', 'onrender.com', 'scratch.mit.edu'];
 const ID_RE = /^[a-z0-9_ㄱ-ㆎ가-힣]{2,16}$/;
 const TOKEN_DAYS = 30;
@@ -289,7 +289,7 @@ async function route(req, method, path, q, body, u, ip) {
     need(); const n = Math.floor(+body.n || 0); if (n < 1 || n > KART_REWARD_MAX) throw bad('보상 값이 올바르지 않아요');
     if (!limit(hits, 'kart|' + u, 1, KART_COOLDOWN_MS)) throw bad('조금 뒤에 다시 받을 수 있어요', 429);
     const w = wallet(u); w.kart = w.kart && w.kart.d === kst() ? w.kart : { d: kst(), n: 0 };
-    if (w.kart.n >= KART_DAILY_MAX) throw bad('오늘 받을 수 있는 카트 보상을 다 받았어요', 429);
+    if (w.kart.n >= KART_DAILY_MAX) throw bad('오늘 카트 보상은 이미 받았어요. 내일 또 도전해요!', 429);
     w.kart.n++; const bonus = mineRecord(w, n); await put('wallets', u, w);
     return ok({ bonus, streak: w.streak });
   }
