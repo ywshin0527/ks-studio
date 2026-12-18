@@ -36,7 +36,10 @@ const BOOT = crypto.randomBytes(4).toString('hex');
 /* ───── 도우미 ───── */
 const now = () => Date.now();
 const rid = () => now().toString(36) + crypto.randomBytes(3).toString('hex');
-const isAdmin = (u) => !!u && ADMINS.has(u);
+// 보조 어드민: 어드민 기능은 다 쓰지만 이벤트(스타더스트 뿌리기·전체 지급·백업 불러오기)는 못 열어요.
+const SUB_ADMINS = new Set(['lk_studio'].concat((process.env.SUB_ADMINS || '').split(',')).map((s) => s.trim().toLowerCase()).filter((s) => s && !ADMINS.has(s)));
+const isOwner = (u) => !!u && ADMINS.has(u);                 // 전체 권한
+const isAdmin = (u) => !!u && (ADMINS.has(u) || SUB_ADMINS.has(u));
 function kst(d) { const k = new Date((d === undefined ? now() : d) + 9 * 36e5); return k.getUTCFullYear() + '-' + ('0' + (k.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + k.getUTCDate()).slice(-2); }
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 class HttpError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
@@ -119,7 +122,7 @@ function snapshot(u) {
   });
   const wallets = list('wallets').filter((w) => admin || w.id === u);
   return {
-    me: { uid: u, admin },
+    me: { uid: u, admin, events: isOwner(u) },
     games, likes: list('likes'), buys,
     reports: admin ? list('reports') : [],
     mines: list('mines'), posts: list('posts'), comments: list('comments'), drops: list('drops'),
@@ -163,6 +166,7 @@ async function createDoc(u, col, id, d) {
   }
   if (col === 'drops') {
     if (!admin) throw bad('어드민만 할 수 있어요', 403);
+    if (!isOwner(u)) throw bad('이벤트는 메인 어드민만 열 수 있어요', 403);
     const coins = Math.max(1, Math.min(10000, Math.floor(+d.coins || 0)));
     const end = +d.end > 0 ? +d.end : 0; if (end && end < now()) throw bad('종료 날짜가 이미 지났어요');
     return put('drops', id, { title: str(d.title, 40) || '스타더스트 선물', coins, created: now(), by: u, end, msg: str(d.msg, 150) });
@@ -198,7 +202,7 @@ async function deleteDoc(u, col, id) {
   const admin = isAdmin(u), d = C[col] && C[col][id];
   if (!d) return;
   if (col === 'likes') { if (!id.endsWith('__' + u) && !admin) throw bad('내 것이 아니에요', 403); return del('likes', id); }
-  if (col === 'reports' || col === 'mines' || col === 'drops') { if (!admin) throw bad('어드민만 할 수 있어요', 403); return del(col, id); }
+  if (col === 'reports' || col === 'mines' || col === 'drops') { if (!admin) throw bad('어드민만 할 수 있어요', 403); if (col === 'drops' && !isOwner(u)) throw bad('이벤트는 메인 어드민만 지울 수 있어요', 403); return del(col, id); }
   if (col === 'comments') { if (!admin && d.u !== u) throw bad('내 것이 아니에요', 403); return del('comments', id); }
   if (col === 'posts') {
     if (!admin && d.author !== u) throw bad('내 것이 아니에요', 403);
@@ -386,7 +390,7 @@ async function route(req, method, path, q, body, u, ip) {
     w.coins += Math.max(1, Math.min(10000, Math.floor(+body.coins || 100))); await put('wallets', id, w); return ok();
   }
   if (method === 'POST' && path === '/api/admin/gift-all') {
-    adm(); const c = Math.max(1, Math.min(10000, Math.floor(+body.coins || 0)));
+    adm(); if (!isOwner(u)) throw bad('이벤트는 메인 어드민만 열 수 있어요', 403); const c = Math.max(1, Math.min(10000, Math.floor(+body.coins || 0)));
     for (const id of Object.keys(C.wallets)) { C.wallets[id].coins += c; await put('wallets', id, C.wallets[id]); }
     await put('posts', rid(), { title: '🎁 ' + (str(body.title, 40) || '스타더스트 선물'), body: '모두에게 스타더스트 ' + c + '개를 드렸어요!', author: u, authorName: 'KS STUDIO', notice: true, created: now() });
     return ok();
@@ -405,7 +409,7 @@ async function route(req, method, path, q, body, u, ip) {
   }
   if (method === 'GET' && path === '/api/admin/export') { adm(); return { docs: COLS.flatMap((col) => Object.keys(C[col]).map((id) => ({ col, id, data: C[col][id] }))) }; }
   if (method === 'POST' && path === '/api/admin/import') { // 백업 파일 불러오기 (같은 id는 덮어써요)
-    adm(); const docs = Array.isArray(body.docs) ? body.docs : []; let n = 0;
+    adm(); if (!isOwner(u)) throw bad('백업 불러오기는 메인 어드민만 할 수 있어요', 403); const docs = Array.isArray(body.docs) ? body.docs : []; let n = 0;
     for (const d of docs) if (d && COLS.indexOf(d.col) >= 0 && typeof d.id === 'string' && d.data && typeof d.data === 'object') { await put(d.col, d.id, d.data); n++; }
     return ok({ count: n });
   }

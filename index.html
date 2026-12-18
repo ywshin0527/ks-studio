@@ -424,7 +424,7 @@ async function who(){
   try{S.uid=localStorage.getItem(SESSION)||""}catch(e){}
 }
 var MAINTENANCE=false; /* true = 점검 중 화면 (어드민만 통과). 다시 열 때 false로 */
-function refreshAdmin(){S.admin=!!S.uid&&!!S.meAdmin}
+function refreshAdmin(){S.admin=!!S.uid&&!!S.meAdmin;S.events=S.admin&&!!S.meEvents}
 function myWallet(){
   if(!S.uid)return {id:"",coins:0,name:"손님",claims:{}};
   var w=S.wallets.find(function(x){return x.id===S.uid});
@@ -490,7 +490,7 @@ function drawAdmin(){
   var gm=S.games.filter(function(g){return !g.builtin}).map(function(g){return '<tr><td>'+esc(g.name)+'</td><td>'+esc(g.ownerName||"")+'</td><td><button class="ghost" data-off="'+esc(g.id)+'">'+(g.official?"⭐ 공식 해제":"☆ 공식으로")+'</button> <button class="danger" data-gdel="'+esc(g.id)+'">삭제</button></td></tr>'}).join("");
   var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+' <small>('+esc(w.id)+')</small></td><td><i class=ci></i> '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+100 지급</button> <button class="ghost" data-reset="'+esc(w.id)+'">🔑 비번 초기화</button> '+(w.id===S.uid?"":'<button class="danger" data-delacc="'+esc(w.id)+'">계정 삭제</button>')+'</td></tr>'}).join("");
   var mn=S.mines.map(function(m){return '<tr><td>⛏ '+esc(m.name)+'</td><td><i class=ci></i> '+m.coins+'</td><td><button class="danger" data-mdel="'+esc(m.id)+'">삭제</button></td></tr>'}).join("");
-  $("adminBox").innerHTML='<h3>백업 (서버 데이터)</h3><div class="btns"><button class="ghost" data-export>⬇ 백업 내려받기</button><button class="ghost" data-import>⬆ 백업 불러오기</button></div><small class="note">무료 서버의 DB는 기간이 지나면 사라질 수 있어요. 가끔 내려받아 두세요.</small><h3>별 광산 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 스타더스트</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
+  $("adminBox").innerHTML='<h3>백업 (서버 데이터)</h3><div class="btns"><button class="ghost" data-export>⬇ 백업 내려받기</button>'+(S.events?'<button class="ghost" data-import>⬆ 백업 불러오기</button>':'')+'</div><small class="note">무료 서버의 DB는 기간이 지나면 사라질 수 있어요. 가끔 내려받아 두세요.</small><h3>별 광산 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 스타더스트</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
 }
 function curGame(){var m=location.hash.match(/^#g-(.+)$/);return m?m[1]:null}
 function drawView(){
@@ -588,12 +588,12 @@ async function adminDelAccount(id){
 }
 function fdate(t){var d=new Date(t||0);return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function drawCommunity(){
-  $("adminTools").hidden=!S.admin;
+  $("adminTools").hidden=!S.events;
   var w=myWallet();
   $("drops").innerHTML=S.drops.filter(function(d){return S.admin||dropActive(d)}).sort(function(a,b){return b.created-a.created}).map(function(d){
     var got=S.uid&&w.claims&&w.claims["drop_"+d.id],ended=!dropActive(d);
     return '<div class="drop"><span style="font-size:26px">🎁</span><div><b>'+esc(d.title)+'</b><div class="meta" style="font-size:12px;opacity:.85">누구나 한 번 받을 수 있어요 · '+(d.end?'<b>'+endText(d)+'</b>':fdate(d.created))+(ended?' · 종료됨':'')+'</div></div><span class="sp"></span><span class="coin" style="color:#ffe082"><i class=ci></i> +'+d.coins+'</span>'+
-      '<button class="go" data-drop="'+esc(d.id)+'"'+((got||ended)?" disabled style=\"opacity:.6\"":"")+'>'+(ended?"종료":got?"✅ 받았어요":"받기")+'</button>'+((S.admin&&!d.builtin)?' <button class="danger" data-ddel="'+esc(d.id)+'">삭제</button>':"")+'</div>';
+      '<button class="go" data-drop="'+esc(d.id)+'"'+((got||ended)?" disabled style=\"opacity:.6\"":"")+'>'+(ended?"종료":got?"✅ 받았어요":"받기")+'</button>'+((S.events&&!d.builtin)?' <button class="danger" data-ddel="'+esc(d.id)+'">삭제</button>':"")+'</div>';
   }).join("");
   var list=S.posts.slice().sort(function(a,b){return (b.notice?1:0)-(a.notice?1:0)||b.created-a.created});
   $("posts").innerHTML=list.map(function(p){
@@ -639,7 +639,7 @@ function dateStr(plus){var d=new Date(Date.now()+plus*864e5);return d.getFullYea
 function dropActive(d){return !d.end||d.end>Date.now()}
 function endText(d){if(!d.end)return "";var e=new Date(d.end);return (e.getMonth()+1)+"월 "+e.getDate()+"일까지"}
 function makeDrop(){
-  if(!S.admin)return;
+  if(!S.events)return;
   dialog('<h3>🎁 스타더스트 뿌리기</h3><label>이름<input id="dTitle" maxlength="40" placeholder="예: 오픈 기념 스타더스트!"></label><label>한 사람당 스타더스트<input id="dCoins" type="number" min="1" max="10000" value="50"></label>'+
     '<label>종료 날짜 (이 날까지 받을 수 있어요 · 비우면 계속)<input id="dEnd" type="date" value="'+dateStr(7)+'"></label><label>접속할 때 뜨는 공지 문구 (안 써도 돼요)<textarea id="dMsg2" rows="2" maxlength="150" placeholder="예: 오픈 기념으로 스타더스트를 드려요! 받아 가세요 🎁"></textarea></label>'+
     '<label>방식<select id="dMode"><option value="drop">🎁 이벤트로 올리기 (사람들이 눌러서 받아요)</option><option value="all">⚡ 지금 가입한 모두에게 바로 지급</option></select></label>'+
@@ -1626,7 +1626,7 @@ window.addEventListener("hashchange",function(){
   await Store.init();await who();
   function merge(B,list){return B.concat((list||[]).filter(function(g){return !g.builtin&&!B.some(function(b){return b.id===g.id})}))}
   Store.watchAll(function(d){
-    S.meAdmin=!!(d.me&&d.me.admin);
+    S.meAdmin=!!(d.me&&d.me.admin);S.meEvents=!!(d.me&&d.me.events);
     if(S.uid&&!(d.me&&d.me.uid)){S.uid="";try{localStorage.removeItem(SESSION);localStorage.removeItem(TOKEN_KEY)}catch(e){}toast("로그인이 풀렸어요. 다시 로그인해 주세요")}
     S.games=merge(BUILTIN,d.games);S.drops=merge(BUILTIN_DROPS,d.drops);S.posts=merge(BUILTIN_POSTS,d.posts);
     ["likes","buys","reports","mines","comments","wallets","accounts"].forEach(function(c){S[c]=d[c]||[]});

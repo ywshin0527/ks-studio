@@ -136,6 +136,20 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/voucher/redeem', { code: 'KS-NOPE' })).s, 404);
     const snap = await call('GET', '/api/data', null, eve); assert.strictEqual(snap.j.data.wallets.find((w) => w.id === 'eve').items.skincase, 1);
   });
+  await t('보조 어드민(lk_studio): 어드민 기능은 쓰되 이벤트·백업 불러오기는 못 함', async () => {
+    const lk = (await call('POST', '/api/signup', { id: 'lk_studio', pw: 'pw1234' })).j.token;
+    const me = (await call('GET', '/api/data', null, lk)).j.data.me; assert.strictEqual(me.admin, true); assert.strictEqual(me.events, false);
+    assert.strictEqual((await call('GET', '/api/data', null, admin)).j.data.me.events, true);
+    assert.strictEqual((await call('POST', '/api/doc', { col: 'drops', id: 'lkd', data: { coins: 5, title: 'x' } }, lk)).s, 403);
+    assert.strictEqual((await call('POST', '/api/admin/gift-all', { coins: 5 }, lk)).s, 403);
+    assert.strictEqual((await call('POST', '/api/admin/import', { docs: [] }, lk)).s, 403);
+    await call('POST', '/api/doc', { col: 'drops', id: 'ownd', data: { coins: 5, title: 'y', end: Date.now() + 1e6 } }, admin);
+    assert.strictEqual((await call('DELETE', '/api/doc/drops/ownd', null, lk)).s, 403);
+    assert.strictEqual((await call('POST', '/api/doc', { col: 'posts', id: 'lkp', data: { title: '공지', body: 'b', notice: true } }, lk)).s, 200); // 글·공지는 가능
+    assert.strictEqual((await call('DELETE', '/api/doc/posts/lkp', null, lk)).s, 200);
+    assert.strictEqual((await call('POST', '/api/admin/give', { id: 'lk_studio', coins: 10 }, lk)).s, 200); // 그 밖의 어드민 기능
+    assert.strictEqual((await call('DELETE', '/api/doc/drops/ownd', null, admin)).s, 200);
+  });
   await t('비밀번호 바꾸기, 계정 삭제', async () => {
     const r = await call('POST', '/api/change-password', { old: 'pw1234', pw: 'second1' }, a); assert.strictEqual(r.s, 200); a = r.j.token;
     assert.strictEqual((await call('POST', '/api/change-password', { old: 'pw1234', pw: 'third33' }, a)).s, 403);
