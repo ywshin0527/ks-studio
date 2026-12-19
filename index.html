@@ -236,7 +236,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .chat-snd{background:#ffffff14;border:0;border-radius:999px;padding:3px 9px;cursor:pointer;font-size:15px;color:inherit}
 .chat-e{text-align:center;color:var(--muted);font-size:13px;margin:auto}
 .top-links a{position:relative}.nb{position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px #120b2e;animation:nbp .5s}@keyframes nbp{from{transform:scale(.3)}to{transform:scale(1)}}
-body:not([data-tab=home]) .hero{display:none}
+body:not([data-tab=home]) .hero,body:not([data-tab=home]) .botm{display:none}
+.botm{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:14px 18px;border-radius:24px;border:1px solid #fbbf2466;background:linear-gradient(120deg,#3b2a0a,#2a1450 60%,#150b33);box-shadow:0 0 40px #fbbf2422;cursor:pointer;text-decoration:none;color:inherit}
+.botm[hidden]{display:none}.botm .bi{width:96px;height:96px;border-radius:18px;overflow:hidden;flex:none;position:relative}.botm .bi .thumb{width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0}
+.botm small{color:#fcd34d;font-weight:800;letter-spacing:.08em;font-size:12px}.botm h3{margin:2px 0 4px;font-size:22px}.botm p{margin:0;color:var(--muted);font-size:13px}
 #home-only>.row{display:none}
 body[data-tab=home] #official,body[data-tab=home] #games,body[data-tab=official] #official,body[data-tab=games] #games,body[data-tab=community] #community,body[data-tab=mine] #mine,body[data-tab=shop] #shop,body[data-tab=battle] #battle,body[data-tab=admin] #admin{display:block}
 body[data-tab=admin] #admin[hidden]{display:none}
@@ -311,6 +314,7 @@ body[data-tab=admin] #admin[hidden]{display:none}
   <section id="gview" class="gview"></section>
   <div id="home-only">
     <section class="hero"><small>✦ KS STUDIO STAR LOUNGE ✦</small><h1 id="hello">안녕하세요!</h1><p>우리가 만든 게임과 친구들이 만든 게임이 반짝반짝 모이는 별빛 광장이에요.</p></section>
+    <a class="botm" id="botm" hidden></a>
     <section class="row" id="official">
       <div class="row-h"><h2><em>STUDIO PICKS</em>KS STUDIO 오리지널</h2><span class="row-sub">우리가 직접 만든 게임이에요</span></div>
       <div class="cards" id="officialCards"></div>
@@ -491,6 +495,16 @@ function drawMiner(){
   var nb=Math.min(did?st:st,5);
   el.innerHTML='<div class="miner" style="--tc:'+T.c+'"><div class="mi-ico">'+T.i+'</div><div class="mi-body"><b>'+esc(T.n)+'</b><div class="mi-bar"><i style="width:'+pct+'%"></i></div><small>누적 채굴 '+m+(N?' · 다음 등급 '+N.i+' '+esc(N.n)+'까지 '+(N.at-m)+' 남음':' · 최고 등급!')+'</small></div><div class="mi-st"><b>🔥 '+st+'일</b><small>'+(did?'오늘 채굴 완료 · 내일 보너스 +'+Math.min(st,5):'오늘 채굴하면 보너스 +'+Math.min(st,5))+'</small></div></div>';
 }
+/* 이번 달의 최고 게임: 다음 달에는 이 한 줄만 고치면 돼요 */
+var BOTM={label:"12월",match:"abyss100",maker:"kmin"};
+function drawBotm(){
+  var el=$("botm");if(!el)return;
+  var g=S.games.filter(function(x){return String(x.name||"").toLowerCase().replace(/[^a-z0-9가-힣]/g,"")===BOTM.match})[0];
+  if(!g){el.hidden=true;return}
+  el.hidden=false;el.setAttribute("href","#g-"+g.id);
+  var h='<div class="bi">'+thumb(g)+'</div><div><small>🏆 '+esc(BOTM.label)+'의 최고 게임</small><h3>'+esc(g.name)+'</h3><p>만든 친구 <b>'+esc(BOTM.maker)+'</b> · 탭해서 해 보기</p></div>';
+  if(el.dataset.sig!==h){el.dataset.sig=h;el.innerHTML=h}
+}
 function drawHome(){
   refreshAdmin();$("maint").hidden=!(MAINTENANCE&&!S.admin);var w=myWallet();
   $("coin").innerHTML='<i class=ci></i> <b>'+(S.uid?w.coins:"—")+'</b>';
@@ -510,7 +524,7 @@ function drawHome(){
     var done=w.claims&&w.claims[m.id]===today();
     return '<div><a class="card" href="'+esc(/^https:\/\//.test(m.url)?m.url:"#")+'" target="_blank" rel="noopener noreferrer"><div class="thumb" style="background:linear-gradient(135deg,hsl('+hue(m.name)+',55%,45%),hsl('+((hue(m.name)+50)%360)+',55%,25%))">⛏<span class="tag">'+(done?"✅ 오늘 완료":"<i class=ci></i> +"+m.coins)+'</span></div><b>'+esc(m.name)+'</b><small>'+esc(m.sub)+'</small></a><div class="uc-act"><button data-claim="'+esc(m.id)+'"><i class=ci></i> 오늘 보상 받기</button></div></div>';
   }).join("");
-  drawMiner();drawMascot();drawCommunity();drawShop();drawBag();if(typeof drawBattle==='function'&&document.body.dataset.tab==='battle'&&!BA.on){drawBattle();if(!BA.ops)btOpponents()}
+  drawBotm();drawMiner();drawMascot();drawCommunity();drawShop();drawBag();if(typeof drawBattle==='function'&&document.body.dataset.tab==='battle'&&!BA.on){drawBattle();if(!BA.ops)btOpponents()}
   if(S.admin)drawAdmin();
   tryPopup();
   if(curGame())drawView();
@@ -518,7 +532,7 @@ function drawHome(){
 function drawAdmin(){
   var rep=S.reports.map(function(r){var g=gameById(r.g);return '<tr><td>🚩 '+esc(g?g.name:r.g)+'</td><td>'+esc(r.reason||"")+'</td><td><button class="ghost" data-rdel="'+esc(r.id)+'">처리됨</button></td></tr>'}).join("");
   var gm=S.games.filter(function(g){return !g.builtin}).map(function(g){return '<tr><td>'+esc(g.name)+'</td><td>'+esc(g.ownerName||"")+'</td><td><button class="ghost" data-off="'+esc(g.id)+'">'+(g.official?"⭐ 공식 해제":"☆ 공식으로")+'</button> <button class="danger" data-gdel="'+esc(g.id)+'">삭제</button></td></tr>'}).join("");
-  var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+' <small>('+esc(w.id)+')</small></td><td><i class=ci></i> '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+100 지급</button> <button class="ghost" data-reset="'+esc(w.id)+'">🔑 비번 초기화</button> '+(w.id===S.uid?"":'<button class="danger" data-delacc="'+esc(w.id)+'">계정 삭제</button>')+'</td></tr>'}).join("");
+  var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+' <small>('+esc(w.id)+')</small></td><td><i class=ci></i> '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+ 지급</button> <button class="ghost" data-reset="'+esc(w.id)+'">🔑 비번 초기화</button> '+(w.id===S.uid?"":'<button class="danger" data-delacc="'+esc(w.id)+'">계정 삭제</button>')+'</td></tr>'}).join("");
   var mn=S.mines.map(function(m){return '<tr><td>⛏ '+esc(m.name)+'</td><td><i class=ci></i> '+m.coins+'</td><td><button class="danger" data-mdel="'+esc(m.id)+'">삭제</button></td></tr>'}).join("");
   $("adminBox").innerHTML='<h3>백업 (서버 데이터)</h3><div class="btns"><button class="ghost" data-export>⬇ 백업 내려받기</button>'+(S.events?'<button class="ghost" data-import>⬆ 백업 불러오기</button>':'')+'</div><small class="note">무료 서버의 DB는 기간이 지나면 사라질 수 있어요. 가끔 내려받아 두세요.</small><h3>별 광산 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 스타더스트</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
 }
@@ -1724,8 +1738,13 @@ document.body.addEventListener("click",async function(e){
   if(el=t.closest("[data-pdel]"))return delPost(el.dataset.pdel);
   if(el=t.closest("[data-delacc]"))return adminDelAccount(el.dataset.delacc);
   if(el=t.closest("[data-reset]"))return adminReset(el.dataset.reset);
-  if(el=t.closest("[data-give]"))return Store.call("/api/admin/give",{id:el.dataset.give,coins:100});
+  if(el=t.closest("[data-give]"))return giveCoins(el.dataset.give);
 });
+async function giveCoins(id){
+  var v=await ask("스타더스트 지급","얼마를 줄까요? (1~10000)",true);if(v===null)return;
+  var n=Math.floor(+String(v).replace(/[^0-9]/g,""));if(!(n>=1&&n<=10000))return toast("1~10000 사이 숫자를 넣어 주세요");
+  try{await Store.call("/api/admin/give",{id:id,coins:n});toast("✅ "+id+" 에게 스타더스트 "+n+" 지급했어요")}catch(e){toast("❌ "+(e.message||"지급하지 못했어요"))}
+}
 function setTab(){
   var h=location.hash.slice(1),tabs=["home","official","games","community","mine","shop","battle","admin"],tab=tabs.indexOf(h)>=0?h:"home";
   document.body.dataset.tab=tab;
