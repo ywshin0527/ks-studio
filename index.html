@@ -1969,7 +1969,7 @@ var OPN=(function(){
     document.body.appendChild(root);document.body.style.overflow="hidden";
     var cv=root.querySelector("canvas"),ctx=cv.getContext("2d"),W=0,H=0,FL=600,DPR=Math.min(window.devicePixelRatio||1,1.5);
     var fade=root.querySelector(".o-fade"),logo=root.querySelector(".o-logo"),plate=root.querySelector(".o-plate"),ttl=root.querySelector(".o-title"),flash=root.querySelector(".o-flash"),sndB=root.querySelector(".o-snd");
-    ttl.querySelector("em").textContent="▶ "+title;
+    ttl.querySelector("em").style.display="none";
     /* 소리 */
     var master=null,muted=false;try{muted=localStorage.getItem("ks_opn_snd")==="0"}catch(e){}
     try{sndInit();if(AC){if(AC.state==="suspended")AC.resume();master=AC.createGain();master.gain.value=muted?0:0.55;var cmp=AC.createDynamicsCompressor();master.connect(cmp);cmp.connect(AC.destination);buildAudio(AC,master,AC.currentTime+0.12)}}catch(e){master=null}
