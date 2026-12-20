@@ -311,6 +311,12 @@ body[data-tab=admin] #admin[hidden]{display:none}
 .bt-mv{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:14px;border:1px solid #ffffff26;background:#ffffff12;color:inherit;font:inherit;cursor:pointer;text-align:left}
 .bt-mv:hover:not(:disabled){background:#ffffff22;transform:translateY(-2px)}.bt-mv:disabled{opacity:.45;cursor:not-allowed}.bt-mv b{font-size:14px}.bt-mv small{color:var(--muted);font-size:11px}
 .bt-end{text-align:center;padding:10px}.bt-end h3{margin:4px 0;font-size:22px}
+.bt-boss{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:118px;padding:10px;border-radius:16px;border:1px solid #f43f5e66;background:linear-gradient(180deg,#3a1030,#1c0a22);color:inherit;font:inherit;cursor:pointer}
+.bt-boss:hover{background:linear-gradient(180deg,#4a1640,#240c2c)}.bt-boss.done{opacity:.55}.bt-boss .sv{width:64px;height:64px;filter:drop-shadow(0 0 8px #f43f5e)}.bt-boss .sv svg{width:100%;height:100%}.bt-boss small{color:var(--muted);font-size:11px}
+.bt-f.boss .sv{width:150px;height:150px;filter:drop-shadow(0 0 14px #f43f5e) saturate(1.25)}
+.bt-mv.guard{border-color:#60a5fa66}.bt-mv.guard.alert{border-color:#f87171;animation:btAlert .6s infinite alternate}
+@keyframes btAlert{to{background:#f8717155;transform:scale(1.02)}}
+.bt-arena.shake{animation:btShake .45s}@keyframes btShake{0%,100%{transform:none}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(4px,3px)}}
 @media(max-width:640px){.bt-lobby{grid-template-columns:1fr}.bt-f .sv{width:96px;height:96px}}
 
 
@@ -1317,6 +1323,7 @@ function btHpBar(f,hp){var p=Math.max(0,Math.round(hp/f.max*100));return '<div c
 async function btOpponents(){
   if(!S.uid||BA.load&&Date.now()-BA.load<8000)return;BA.load=Date.now();
   try{var j=await Store.get("/api/battle/opponents");BA.ops=j.list;BA.left=j.left;BA.daily=j.daily;if(!BA.on)drawBattle()}catch(e){}
+  try{var jb=await Store.get("/api/battle/bosses");BA.bosses=jb.list;if(!BA.on)drawBattle()}catch(e){}
 }
 function drawBattle(){
   var box=$("btBox");if(!box||BA.on)return;
@@ -1325,6 +1332,7 @@ function drawBattle(){
   if(!m){box.innerHTML='<div class="bt-lobby" style="grid-template-columns:1fr;text-align:center"><div><b>먼저 함께할 마스코트를 골라 주세요</b><div class="btns" style="justify-content:center;margin-top:10px"><button class="go" id="petPick">🐾 마스코트 고르기</button></div></div></div>';return}
   var ty=({bulbul:"fire",coini:"star",doldol:"grass",gamdol:"elec",jjirit:"elec",banjjak:"star",malang:"water",hexa:"grass"})[m.id]||"star";
   var left=BA.left==null?"…":BA.left;
+  var bossHtml=(BA.bosses||[]).map(function(b){var bm=mascotOf(b.mid);return '<button class="bt-boss'+(b.done?" done":"")+'" data-btb="'+esc(b.id)+'"><span class="sv">'+(bm?mascotSVG(bm):"")+'</span><b>'+esc(b.name)+'</b>'+btTy(b.type)+'<small>추천 Lv.'+b.lv+'</small><small>'+(b.done?"✅ 오늘 보상 받음":'<i class=ci></i> +'+b.reward)+'</small></button>'}).join("")||'<span class="note">불러오는 중…</span>';
   var ops=(BA.ops||[]).map(function(o){var om=mascotOf(o.mascot);return '<button class="bt-op" data-btp="'+esc(o.id)+'"><span class="sv">'+(om?mascotSVG(om):"")+'</span><span><b>'+esc(o.name)+'</b><small>Lv.'+o.lv+' · '+(om?om.name:"")+' · 승 '+o.win+'</small></span></button>'}).join("");
   box.innerHTML='<div class="bt-lobby"><div class="bt-me"><div class="sv">'+mascotSVG(m)+'</div><b>'+esc(m.name)+'</b>'+btTy(ty)+'<div>Lv.'+btLv(w)+' <small style="color:var(--muted)">(호감도로 올라요)</small></div><div style="font-size:13px">🏆 '+(w.bw||0)+'승 · '+(w.bl||0)+'패</div></div>'+
    '<div><div class="shop-note" style="margin:0 0 6px">🎁 오늘 보상을 받을 수 있는 승리 <b>'+left+'</b> / '+BA.daily+'번 · 이기면 호감도도 +1!</div>'+
@@ -1333,6 +1341,7 @@ function drawBattle(){
    '<button class="bt-lv" data-btl="normal"><b>보통</b><small>같은 레벨</small><small><i class=ci></i> +15</small></button>'+
    '<button class="bt-lv" data-btl="hard"><b>어려움</b><small>Lv +4</small><small><i class=ci></i> +28</small></button></div>'+
    '<div class="bt-h3">👥 친구의 마스코트와 대결 <button class="ghost" id="btRe" style="padding:2px 10px;font-size:12px">새로고침</button></div><div class="bt-row">'+(ops||'<span class="note">'+(BA.ops?"아직 마스코트를 고른 친구가 없어요":"불러오는 중…")+'</span>')+'</div>'+
+   '<div class="bt-h3">👹 보스 도전 <small style="color:var(--muted);font-weight:400">(보스마다 하루 한 번 보상)</small></div><div class="bt-row">'+bossHtml+'</div>'+
    '<div class="shop-note">속성 상성이 있어요: 🔥불 → 🌿풀 → 💧물 → 🔥불, ⚡번개 → 💧물, 🌿풀 → ⚡번개. 친구의 마스코트는 그 친구 대신 AI가 움직여요 (친구는 접속하지 않아도 돼요).</div></div></div>';
 }
 function btPop(side,txt,col){var a=$("btA");if(!a)return;var e=a.querySelector(".bt-f"+(side==="foe"?".foe":":not(.foe)"));if(!e)return;var p=document.createElement("span");p.className="bt-pop";p.textContent=txt;p.style.color=col||"#fff";var r=e.getBoundingClientRect(),ar=a.getBoundingClientRect();p.style.left=(r.left-ar.left+r.width/2-20)+"px";p.style.top=(r.top-ar.top+30)+"px";a.appendChild(p);setTimeout(function(){p.remove()},1000)}
@@ -1341,15 +1350,17 @@ function btArena(){
   var me=BA.me,foe=BA.foe,mm=mascotOf(me.mid),fm=mascotOf(foe.mid);
   $("btBox").innerHTML='<div class="bt-arena" id="btA"><div class="bt-fs">'+
    '<div class="bt-f"><div class="bt-nm" id="btNm">'+esc(me.name)+' Lv.'+me.lv+' '+btTy(me.type)+'</div><div class="sv">'+mascotSVG(mm)+'</div><div id="btHm">'+btHpBar(me,BA.hm)+'</div></div>'+
-   '<div class="bt-f foe"><div class="bt-nm">'+esc(foe.name)+' Lv.'+foe.lv+' '+btTy(foe.type)+'</div><div class="sv">'+mascotSVG(fm)+'</div><div id="btHf">'+btHpBar(foe,BA.hf)+'</div></div></div>'+
+   '<div class="bt-f foe'+(foe.boss?" boss":"")+'"><div class="bt-nm">'+(foe.boss?"👹 ":"")+esc(foe.name)+' Lv.'+foe.lv+' '+btTy(foe.type)+'</div><div class="sv">'+mascotSVG(fm)+'</div><div id="btHf">'+btHpBar(foe,BA.hf)+'</div></div></div>'+
    '<div class="bt-log" id="btLog"></div><div class="bt-moves" id="btMv"></div></div>';
   btMoves();
 }
 function btMoves(dis){
   var el=$("btMv");if(!el)return;
-  el.innerHTML=BA.me.moves.map(function(m,i){
+  var h=BA.me.moves.map(function(m,i){
     var heal=i===3,off=dis||(heal&&BA.heal<=0);
     return '<button class="bt-mv" data-btm="'+i+'"'+(off?" disabled":"")+'><b>'+(i===3?"💚 ":"")+esc(m.n)+'</b><small>'+(heal?"체력 35% 회복 · 남은 "+BA.heal+"번":"위력 "+m.pow+" · 명중 "+m.acc+"%")+'</small></button>'}).join("");
+  if(BA.foe.boss)h+='<button class="bt-mv guard'+(BA.charging?" alert":"")+'" data-btm="4"'+(dis||BA.guard<=0?" disabled":"")+' style="grid-column:1/-1"><b>🛡️ 방어 자세</b><small>이번 턴 받는 피해를 크게 줄여요 · 남은 '+BA.guard+'번'+(BA.charging?" · 지금이 기회!":"")+'</small></button>';
+  el.innerHTML=h;
 }
 function btSay(t){var L=$("btLog");if(!L)return;var d=document.createElement("div");d.textContent=t;L.appendChild(d);L.scrollTop=L.scrollHeight}
 function btSetHp(){var a=$("btHm"),b=$("btHf");if(a)a.innerHTML=btHpBar(BA.me,BA.hm);if(b)b.innerHTML=btHpBar(BA.foe,BA.hf)}
@@ -1357,7 +1368,7 @@ async function btStart(body){
   if(needLogin())return;if(BA.busy)return;BA.busy=true;
   try{
     var j=await Store.call("/api/battle/start",body,true);
-    BA.on=true;BA.id=j.id;BA.me=j.me;BA.foe=j.foe;BA.hm=j.me.hp;BA.hf=j.foe.hp;BA.heal=j.me.heal;BA.kind=j.kind;BA.reward=j.reward;
+    BA.on=true;BA.id=j.id;BA.me=j.me;BA.foe=j.foe;BA.hm=j.me.hp;BA.hf=j.foe.hp;BA.heal=j.me.heal;BA.kind=j.kind;BA.reward=j.reward;BA.guard=j.guard||0;BA.charging=false;
     btArena();btSay("⚔️ "+BA.foe.name+"이(가) 승부를 걸어 왔어요!");if(BA.kind!=="player"&&j.left<=0)btSay("(오늘 보상은 모두 받았어요. 연습으로 즐겨요)")
   }catch(e){toast("❌ "+(e.message||"배틀을 시작하지 못했어요"))}
   BA.busy=false;
@@ -1368,16 +1379,16 @@ async function btMove(k){
   try{
     var j=await Store.call("/api/battle/move",{id:BA.id,move:k},true);
     for(var i=0;i<j.log.length;i++){
-      var e=j.log[i];btFx(e.s,"atk");await sleep(260);btSay(e.t);
+      var e=j.log[i];if(!e.charge&&!e.guard)btFx(e.s,"atk");await sleep(260);btSay(e.t);if(e.warn){var ar=$("btA");if(ar){ar.classList.add("shake");setTimeout(function(){ar.classList.remove("shake")},500)}}if(e.guard)btPop("me","🛡️","#93c5fd");if(e.charge)btPop("foe","⚠️","#fca5a5");
       if(e.me!=null){BA.hm=e.me;BA.hf=e.foe}
       if(e.dmg){btFx(e.s==="me"?"foe":"me","hit");btPop(e.s==="me"?"foe":"me","−"+e.dmg,e.eff>1?"#fca5a5":e.eff<1?"#94a3b8":"#fff")}
       else if(e.heal)btPop(e.s,"+"+e.heal,"#86efac");else if(e.miss)btPop(e.s==="me"?"foe":"me","MISS","#cbd5e1");
       btSetHp();await sleep(700);
     }
-    BA.heal=j.healLeft;
+    BA.heal=j.healLeft;BA.guard=j.guardLeft||0;BA.charging=!!j.charging;
     if(j.over){
       var f=document.querySelector("#btA .bt-f"+(j.win?".foe":":not(.foe)"));if(f)f.classList.add("ko");await sleep(600);
-      var rw=j.win?(j.reward?'<div><i class=ci></i> 스타더스트 +'+j.reward+' · 호감도 +1</div>':'<div class="note">오늘 보상은 모두 받았어요 (내일 또 받아요)</div>'):'<div class="note">아쉽게 졌어요. 다시 도전해 봐요!</div>';
+      var rw=j.win?(j.reward&&BA.foe.boss?'<div><i class=ci></i> 보스 격파! 스타더스트 +'+j.reward+' · 호감도 +3</div>':j.reward?'<div><i class=ci></i> 스타더스트 +'+j.reward+' · 호감도 +1</div>':(BA.foe.boss?'<div class="note">이 보스의 오늘 보상은 이미 받았어요 (내일 또 받아요)</div>':'<div class="note">오늘 보상은 모두 받았어요 (내일 또 받아요)</div>')):'<div class="note">아쉽게 졌어요. 다시 도전해 봐요!</div>';
       $("btMv").innerHTML='<div class="bt-end" style="grid-column:1/-1"><h3>'+(j.win?"🏆 승리!":"💫 패배…")+'</h3>'+rw+'<div class="btns" style="justify-content:center;margin-top:10px"><button class="go" id="btAgain">로비로</button></div></div>';
       if(j.win){masFx&&masFx("🎉",5);if(j.reward)toast("🏆 승리! 스타더스트 +"+j.reward)}
       BA.over=true;BA.left=j.left;Store.reset();
@@ -1389,6 +1400,7 @@ document.addEventListener("click",function(e){
   var t=e.target,el;if(!t.closest)return;
   if(t.closest("#btLogin"))return needLogin();
   if(el=t.closest("[data-btl]"))return btStart({level:el.dataset.btl});
+  if(el=t.closest("[data-btb]"))return btStart({mode:"boss",boss:el.dataset.btb});
   if(el=t.closest("[data-btp]"))return btStart({mode:"player",uid:el.dataset.btp});
   if(el=t.closest("[data-btm]"))return btMove(+el.dataset.btm);
   if(t.closest("#btRe")){BA.load=0;BA.ops=null;drawBattle();return btOpponents()}
@@ -1811,7 +1823,7 @@ var OPN=(function(){
     P.push(bx([-1.3,1.68,0],[0.62,0.46,0.62],skin,"AL"));P.push(bx([1.3,1.68,0],[0.62,0.46,0.62],skin,"AR"));
     P.push(bx([-0.16,4.23,0.55],[0.065,0.23,0.05],[12,12,14],null,false,true));P.push(bx([0.16,4.23,0.55],[0.065,0.23,0.05],[12,12,14],null,false,true));
     P.push(bx([0,3.91,0.555],[0.44,0.17,0.04],[100,18,24],null,false,true));P.push(bx([0,3.97,0.575],[0.38,0.07,0.045],[255,255,255],null,false,true));
-    P.push(bx([0,4.84,0],[1.2,0.48,1.2],[140,28,32]));P.push(bx([0,4.62,0.82],[1.2,0.07,0.55],[112,20,26]));
+    P.push(bx([0,4.84,0],[1.2,0.48,1.2],[140,28,32]));P.push(bx([0.82,4.62,0],[0.55,0.07,1.2],[112,20,26])); // 모자를 옆으로 써요
     return P;
   }
   function parts(k){

@@ -109,6 +109,18 @@ const BT_MOVES = {
 const BT_DAILY = Math.max(0, +process.env.BATTLE_DAILY || 5);
 const BT_REWARD = { easy: 8, normal: 15, hard: 28, player: 15 };
 const BT_NAMES = ['별빛 훈련사', '광산 반장', '번개 소년', '슬라임 장인', '카트 선수', '별지기'];
+/* 보스: 3턴마다 힘을 모았다가 큰 공격을 해요. 방어 자세로 막을 수 있어요 */
+const BOSSES = {
+  slime:  { n: '슬라임 킹',      mid: 'malang', lv: 5,  hp: 130, atk: 11, def: 10, spd: 8,  big: '왕의 대폭발',   reward: 40 },
+  dragon: { n: '불꽃 드래곤',    mid: 'bulbul', lv: 10, hp: 122, atk: 11.5, def: 10, spd: 11, big: '용의 화염 브레스', reward: 80 },
+  golem:  { n: '번개 골렘',      mid: 'jjirit', lv: 15, hp: 140, atk: 12.5, def: 11, spd: 10, big: '천둥 강타',     reward: 130 },
+  forest: { n: '가시 숲의 왕',   mid: 'doldol', lv: 20, hp: 145, atk: 13, def: 11.5, spd: 9,  big: '숲의 분노',     reward: 190 },
+  star:   { n: '별 파괴자',      mid: 'hexa',   lv: 25, hp: 150, atk: 14, def: 12, spd: 12, big: '종말의 유성',   reward: 300 },
+};
+function btBoss(id) {
+  const d = BOSSES[id], k = 1 + 0.04 * (d.lv - 1), max = Math.round(d.hp * k);
+  return { mid: d.mid, name: d.n, type: BT_TYPE[d.mid], lv: d.lv, hp: max, max, atk: d.atk * k, def: d.def * k, spd: d.spd * k, heal: 0, boss: id };
+}
 const BT = new Map();
 setInterval(() => { const t = now(); for (const [k, b] of BT) if (t - b.t > 15 * 60000) BT.delete(k); }, 60000).unref();
 const btLevel = (w) => Math.min(25, 1 + Math.floor(((w && w.bond) || 0) / 20));
@@ -118,9 +130,9 @@ function btFighter(mid, lv, name) {
   return { mid, name, type: BT_TYPE[mid], lv, hp: max, max, atk: b[1] * k, def: b[2] * k, spd: b[3] * k, heal: 2 };
 }
 const btMove = (f, k) => k === 0 ? ['몸통박치기', 35, 100] : k === 3 ? ['기운 모으기', 0, 100] : BT_MOVES[f.type][k - 1];
-const btPub = (f) => ({ mid: f.mid, name: f.name, type: f.type, lv: f.lv, hp: f.hp, max: f.max, heal: f.heal, moves: [0, 1, 2, 3].map((k) => { const m = btMove(f, k); return { n: m[0], pow: m[1], acc: m[2] }; }) });
-function btAct(a, d, k, side, log) {
-  const m = btMove(a, k), st = () => ({ me: side === 'me' ? a.hp : d.hp, foe: side === 'me' ? d.hp : a.hp });
+const btPub = (f) => ({ boss: f.boss || '', mid: f.mid, name: f.name, type: f.type, lv: f.lv, hp: f.hp, max: f.max, heal: f.heal, moves: [0, 1, 2, 3].map((k) => { const m = btMove(f, k); return { n: m[0], pow: m[1], acc: m[2] }; }) });
+function btAct(a, d, k, side, log, opt) {
+  const m = (opt && opt.mv) || btMove(a, k), st = () => ({ me: side === 'me' ? a.hp : d.hp, foe: side === 'me' ? d.hp : a.hp });
   if (k === 3) {
     if (a.heal <= 0) { log.push({ s: side, t: a.name + '은(는) 더 이상 기운을 모을 수 없어요!' }); return; }
     a.heal--; const h = Math.round(a.max * 0.35); a.hp = Math.min(a.max, a.hp + h);
@@ -129,7 +141,7 @@ function btAct(a, d, k, side, log) {
   if (Math.random() * 100 >= m[2]) { log.push({ s: side, t: a.name + '의 ' + m[0] + '… 빗나갔어요!', miss: true }); return; }
   let eff = 1; if ((BT_ADV[a.type] || []).includes(d.type)) eff = 1.6; else if ((BT_ADV[d.type] || []).includes(a.type)) eff = 0.6;
   const crit = Math.random() < 1 / 12 ? 1.5 : 1;
-  const dmg = Math.max(1, Math.round(m[1] * (a.atk / d.def) * 0.3 * eff * (0.85 + Math.random() * 0.15) * crit));
+  const dmg = Math.max(1, Math.round(m[1] * (a.atk / d.def) * 0.3 * eff * (0.85 + Math.random() * 0.15) * crit * ((opt && opt.mul) || 1)));
   d.hp = Math.max(0, d.hp - dmg);
   log.push(Object.assign({ s: side, t: a.name + '의 ' + m[0] + '! ' + dmg + ' 피해' + (eff > 1 ? ' · 효과가 굉장했어요!' : eff < 1 ? ' · 효과가 별로예요…' : '') + (crit > 1 ? ' · 급소!' : ''), dmg, eff, crit: crit > 1 }, st()));
 }
@@ -406,12 +418,19 @@ async function route(req, method, path, q, body, u, ip) {
     for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
     return ok({ list: all.slice(0, 6).map((id) => { const w = C.wallets[id]; return { id, name: str(w.name, 16) || id, mascot: w.mascot, lv: btLevel(w), win: w.bw || 0 }; }), left: Math.max(0, BT_DAILY - (mine.btDay === kst() ? mine.btN || 0 : 0)), daily: BT_DAILY });
   }
+  if (method === 'GET' && path === '/api/battle/bosses') {
+    need(); const w = wallet(u), cleared = (w.boss && w.boss.day === kst()) ? w.boss.ids || {} : {};
+    return ok({ list: Object.keys(BOSSES).map((id) => ({ id, name: BOSSES[id].n, mid: BOSSES[id].mid, type: BT_TYPE[BOSSES[id].mid], lv: BOSSES[id].lv, reward: BOSSES[id].reward, done: !!cleared[id] })), myLv: btLevel(w) });
+  }
   if (method === 'POST' && path === '/api/battle/start') {
-    need(); if (!limit(hits, 'bts|' + u, 30, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    need(); if (!limit(hits, 'bts|' + u, 60, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
     const w = wallet(u); if (!MASCOTS.includes(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
     const mylv = btLevel(w), me = btFighter(w.mascot, mylv, (str(w.name, 16) || u) + '의 마스코트');
     let foe, kind;
-    if (body.mode === 'player') {
+    if (body.mode === 'boss') {
+      const bid = str(body.boss, 12); if (!BOSSES[bid]) throw bad('없는 보스예요', 404);
+      foe = btBoss(bid); kind = 'boss'; me.guard = 3;
+    } else if (body.mode === 'player') {
       const t = C.wallets[str(body.uid, 30).toLowerCase()]; if (!t || !MASCOTS.includes(t.mascot) || t === w) throw bad('상대를 찾지 못했어요', 404);
       foe = btFighter(t.mascot, btLevel(t), (str(t.name, 16) || '친구') + '의 마스코트'); kind = 'player';
     } else {
@@ -419,26 +438,55 @@ async function route(req, method, path, q, body, u, ip) {
       const mid = MASCOTS[Math.floor(Math.random() * MASCOTS.length)], lv = Math.max(1, Math.min(30, mylv + (kind === 'easy' ? -3 : kind === 'hard' ? 4 : 0)));
       foe = btFighter(mid, lv, 'AI ' + BT_NAMES[Math.floor(Math.random() * BT_NAMES.length)] + '의 마스코트');
     }
-    const id = rid(); BT.set(id, { id, u, t: now(), me, foe, kind, over: false, turn: 0 });
+    const id = rid(); BT.set(id, { id, u, t: now(), me, foe, kind, over: false, turn: 0, charge: false });
     const day = w.btDay === kst() ? w.btN || 0 : 0;
-    return ok({ id, me: btPub(me), foe: btPub(foe), kind, left: Math.max(0, BT_DAILY - day), reward: BT_REWARD[kind] });
+    const done = kind === 'boss' && w.boss && w.boss.day === kst() && (w.boss.ids || {})[foe.boss];
+    return ok({ id, me: btPub(me), foe: btPub(foe), kind, guard: kind === 'boss' ? me.guard : 0, left: Math.max(0, BT_DAILY - day), reward: kind === 'boss' ? (done ? 0 : BOSSES[foe.boss].reward) : BT_REWARD[kind] });
   }
   if (method === 'POST' && path === '/api/battle/move') {
     need(); if (!limit(hits, 'btm|' + u, 200, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
     const b = BT.get(str(body.id, 20)); if (!b || b.u !== u) throw bad('진행 중인 배틀이 없어요', 404);
     if (b.over) throw bad('이미 끝난 배틀이에요', 409);
-    const k = Math.floor(+body.move); if (!(k >= 0 && k <= 3)) throw bad('없는 기술이에요');
+    const k = Math.floor(+body.move); if (!(k >= 0 && k <= (b.kind === 'boss' ? 4 : 3))) throw bad('없는 기술이에요');
     if (k === 3 && b.me.heal <= 0) throw bad('기운 모으기를 다 썼어요');
+    if (k === 4 && b.me.guard <= 0) throw bad('방어 자세를 다 썼어요');
     b.t = now(); b.turn++;
-    const fk = btAi(b.foe, b.me, b.kind === 'player' ? 'hard' : b.kind), log = [];
-    const meFirst = b.me.spd * (0.9 + Math.random() * 0.2) >= b.foe.spd * (0.9 + Math.random() * 0.2);
-    const order = meFirst ? [['me', b.me, b.foe, k], ['foe', b.foe, b.me, fk]] : [['foe', b.foe, b.me, fk], ['me', b.me, b.foe, k]];
-    for (const [side, a, d, mk] of order) { if (a.hp <= 0 || d.hp <= 0) break; btAct(a, d, mk, side, log); }
-    const res = { log, me: b.me.hp, foe: b.foe.hp, healLeft: b.me.heal, foeHeal: b.foe.heal, over: false };
+    const log = [], boss = b.kind === 'boss';
+    let fk, fopt = null;
+    if (boss) {
+      const bd = BOSSES[b.foe.boss];
+      if (!b.enraged && b.foe.hp < b.foe.max * 0.4) { b.enraged = true; b.foe.atk *= 1.2; log.push({ s: 'foe', t: '🔥 ' + b.foe.name + '이(가) 격노했어요! 공격이 강해져요!', warn: true }); }
+      if (b.charge) { b.charge = false; fk = 1; fopt = { mv: [bd.big, 100, 100], mul: 1 }; }
+      else if (b.turn % 3 === 0) { b.charge = true; fk = -1; }
+      else fk = btAi(b.foe, b.me, 'hard');
+    } else fk = btAi(b.foe, b.me, b.kind === 'player' ? 'hard' : b.kind);
+    let guarded = false;
+    if (k === 4) { b.me.guard--; guarded = true; }
+    if (fopt && guarded) fopt.mul = 0.3; else if (guarded) fopt = { mul: 0.35 };
+    const meFirst = k === 4 ? true : b.me.spd * (0.9 + Math.random() * 0.2) >= b.foe.spd * (0.9 + Math.random() * 0.2);
+    const foeDo = () => {
+      if (b.foe.hp <= 0 || b.me.hp <= 0) return;
+      if (fk === -1) { log.push({ s: 'foe', t: '⚠️ ' + b.foe.name + '이(가) 엄청난 힘을 모으고 있어요! 다음 턴에 큰 공격이 와요!', warn: true, charge: true }); return; }
+      if (fopt && fopt.mv) log.push({ s: 'foe', t: '💥 ' + b.foe.name + '의 필살기!', warn: true });
+      btAct(b.foe, b.me, fk, 'foe', log, fopt);
+      if (guarded && log.length && log[log.length - 1].dmg) log[log.length - 1].t += ' · 방어로 줄였어요!';
+    };
+    const meDo = () => {
+      if (b.foe.hp <= 0 || b.me.hp <= 0) return;
+      if (k === 4) { log.push({ s: 'me', t: b.me.name + '이(가) 방어 자세를 취했어요! 🛡️', guard: true }); return; }
+      btAct(b.me, b.foe, k, 'me', log);
+    };
+    if (meFirst) { meDo(); foeDo(); } else { foeDo(); meDo(); }
+    const res = { log, me: b.me.hp, foe: b.foe.hp, healLeft: b.me.heal, guardLeft: b.me.guard || 0, charging: !!b.charge, over: false };
     if (b.me.hp <= 0 || b.foe.hp <= 0) {
       b.over = true; const win = b.foe.hp <= 0, w = wallet(u);
       res.over = true; res.win = win; res.reward = 0;
-      if (win) {
+      if (win && boss) {
+        w.bw = (w.bw || 0) + 1; w.bossWins = (w.bossWins || 0) + 1;
+        if (!w.boss || w.boss.day !== kst()) w.boss = { day: kst(), ids: {} };
+        if (!w.boss.ids[b.foe.boss]) { w.boss.ids[b.foe.boss] = 1; res.reward = BOSSES[b.foe.boss].reward; w.coins += res.reward; w.bond = (w.bond || 0) + 3; }
+        else res.capped = true;
+      } else if (win) {
         w.bw = (w.bw || 0) + 1;
         const day = w.btDay === kst() ? w.btN || 0 : 0;
         if (day < BT_DAILY) { res.reward = BT_REWARD[b.kind]; w.coins += res.reward; w.bond = (w.bond || 0) + 1; w.btDay = kst(); w.btN = day + 1; }

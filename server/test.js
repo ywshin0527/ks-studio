@@ -157,6 +157,25 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/battle/move', { id: st2.j.id, move: 1 }, gus)).s, 404); // 남의 배틀은 못 건드려요
     assert.strictEqual((await call('POST', '/api/battle/move', { id: st2.j.id, move: 9 }, fy)).s, 400);
   });
+  await t('보스 배틀: 시작, 힘 모으기·필살기, 방어 자세, 보스별 하루 한 번 보상', async () => {
+    const hk = (await call('POST', '/api/signup', { id: 'hank', pw: 'pw1234' })).j.token;
+    await call('POST', '/api/mascot', { id: 'hexa' }, hk);
+    const bl = await call('GET', '/api/battle/bosses', null, hk); assert.strictEqual(bl.j.list.length, 5); assert.ok(bl.j.list.every((b) => !b.done));
+    assert.strictEqual((await call('POST', '/api/battle/start', { mode: 'boss', boss: 'nope' }, hk)).s, 404);
+    const n = await call('POST', '/api/battle/start', { level: 'easy' }, hk);
+    assert.strictEqual((await call('POST', '/api/battle/move', { id: n.j.id, move: 4 }, hk)).s, 400); // 일반 배틀엔 방어 자세가 없어요
+    const st = await call('POST', '/api/battle/start', { mode: 'boss', boss: 'slime' }, hk); assert.strictEqual(st.s, 200);
+    assert.strictEqual(st.j.guard, 3); assert.strictEqual(st.j.foe.boss, 'slime');
+    let sawCharge = false, sawBig = false, r, i = 0, g = 0;
+    do {
+      const mv = r && r.charging && g < 3 ? (g++, 4) : (r && r.me < st.j.me.max * 0.3 && r.healLeft > 0 ? 3 : 2);
+      r = await call('POST', '/api/battle/move', { id: st.j.id, move: mv }, hk); assert.strictEqual(r.s, 200); r = Object.assign({ s: 200 }, r.j); i++;
+      r.log.forEach((e) => { if (e.charge) sawCharge = true; if (/필살기/.test(e.t)) sawBig = true; });
+    } while (!r.over && i < 80);
+    assert.ok(r.over); assert.ok(sawCharge, '3턴마다 힘을 모아요'); assert.ok(sawBig || r.win, '모은 뒤에 필살기');
+    if (r.win) assert.strictEqual(r.reward, 40);
+    const bl2 = await call('GET', '/api/battle/bosses', null, hk); assert.strictEqual(bl2.j.list.find((b) => b.id === 'slime').done, !!r.win);
+  });
   await t('보조 어드민(lk_studio): 어드민 기능은 쓰되 이벤트·백업 불러오기는 못 함', async () => {
     const lk = (await call('POST', '/api/signup', { id: 'lk_studio', pw: 'pw1234' })).j.token;
     const me = (await call('GET', '/api/data', null, lk)).j.data.me; assert.strictEqual(me.admin, true); assert.strictEqual(me.events, false);
