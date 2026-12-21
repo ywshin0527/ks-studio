@@ -237,7 +237,7 @@ async function createDoc(u, col, id, d) {
   if (col === 'games') return createGame(u, id, d);
   throw bad('지원하지 않는 요청이에요', 404);
 }
-function isBuiltinGame(id) { return ['shotter', 'prophecy', 'catwar', 'military', 'monster', 'outlive100'].indexOf(id) >= 0; }
+function isBuiltinGame(id) { return ['shotter', 'prophecy', 'catwar', 'military', 'monster', 'outlive100', 'escape99'].indexOf(id) >= 0; }
 function isBuiltinPost(id) { return id === 'launch-notice'; }
 
 async function createGame(u, id, d) {
