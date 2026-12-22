@@ -14,6 +14,12 @@ add('star', 'dalto:0:2:.8 kkubeok:0:1:.9 somsatang:0:0:.6 jelligom:0:1:.9 doneor
 add('fire', 'hwagalgi:2:1:2.2:g bihwaryong:3:2:2.2:f', 1); add('water', 'seorineuk:2:1:1.7:g padoryong:3:1:2.8:g', 1);
 add('grass', 'bawigom:1:1:2.3:g gaonppul:2:1:2.3:g', 1); add('elec', 'gangcheol:1:2:1.4:g pokpungmae:2:1:2.2:f noeho:3:1:2:g', 1);
 add('star', 'bamgeurim:3:0:1.9:g cheonmaru:4:0:2.6:f eunharyong:4:0:4.2:f', 1);
+/* 두 번째로 온 36종 */
+add('fire', 'taeyanggal:4:0:3:g bulmoe:4:0:3.6:g modakmeong:0:2:.7 hururu:0:1:.7 seongnyang:0:1:.6 hongrang:3:1:1.9:g gungo:1:0:.7 kkureung:1:1:.9');
+add('water', 'binghaon:4:0:5:f simhaewang:4:0:3.2:g sudallae:0:2:.7 meokmul:0:1:.6 haemarin:3:1:1.6 ppangbok:1:1:.7 sangeomung:2:1:1.9:g binggom:1:2:1.3:g');
+add('grass', 'supdeung:4:0:3.4:g ipsaeyong:4:0:3.6:f daerong:3:1:1.4 ttalgi:0:1:.5 bamtol:0:1:.5 dalpaeng:1:1:.7 wandu:1:0:.7 haebara:0:1:.9');
+add('elec', 'beongaegirin:4:0:3.2:g gigyeryong:4:0:3.6:f deuroni:1:1:.7 robomeong:0:2:.7 jjiritjang:1:1:1 sinhodeung:0:0:.9 chalkak:0:1:.6 beongaeyang:3:1:1.8:g');
+add('star', 'ujuham:1:1:.6 orora:3:1:1.9:g morae:2:0:.9 kkummeok:0:2:.7');
 Object.keys(REPS).forEach((id) => { SP[id] = { id, type: REPS[id], rar: 2, evo: 2, h: .95, ride: '', rep: true }; });
 const SECRET = ['bamgeurim', 'cheonmaru'], WILD_IDS = Object.keys(SP).filter((id) => !SP[id].rep);
 const RAR = ['일반', '고급', '희귀', '영웅', '전설'], RCOL = ['#94a3b8', '#4ade80', '#38bdf8', '#c084fc', '#fbbf24'];

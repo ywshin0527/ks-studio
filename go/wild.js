@@ -1,4 +1,4 @@
-/* KS STUDIO 야생 마스코트 72종 (별빛 탐험에서만 만날 수 있어요. 대표 8마리와 달리 처음에 고를 수 없어요)
+/* KS STUDIO 야생 마스코트 108종 (별빛 탐험에서만 만날 수 있어요. 대표 8마리와 달리 처음에 고를 수 없어요)
    그림 원칙: 귀엽게, 사람 몸·무서운 눈 없음. 진화하면 같은 몸·같은 색에서 특징(k)이 자라요. */
 (function(root){
 "use strict";
@@ -157,10 +157,48 @@ var COOL=[
 ["bamgeurim","밤그림","밤하늘 무늬 흑표범","star",3,"발소리가 전혀 안 나요","스윽."],
 ["cheonmaru","천마루","은빛 날개 천마","star",4,"구름길을 혼자 달려요","히이잉!"],
 ["eunharyong","은하룡","은하수가 흐르는 용","star",4,"별이 태어날 때 함께 태어났어요","우우웅."]];
+/* 두 번째로 온 36종: [id,이름,종류,속성,희귀도,진화,성격,말끝]. 조각은 go/sculpt2.js, 사진은 go/img */
+var MORE=[
+["taeyanggal","태양갈기","해를 두른 사자왕","fire",4,0,"아침마다 해보다 먼저 일어나 크게 포효해요","크아앙!"],
+["bulmoe","불뫼","잠에서 깬 화산 거인","fire",4,0,"천 년 동안 산인 줄 알고 가만히 서 있었어요","쿠구궁!"],
+["modakmeong","모닥멍","모닥불 강아지","fire",0,2,"캠핑하는 사람 옆에 슬쩍 와서 앉아요","멍멍!"],
+["hururu","후루룩","뜨끈한 라면 그릇","fire",0,1,"절대 불지 않는 게 자랑이에요","후룩!"],
+["seongnyang","성냥이","반짝 성냥 꼬마","fire",0,1,"생일 케이크를 보면 제일 신나요","치익!"],
+["hongrang","홍랑이","불꼬리 아기 호랑이","fire",3,1,"무서운 표정을 연습하지만 늘 귀여워요","어흥!"],
+["gungo","군고구","노릇한 군고구마","fire",1,0,"겨울이면 인기가 하늘을 찔러요","호호!"],
+["kkureung","꾸르릉","용암 아기 돼지","fire",1,1,"배에서 화산 소리가 나요. 배고프다는 뜻이에요","꾸릉!"],
+["binghaon","빙하온","빙하를 업은 고래","water",4,0,"등 위 얼음은 만 년 동안 한 번도 안 녹았어요","후우웅."],
+["simhaewang","심해왕","깊은 바다의 문어 임금","water",4,0,"다리 여덟 개로 여덟 가지 일을 한꺼번에 해요","흐음!"],
+["sudallae","수달래","조개 줍는 수달","water",0,2,"아끼는 조개를 하나씩 꼭 갖고 다녀요","또각!"],
+["meokmul","먹물콩","부끄럼쟁이 아기 문어","water",0,1,"부끄러우면 먹물을 뿜고 숨어요","뿅!"],
+["haemarin","해마린","산호 왕관 해마","water",3,1,"춤추듯 헤엄쳐요. 바닷속 무용수예요","빙글~"],
+["ppangbok","빵복어","빵빵한 복어","water",1,1,"놀라면 두 배로 부풀어요","빵!"],
+["sangeomung","상어뭉","웃는 상어","water",2,1,"이빨을 하루에 열 번 닦아요","뭉뭉!"],
+["binggom","빙곰이","얼음 등 북극곰","water",1,2,"눈밭에 누우면 아무도 못 찾아요","쿠웅~"],
+["supdeung","숲등왕","숲을 업은 거북","grass",4,0,"한 걸음 걸을 때마다 꽃이 한 송이 피어요","느으릿."],
+["ipsaeyong","잎새룡","봄을 부르는 용","grass",4,0,"날갯짓 한 번이면 겨울이 끝나요","샤아악!"],
+["daerong","대롱판다","대나무 무술가 판다","grass",3,1,"무술 연습 반, 낮잠 반이에요","얍!"],
+["ttalgi","딸기콩","새콤달콤 딸기","grass",0,1,"씨가 몇 개인지 세다가 늘 잠들어요","새콤!"],
+["bamtol","밤톨이","가시 이불 알밤","grass",0,1,"가시 이불이 제일 따뜻하대요","톡톡!"],
+["dalpaeng","달팽잎","잎사귀 집 달팽이","grass",1,1,"이사할 때도 짐을 안 싸도 돼요","꼬물~"],
+["wandu","완두삼","한 꼬투리 삼 형제","grass",1,0,"셋이서 늘 다른 말을 해요","콩!콩!콩!"],
+["haebara","해바라깅","해를 보는 해바라기","grass",0,1,"해가 지면 바로 꾸벅꾸벅 졸아요","활짝!"],
+["beongaegirin","번개기린","번개 뿔 기린마","elec",4,0,"달린 자리에 번개 발자국이 남아요","파지직!"],
+["gigyeryong","강철룡","스스로 깨어난 기계 용","elec",4,0,"누가 만들었는지 아무도 몰라요","기이잉."],
+["deuroni","드로니","윙윙 드론","elec",1,1,"택배를 잘못 배달하면 귀까지 빨개져요","위잉!"],
+["robomeong","로보멍","태엽 로봇 강아지","elec",0,2,"꼬리를 흔들면 배터리가 충전돼요","삑멍!"],
+["jjiritjang","찌릿장어","번개 줄 장어","elec",1,1,"간지럼을 태우면 불이 켜져요","찌릿!"],
+["sinhodeung","신호등이","착한 신호등","elec",0,0,"뛰어다니는 친구를 보면 빨간불을 켜요","멈춤!"],
+["chalkak","찰칵이","추억 모으는 카메라","elec",0,1,"눈 감은 사진만 골라서 간직해요","찰칵!"],
+["beongaeyang","번개양","구름 털 천둥양","elec",3,1,"털을 빗으면 천둥 소리가 나요","메에엥!"],
+["ujuham","우주햄","우주 비행사 햄스터","star",1,1,"볼주머니에 별사탕을 백 개 넣을 수 있어요","발사!"],
+["orora","오로라","오로라 꼬리 여우","star",3,1,"밤하늘에 오로라가 뜨면 이 친구가 지나간 거예요","사르륵."],
+["morae","모래별","별모래 시계","star",2,0,"재미있는 시간은 천천히 흐르게 해 준대요","사각사각."],
+["kkummeok","꿈먹이","나쁜 꿈 먹는 아기 맥","star",0,2,"나쁜 꿈은 냠냠, 좋은 꿈은 남겨 줘요","냠냠!"]];
 function grad(id,a,b){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'}
 function lite(c){return "#"+[1,3,5].map(function(i){var v=parseInt(c.length===4?c[(i+1)/2]+c[(i+1)/2]:c.substr(i,2),16);return Math.round(v+(255-v)*.45).toString(16).padStart(2,"0")}).join("")}
 function svg(w,st){
-  st=Math.min(st||0,w.evo);if(w.cool)return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"'+(st?' class="evo evo'+st+'"':"")+'><image href="'+SRC+"img/"+w.id+"-"+st+'.webp" width="120" height="120"/></svg>';
+  st=Math.min(st||0,w.evo);if(w.pic)return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"'+(st?' class="evo evo'+st+'"':"")+'><image href="'+SRC+"img/"+w.id+"-"+st+'.webp" width="120" height="120"/></svg>';
   var u="w"+(++n),k=[1,1.24,1.46][st],p=w.pal,g={a:"url(#"+u+"a)",b:"url(#"+u+"b)",c:"url(#"+u+"c)",glow:"url(#"+u+"y)"},vb=["-16 -20 152 144","-28 -36 176 168","-42 -54 204 194"][st],c=AURA[w.type],ex="",bk="",zm=ZM[w.sp];
   if(zm){var q=vb.split(" ").map(Number);vb=[60-(60-q[0])*zm,116-(116-q[1])*zm-(zm-1)*4,q[2]*zm,q[3]*zm].map(function(v){return v.toFixed(1)}).join(" ")}
   if(st){bk='<circle class="evoAu" cx="60" cy="58" r="'+(st>1?96:82)+'" fill="url(#'+u+'g)"/>';ex=sp(st>1?128:120,st>1?-6:8,st>1?11:8,"#fff")+sp(st>1?-10:0,st>1?0:14,st>1?9:6,lite(c))}
@@ -172,7 +210,8 @@ var ZM={noeulyeo:1.14,bulsaerong:1.2,haenimi:1.08,pokjuki:1.06,yongoreum:1.26,na
 var SN={fire:"🌶️",water:"🐟",grass:"🍓",elec:"🔋",star:"🍬"};
 var list=D.map(function(r,i){return {id:r[0],no:i+1,name:r[1],kind:r[2],type:r[3],rar:r[4],pal:r[5],trait:r[6],cp:r[7],draw:r[8],evo:r[0] in EVO?EVO[r[0]]:1,wild:true,sp:r[0],snack:SN[r[3]],
   hi:"나는 "+r[1]+"! 만나서 반가워요, "+r[7],lines:[r[6]+". "+r[7],"같이 탐험 가요! "+r[7],"새 친구들도 만나고 싶어요. "+r[7]]}});
-COOL.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2],type:r[3],rar:r[4],trait:r[5],cp:r[6],evo:{bihwaryong:2,gangcheol:2,bamgeurim:0,cheonmaru:0,eunharyong:0}[r[0]]===undefined?1:{bihwaryong:2,gangcheol:2,bamgeurim:0,cheonmaru:0,eunharyong:0}[r[0]],cool:true,wild:true,sp:r[0],snack:SN[r[3]],hi:"나는 "+r[1]+". "+r[6],lines:[r[5]+". "+r[6],"같이 달려 볼까요? "+r[6],"등에 타도 좋아요. "+r[6]]})});
+COOL.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2],type:r[3],rar:r[4],trait:r[5],cp:r[6],evo:{bihwaryong:2,gangcheol:2,bamgeurim:0,cheonmaru:0,eunharyong:0}[r[0]]===undefined?1:{bihwaryong:2,gangcheol:2,bamgeurim:0,cheonmaru:0,eunharyong:0}[r[0]],cool:true,pic:true,wild:true,sp:r[0],snack:SN[r[3]],hi:"나는 "+r[1]+". "+r[6],lines:[r[5]+". "+r[6],"같이 달려 볼까요? "+r[6],"등에 타도 좋아요. "+r[6]]})});
+MORE.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2],type:r[3],rar:r[4],evo:r[5],trait:r[6],cp:r[7],pic:true,wild:true,sp:r[0],snack:SN[r[3]],hi:"나는 "+r[1]+"! 만나서 반가워요, "+r[7],lines:[r[6]+". "+r[7],"같이 탐험 가요! "+r[7],"새 친구들도 만나고 싶어요. "+r[7]]})});
 var by={};list.forEach(function(w){by[w.id]=w});
 /* 진화 이름: 앞에 별명이 붙어요 */
 function info(w,st){st=Math.min(st||0,w.evo);return st>0?{name:(st>1?"킹 ":"슈퍼 ")+w.name,kind:(st>1?"전설로 자란 ":"훌쩍 자란 ")+w.kind,trait:w.trait,hi:(st>1?"내가 이렇게 멋져질 줄이야! ":"나 훌쩍 자랐어요! ")+w.cp}:{name:w.name,kind:w.kind,trait:w.trait,hi:w.hi}}
