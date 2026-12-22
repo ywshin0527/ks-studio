@@ -1,0 +1,69 @@
+/* 별빛백과: 이름을 치면 알려 주는 작은 백과사전. 게임 안(📚)과 wiki.html에서 같이 써요.
+   아직 못 만난 친구는 그림자로, 진화 레벨·다음 모습·숨은 곳은 비밀로 남겨요. */
+(function(){
+"use strict";
+var W=window.KSWILD,R=window.KSREP,K=window.KSGO,Y=window.KSSTORY;
+var TY={fire:["🔥","불꽃"],water:["💧","물"],grass:["🌿","풀"],elec:["⚡","번개"],star:["⭐","별"]},ZN={plaza:"별빛 광장",fire:"노을 화산",water:"물방울 바다",grass:"새싹 숲",elec:"네온 시티",star:"별빛 언덕",sea:"별빛 바다"};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var ty=function(t){return '<span class="ty ty-'+t+'">'+TY[t][0]+" "+TY[t][1]+"</span>"},rr=function(r){return '<span class="rr" style="--c:'+K.RCOL[r]+'">'+K.RAR[r]+"</span>"};
+var CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ",cho=function(s){return s.replace(/[가-힣]/g,function(c){return CHO[Math.floor((c.charCodeAt(0)-44032)/588)]})},nrm=function(s){return String(s).toLowerCase().replace(/\s+/g,"")};
+var link=function(q,t){return '<button class="wl" data-q="'+esc(q)+'">'+esc(t||q)+"</button>"},beats=function(t){return (K.ADV[t]||[]).map(function(x){return ty(x)}).join(" ")},weak=function(t){return K.TYPES.filter(function(x){return (K.ADV[x]||[]).indexOf(t)>=0}).map(ty).join(" ")};
+/* 항목: {n 이름, i 그림글자, c 종류, k 같이 찾는 말, h 내용} */
+function build(o){
+  var L=[],add=function(c,i,n,k,h){L.push({c:c,i:i,n:n,k:k||"",h:typeof h==="function"?h:function(){return h}})},ul=function(a){return "<ul><li>"+a.join("</li><li>")+"</li></ul>"},P=function(s){return "<p>"+s+"</p>"};
+  R.MASC.forEach(function(m){var d=K.SP[m.id];L.push({c:"친구",id:m.id,met:1,n:m.name,k:"대표 마스코트 "+TY[d.type][1]+" "+(m.kind||""),h:function(){return P(ty(d.type)+" <b>대표 마스코트</b>"+(m.kind?" · "+esc(m.kind):""))+P(esc(m.trait||""))+P("특기 <b>"+esc(K.SK[m.id].n)+"</b> · 성격 <b>"+K.TRAIT[K.SK[m.id].t][0]+"</b> ("+K.TRAIT[K.SK[m.id].t][1]+")")+P("대표 마스코트 8마리는 모험을 시작할 때 부엉 박사 연구소에서 <b>딱 한 번</b> 고를 수 있어요.")}})});
+  W.list.forEach(function(m){var d=K.SP[m.id],met=o.dex&&o.dex[m.id],leg=d.rar===4;L.push({c:"친구",id:m.id,met:!!met,n:m.name,k:m.kind+" "+TY[d.type][1]+" "+K.RAR[d.rar]+(d.ride==="s"||d.type==="water"&&d.ride?" 바다":"")+(d.ride?" 타기 탈것":""),h:function(){var s=K.SK[m.id],r=d.ride,sw=d.type==="water"&&r;
+    var where=leg?"깊은 동굴 끝에 산다는 소문이 있어요. "+link(Y.CAVE[d.type].n):(sw||m.id==="penggeuri"?"먼바다와 ":"")+ZN[d.type]+"에서 만날 수 있어요";
+    if(!met)return P(ty(d.type)+" "+rr(d.rar))+P("<b>아직 만나지 못한 친구예요.</b>")+P("📍 "+where)+P("만나서 친구가 되면 이 페이지가 채워져요!");
+    return P(ty(d.type)+" "+rr(d.rar)+" · "+esc(m.kind))+P(esc(m.trait)+" <b>“"+esc(m.cp)+"”</b>")+"<dl><dt>사는 곳</dt><dd>"+where+"</dd><dt>키</dt><dd>보통 "+d.h.toFixed(1)+"m</dd><dt>특기</dt><dd>"+esc(s.n)+"</dd><dt>성격</dt><dd>"+K.TRAIT[s.t][0]+" · "+K.TRAIT[s.t][1]+"</dd><dt>잘 이기는 타입</dt><dd>"+beats(d.type)+"</dd><dt>조심할 타입</dt><dd>"+weak(d.type)+"</dd><dt>타기</dt><dd>"+(!r?"작아서 탈 수 없어요":r==="f"?(sw?"🪽 하늘도 날고 🐬 바다도 헤엄쳐요":"🪽 등에 타고 하늘을 날아요"):sw?"🐬 등에 타고 바다를 달려요":"🏇 등에 타고 땅을 달려요")+"</dd><dt>진화</dt><dd>"+(d.evo?"자라면 모습이 달라진대요. 언제, 어떻게? 그건 비밀!":"지금 모습 그대로 쭉 함께해요")+"</dd></dl>"}})});
+  K.TYPES.forEach(function(t){add("타입",TY[t][0],TY[t][1]+" 타입",t+" 상성",function(){return P(ty(t)+" 친구들은 "+beats(t)+" 에게 <b>굉장한</b> 공격을 해요.")+P(weak(t)+" 의 공격은 조심하세요!")+P("많이 사는 곳: "+link(ZN[t]))});
+    add("장소",TY[t][0],ZN[t],TY[t][1]+" 지역",P("별빛 광장 둘레에 있는 다섯 지역 가운데 하나예요. "+ty(t)+" 친구가 많이 살아요.")+P("레이드 문과 정거장이 있고, 어딘가에 "+link(Y.CAVE[t].n)+" 입구도 있어요."));
+    add("동굴","🕳️",Y.CAVE[t].n,"전설 동굴 "+TY[t][1],P(ZN[t]+"에 있는 전설의 동굴이에요. 처음에는 길이 막혀 있고, 수수께끼를 풀 때마다 한 칸씩 열려요.")+P("끝까지 가면 전설이 “용케 왔군” 하고 나타난대요. 친구와 함께 들어갈 수도 있어요!")+P("벽에 적힌 글: <i>“"+esc(Y.CAVE[t].wall[0])+"”</i>"))});
+  add("장소","⭐","별빛 광장","시작 마을",P("모험이 시작되는 한가운데 마을이에요. 큰별과 부엉 박사 연구소, 알록달록한 집들이 있어요."));
+  add("장소","🌊","별빛 바다","수영 헤엄 물 먼바다",P("육지 바깥의 넓은 바다예요. 걸어 들어가면 <b>튜브</b>를 타고 둥둥 헤엄쳐요.")+P("큰 물 친구가 있으면 "+link("바다 타기")+"로 훨씬 빨리 갈 수 있어요. 섬이 세 개 있어요!")+P("너무 멀리 가면 안개가 짙어서 더 갈 수 없어요."));
+  K.ISLES.forEach(function(s){add("장소","🏝️",s.n,"섬 보물상자 바다",P("별빛 바다에 있는 작은 섬이에요. 보물상자를 <b>하루에 한 번</b> 열 수 있어요: ✦15와 보주 하나!")+P("지도에서 🏝️ 표시를 찾아보세요."))});
+  add("장소","🦉","부엉 박사 연구소","부엉박사",P("광장에 있는 연구소예요. 여기서 첫 친구를 고르고 이야기를 시작해요. 막히면 박사님께 물어보세요."));
+  add("장소","🏡","우리 집","집 마당 침대 거실 부엌 꾸미기 가구",P("하늘에 뜬 작은 섬의 이층집이에요. 마당에서는 친구들이 뛰어놀고, 집 안에는 거실·부엌·침실·욕실·놀이방이 있어요.")+ul(["🛏️ 침대에서 자면 하루 한 번 빛이 가득 차요","🎁 빛나무 선물도 하루 한 번","🎨 벽·바닥·지붕 색을 바꾸고 물건을 사서 놓아요","🍓 간식을 주면 "+link("친밀도")+"가 올라요"]));
+  add("장소","❓","숨은 정원","비밀 장소 히든",o.secret?P("버섯 고리 아래에 있던 비밀의 정원! 이미 찾아냈군요. 친구들에게는 비밀로 해 줘요."):P("지도에 없는 곳이 있다는 소문이에요. <b>버섯</b>을 조심해서 살펴보라던데…"));
+  add("놀이","🔗","링크","잡기 친구 되기 사귀기",P("야생 친구와 마음을 잇는 일이에요. 배틀로 조금 약해졌을 때, <b>고리가 가장 작을 때</b> 누르면 제일 잘 통해요.")+P("링크에는 "+link("빛")+"을 쓰고, 좋은 "+link("암즈")+"일수록 잘 이어져요."));
+  add("놀이","⚔️","배틀","싸움 공격 기운",P("차례대로 기술을 골라요. 기술에는 <b>기운</b>이 들고, 기운 모으기로 다시 채워요.")+P("타입이 중요해요! ")+ul(K.TYPES.map(function(t){return ty(t)+" → "+beats(t)}))+P("훈련사와 다른 사람과도 배틀할 수 있어요."));
+  add("놀이","👑","레이드","보스 대장",P("레이드 문에서 커다란 보스와 여럿이 싸워요. 바닥이 빨갛게 물들면 <b>대시</b>로 피하세요!")+P("친구들과 함께 가면 훨씬 쉬워요."));
+  add("놀이","🦋","진화","자라기 변신",P("친구를 키우다 보면 어느 날 몸이 빛나면서 모습이 바뀌어요. 같은 몸, 같은 색에서 특징이 더 멋지게 자라요.")+P("언제 진화하는지, 어떤 모습이 되는지는 <b>비밀</b>이에요. 직접 키워서 확인해 보세요!"));
+  add("놀이","🏇","타기","탈것 라이드 날기 비행",P("키가 1.5m가 넘는 큰 친구를 팀에 넣으면 등에 탈 수 있어요.")+ul(["🏇 땅을 달리는 친구","🪽 하늘을 나는 친구 (▲▼로 높이 바꾸기)","🐬 "+link("바다 타기")]));
+  add("놀이","🐬","바다 타기","돌고래 고래 상어 수영 바다",P("큰 물 친구는 바다에서 탈 수 있어요. ▲를 누르면 물 위로 점프!")+P("고래와 물의 용처럼 나는 물 친구는 ▲로 하늘까지 날아오르고, ▼로 다시 바다에 내려와요.")+P("아직 없다면 바닷가에서 <b>돌고래를 빌려</b> 탈 수 있어요."));
+  add("놀이","🎣","낚시","연못 물고기",P("연못가에서 낚싯대를 던지고, 찌가 쑥 들어갈 때 당겨요. 물 친구가 낚이기도 해요!"));
+  add("놀이","💫","별고리 달리기","경주 레이스",P("하늘에 뜬 고리 14개를 차례로 지나요. 빠를수록 좋은 기록!"));
+  add("놀이","⛏️","보물 파기","땅파기",P("땅에서 반짝이는 자리를 찾아 파 보세요. 자리는 매일 바뀌어요."));
+  add("놀이","🌠","별똥별","",P("가끔 하늘에서 떨어져요. 빛기둥이 사라지기 전에 달려가서 주워요."));
+  add("놀이","🔄","교환","바꾸기 친구",P("‘같이 놀기’에서 다른 사람과 친구를 바꿀 수 있어요. 둘 다 좋다고 해야 바뀌어요."));
+  add("놀이","👋","다른 사람","멀티 같이 놀기 온라인",P("같은 세상에서 노는 사람이 가까이 오면 화면에 보여요. 다가가서 인사하고, 배틀하고, 교환해 보세요."));
+  add("놀이","🚶","걷기와 위치","GPS 진짜 위치",P("STARLIGHT GO는 화면 속 별빛 세상을 걷는 게임이에요. <b>진짜 위치(GPS)는 쓰지 않아서</b> 집에서도 안전하게 놀 수 있어요."));
+  add("물건","💠","빛","에너지",P("링크할 때 쓰는 힘이에요. 1분에 하나씩 차고, 정거장·빛 물약·우리 집 침대로도 채워요."));
+  add("물건","✦","스타더스트","별가루 돈 코인",P("배틀, 임무, 보물에서 얻어요. 상점과 우리 집에서 써요."));
+  add("물건","⭐","정거장","스탑",P("돌고 있는 큰 별이에요. 가까이 가면 스타더스트와 보주를 받을 수 있어요."));
+  add("물건","🔮","보주","orb "+Object.keys(K.ORBS).map(function(k){return K.ORBS[k]}).join(" "),P("친구에게 끼워 주면 힘이 세져요. 같은 보주 세 개를 합치면 더 좋은 보주가 돼요.")+ul(Object.keys(K.ORBS).map(function(k){return "<b>"+K.ORBS[k]+"</b>"})));
+  add("물건","🦾","암즈","팔찌 링크 장치",P("손목에 차는 링크 장치예요. 좋을수록 링크가 잘 되고, 빛과 팀 자리도 늘어나요.")+ul(Object.keys(K.ARMS).map(function(k){var a=K.ARMS[k];return rr(a.r)+" <b>"+a.n+"</b> · 빛 "+a.en+" · 팀 "+a.slot+"명"})));
+  Object.keys(K.SHOP).forEach(function(k){var s=K.SHOP[k];add("물건",s[2],s[0],"상점",P(esc(s[3]))+P("상점에서 ✦"+s[1]))});
+  add("놀이","❤️","친밀도","하트 쓰다듬기 간식",P("우리 집에서 쓰다듬고 간식을 주면 하트가 차요. 친하면 급소를 잘 맞히고, 쓰러질 공격을 버티기도 해요."));
+  add("놀이","✨","색다른 친구","이로치 샤이니",P("아주 가끔 색이 다른 친구가 나와요. 무지개 향을 쓰면 5배 잘 만나요!"));
+  add("놀이","💯","레벨","만렙 50",P("사람도 친구들도 최고 레벨은 <b>50</b>이에요."));
+  add("놀이","📖","도감","모으기",P("야생 마스코트는 모두 <b>"+W.list.length+"종</b>이에요. 만난 친구는 도감과 별빛백과에 채워져요."));
+  add("인물","🦉","부엉 박사","박사님",P("별빛 광장 연구소의 박사님. 첫 친구를 소개해 주고, 이야기 내내 도와줘요."));
+  K.NPCS.forEach(function(n){add("인물",n.champ?"🏆":n.rival?"⚡":"🧢",n.n,"훈련사",P(n.rival?"나와 같은 날 모험을 시작한 라이벌! 내가 자라면 하루도 같이 강해져요.":n.champ?"광장에서 기다리는 챔피언이에요. 준비가 되면 도전해 보세요.":ZN[n.t]+"에서 만날 수 있는 훈련사예요. "+ty(n.t)+" 친구를 좋아해요."))});
+  L.forEach(function(e){e.a=nrm(e.n);e.b=nrm(e.n+e.k);e.o=cho(e.a)});return L;
+}
+function find(L,q){q=nrm(q);if(!q)return[];var c=/^[ㄱ-ㅎ]+$/.test(q);return L.map(function(e){var s=c?(e.o.indexOf(q)===0?2:e.o.indexOf(q)>0?1:0):e.a===q?5:e.a.indexOf(q)===0?4:e.a.indexOf(q)>0?3:e.b.indexOf(q)>=0?2:0;return[s,e]}).filter(function(x){return x[0]}).sort(function(a,b){return b[0]-a[0]}).map(function(x){return x[1]})}
+function mount(el,o){
+  o=o||{};var L=build(o),cat="",pic=function(e){return e.id?'<span class="pp'+(e.met?"":" shd")+'">'+(W.by[e.id]?W.svg(W.by[e.id],0):R.svg(R.MASC.filter(function(m){return m.id===e.id})[0],0))+"</span>":'<span class="wi">'+e.i+"</span>"};
+  el.className="wk";el.innerHTML='<h3>📚 별빛백과</h3><form class="ws"><input type="search" id="wkQ" autocomplete="off" maxlength="30" placeholder="궁금한 이름을 써 보세요 (예: 돌고롱, 레이드, ㅂㄷ)" aria-label="별빛백과에서 찾기"><button class="go">찾기</button></form><div class="tabs sm" id="wkT"></div><div id="wkR" aria-live="polite"></div>';
+  var I=el.querySelector("#wkQ"),T=el.querySelector("#wkT"),B=el.querySelector("#wkR"),cats=["친구","장소","동굴","놀이","물건","인물","타입"];
+  var tabs=function(){T.innerHTML=cats.map(function(c){return '<button type="button" data-c="'+c+'" class="'+(c===cat?"on":"")+'">'+c+"</button>"}).join("")},list=function(a,t){B.innerHTML=(t?'<p class="note">'+t+"</p>":"")+'<div class="wg">'+a.map(function(e){return '<button type="button" data-n="'+L.indexOf(e)+'">'+pic(e)+"<b>"+esc(e.n)+"</b></button>"}).join("")+"</div>"};
+  var home=function(){var r=[];while(r.length<6){var e=L[Math.random()*L.length|0];if(r.indexOf(e)<0)r.push(e)}list(r,"오늘은 이런 걸 읽어 볼까요?")},page=function(e){B.innerHTML='<article class="wp"><div class="wh">'+pic(e)+"<h4>"+esc(e.n)+"</h4><small>"+e.c+"</small></div>"+e.h()+"</article>";if(B.scrollIntoView&&I!==document.activeElement)I.scrollIntoView({block:"nearest"})};
+  var go=function(ent){var q=I.value.trim();cat="";tabs();if(!q)return home();var a=find(L,q);if(!a.length){B.innerHTML='<p class="note">“'+esc(q)+'”은(는) 아직 백과에 없어요. 다른 말로 찾아볼까요?</p>';return}if(a[0].a===nrm(q)||a.length===1||ent===2)page(a[0]);else list(a.slice(0,60),a.length+"개를 찾았어요")};
+  I.oninput=function(){go()};el.querySelector("form").onsubmit=function(e){e.preventDefault();go(1);I.blur()};
+  el.onclick=function(ev){var b=ev.target.closest("[data-c],[data-n],[data-q]");if(!b)return;if(b.dataset.c){cat=b.dataset.c;I.value="";tabs();list(L.filter(function(e){return e.c===cat}))}else if(b.dataset.q){I.value=b.dataset.q;go(2)}else{var e=L[+b.dataset.n];I.value=e.n;page(e)}};
+  ["keydown","keyup"].forEach(function(k){I.addEventListener(k,function(e){e.stopPropagation()})});
+  tabs();if(o.q){I.value=o.q;go(2)}else home();
+}
+window.KSWIKI={mount:mount,build:build,find:find};
+})();

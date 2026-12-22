@@ -154,7 +154,7 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
       assert.strictEqual((await call('POST', '/api/battle/move', { id: st.j.id, move: 1 }, fy)).s, 404); // 끝난 배틀은 사라져요
     }
     const after = (await call('GET', '/api/data', null, fy)).j.data.wallets.find((w) => w.id === 'fay');
-    assert.ok(rewarded <= 2, '하루 보상 제한'); assert.strictEqual(after.bw, wins); assert.ok(after.coins >= before);
+    assert.ok(rewarded <= 2, '하루 보상 제한'); assert.strictEqual(after.bw || 0, wins); assert.ok(after.coins >= before);
     const st2 = await call('POST', '/api/battle/start', { level: 'normal' }, fy);
     assert.strictEqual((await call('POST', '/api/battle/move', { id: st2.j.id, move: 1 }, gus)).s, 404); // 남의 배틀은 못 건드려요
     assert.strictEqual((await call('POST', '/api/battle/move', { id: st2.j.id, move: 9 }, fy)).s, 400);
@@ -214,6 +214,19 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     for (let i = 0; i < 700; i++) { c.L('a').list = []; c.call('a', 'look', { x: 100, z: 60 }).list.forEach((s) => { n[K.SP[s.s].rar]++; }); }
     for (let i = 1; i < 5; i++) assert.ok(n[i] < n[i - 1] * .8, n.join());
     const e = [0, 1, 2].map((k) => K.WILD_IDS.filter((id) => K.SP[id].evo === k).length); assert.ok(e.every((x) => x >= 10), e.join()); assert.strictEqual(K.stageOf('sutkong', 60), 0); assert.strictEqual(K.stageOf('hexa', 32), 2);
+  });
+  await t('우리 집: 집 안 물건은 집 안 크기에, 색 바꾸기, 하루 한 번 잠자기', async () => {
+    const W = {}, c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 100, mascot: 'hexa' }), save() {}, rid: () => Math.random().toString(36).slice(2), bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 }), h = (o) => c.call('a', 'home', o), H = () => c.call('a', 'me', {}).me.home;
+    h({ k: 'buy', id: 'plant' }); h({ k: 'put', id: 'plant', x: 99, z: -99, r: 0 }); const it = H().it[0]; assert.deepStrictEqual([it.x, it.z], [8.4, -5.4]); h({ k: 'put', id: 'mat', x: 99, z: 0 }); assert.strictEqual(H().it[1].x, 21);
+    assert.deepStrictEqual(H().sk, [0, 0, 0]); h({ k: 'skin', n: 2, v: 1 }); assert.deepStrictEqual(H().sk, [0, 0, 1]); assert.strictEqual(W.a.coins, 65); assert.throws(() => h({ k: 'skin', n: 2, v: 1 }), /지금/); assert.throws(() => h({ k: 'skin', n: '__proto__', v: 1 }), /없는/); assert.throws(() => h({ k: 'skin', n: 0, v: 9 }), /없는/);
+    c.G('a').en = 1; h({ k: 'nap' }); assert.strictEqual(c.G('a').en, 20); assert.strictEqual(H().nap, 1); assert.throws(() => h({ k: 'nap' }), /내일/);
+  });
+  await t('바다: 큰 물 친구만 타고, 먼바다에는 물 친구만, 섬 보물은 하루 한 번', async () => {
+    assert.ok(K.swimOf({ s: 'dolgorae', lv: 5 }) && K.swimOf({ s: 'goraeun', lv: 5 }) && K.swimOf({ s: 'sangeomung', lv: 5 })); assert.ok(!K.swimOf({ s: 'bangulbi', lv: 50 }) && !K.swimOf({ s: 'noeho', lv: 30 }) && !K.swimOf({ s: 'dolgorae', lv: 5, sz: .7 })); assert.strictEqual(K.rideOf({ s: 'dolgorae', lv: 5 }), 's');
+    const W = {}, c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 0, mascot: 'hexa' }), save() {}, rid: () => Math.random().toString(36).slice(2), bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 });
+    let far = 0, dol = 0; for (let i = 0; i < 200; i++) { c.L('a').list = []; c.call('a', 'look', { x: 150, z: 560 }).list.forEach((s) => { const r = Math.hypot(s.x, s.z); assert.ok(r > K.R1 + 23 && r <= K.SEA, r); assert.strictEqual(K.SP[s.s].type, 'water'); assert.ok(K.SP[s.s].rar < 4); far++; if (s.s === 'dolgorae') dol++; }); } assert.ok(far > 300 && dol > 20, far + ' ' + dol);
+    for (let i = 0; i < 60; i++) { c.L('a').list = []; c.call('a', 'look', { x: 100, z: 60 }).list.forEach((s) => assert.ok(Math.hypot(s.x, s.z) < K.R1)); }
+    const s = K.ISLES[1]; c.call('a', 'sync', { x: 0, z: 0 }); assert.throws(() => c.call('a', 'isle', { n: 1 }), /먼저/); c.call('a', 'sync', { x: s.x, z: s.z }); const r = c.call('a', 'isle', { n: 1 }); assert.ok(r.coins === 15 && r.orb.r >= 1); assert.throws(() => c.call('a', 'isle', { n: 1 }), /내일/); assert.throws(() => c.call('a', 'isle', { n: 9 }), /없는/); assert.deepStrictEqual(c.call('a', 'me', {}).me.fun.isl, [1]);
   });
   await t('탐험: 야생 배틀 → 링크로 친구 되기, 훈련사 배틀, 보주, 팀, 교환 상인', async () => {
     const tk = await join('hunter'), l = (await go('look', { x: 80, z: 40 }, tk)).j.list; assert.ok(l.length >= 3);

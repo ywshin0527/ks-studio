@@ -1,4 +1,4 @@
-/* KS STUDIO 야생 마스코트 108종 (별빛 탐험에서만 만날 수 있어요. 대표 8마리와 달리 처음에 고를 수 없어요)
+/* KS STUDIO 야생 마스코트 109종 (별빛 탐험에서만 만날 수 있어요. 대표 8마리와 달리 처음에 고를 수 없어요)
    그림 원칙: 귀엽게, 사람 몸·무서운 눈 없음. 진화하면 같은 몸·같은 색에서 특징(k)이 자라요. */
 (function(root){
 "use strict";
@@ -174,6 +174,7 @@ var MORE=[
 ["haemarin","해마린","산호 왕관 해마","water",3,1,"춤추듯 헤엄쳐요. 바닷속 무용수예요","빙글~"],
 ["ppangbok","빵복어","빵빵한 복어","water",1,1,"놀라면 두 배로 부풀어요","빵!"],
 ["sangeomung","상어뭉","웃는 상어","water",2,1,"이빨을 하루에 열 번 닦아요","뭉뭉!"],
+["dolgorae","돌고롱","잘 웃는 돌고래","water",1,1,"배를 보면 옆에서 같이 달려요. 점프를 제일 좋아해요","끼룩!"],
 ["binggom","빙곰이","얼음 등 북극곰","water",1,2,"눈밭에 누우면 아무도 못 찾아요","쿠웅~"],
 ["supdeung","숲등왕","숲을 업은 거북","grass",4,0,"한 걸음 걸을 때마다 꽃이 한 송이 피어요","느으릿."],
 ["ipsaeyong","잎새룡","봄을 부르는 용","grass",4,0,"날갯짓 한 번이면 겨울이 끝나요","샤아악!"],
@@ -214,7 +215,7 @@ COOL.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2]
 MORE.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2],type:r[3],rar:r[4],evo:r[5],trait:r[6],cp:r[7],pic:true,wild:true,sp:r[0],snack:SN[r[3]],hi:"나는 "+r[1]+"! 만나서 반가워요, "+r[7],lines:[r[6]+". "+r[7],"같이 탐험 가요! "+r[7],"새 친구들도 만나고 싶어요. "+r[7]]})});
 var by={};list.forEach(function(w){by[w.id]=w});
 /* 진화 이름: 자라면 새 이름이 생겨요 */
-var EN={};"hwaryang:불꽃냥,화산냥왕 chotto:샹들리 maekomi:용고추 hotpang:핫도그단 lavagom:마그마곰,볼케이곰 noeulyeo:구미노을 pokjuki:불꽃대포 hwasani:대분화 haenimi:태양님 bihwaryong:불비룡,천화룡 hwagalgi:적토갈기 modakmeong:캠프멍,봉화견 hururu:곱빼기룩 seongnyang:횃불이 hongrang:홍염범 kkureung:우르릉 bangulbi:소나기비,장마대왕 mulbeomi:철썩이 deungkkeobi:산등껍 ppogeulge:거품대게 penggeuri:펭기사,황제펭 gaegulbang:개굴스타 nunkkoti:설화꽃 goraeun:하늘고래운 soragong:소라여왕 seorineuk:빙월늑 padoryong:해일룡 sudallae:조개달래,달래대왕 meokmul:먹물도사 haemarin:해마리나 ppangbok:대왕빵복 sangeomung:상어대장 binggom:빙하곰,북극왕곰 ssokssak:잎싹이,숲싹대왕 beoseotong:큰우산통 dotoli:참나무리 seoninkong:선인장군 hobaki:달빛호박 kkulbong:여왕꿀봉 ipto:단풍토,숲토대왕 kkotppul:꽃왕뿔 bawigom:태산곰 gaonppul:하늘가온 daerong:대나무선사 ttalgi:딸기퀸 bamtol:밤송장군 dalpaeng:달팽성 haebara:해바라킹 geonjeoni:충전이,발전대장 peulleogi:멀티플러긍 gureumjjing:먹구름쾅 robokong:로보쾅,메카콩왕 tibizzi:극장찌 radibung:붕붕스타 ppiyongdo:번개도치 neonyang:네온표범 wiseongi:우주정거찌 gangcheol:강철랑,강철대랑 pokpungmae:태풍매 noeho:뇌신호 deuroni:제트로니 robomeong:로보견,메카멍왕 jjiritjang:번쩍장어 chalkak:무비찰칵 beongaeyang:천둥양 dalto:달방아리,보름달왕 kkubeok:깊은꿈벅 jelligom:왕젤리곰 yuryeong:유령백작 choseungi:반달이 haengseongi:은하구 oegyekong:외계대장 ujuham:은하햄 orora:오로라퀸 kkummeok:꿈지기,꿈나라왕".split(" ").forEach(function(x){var q=x.split(":");EN[q[0]]=q[1].split(",")});
+var EN={};"hwaryang:불꽃냥,화산냥왕 chotto:샹들리 maekomi:용고추 hotpang:핫도그단 lavagom:마그마곰,볼케이곰 noeulyeo:구미노을 pokjuki:불꽃대포 hwasani:대분화 haenimi:태양님 bihwaryong:불비룡,천화룡 hwagalgi:적토갈기 modakmeong:캠프멍,봉화견 hururu:곱빼기룩 seongnyang:횃불이 hongrang:홍염범 kkureung:우르릉 bangulbi:소나기비,장마대왕 mulbeomi:철썩이 deungkkeobi:산등껍 ppogeulge:거품대게 penggeuri:펭기사,황제펭 gaegulbang:개굴스타 nunkkoti:설화꽃 goraeun:하늘고래운 soragong:소라여왕 seorineuk:빙월늑 padoryong:해일룡 sudallae:조개달래,달래대왕 meokmul:먹물도사 haemarin:해마리나 ppangbok:대왕빵복 sangeomung:상어대장 dolgorae:파도고롱 binggom:빙하곰,북극왕곰 ssokssak:잎싹이,숲싹대왕 beoseotong:큰우산통 dotoli:참나무리 seoninkong:선인장군 hobaki:달빛호박 kkulbong:여왕꿀봉 ipto:단풍토,숲토대왕 kkotppul:꽃왕뿔 bawigom:태산곰 gaonppul:하늘가온 daerong:대나무선사 ttalgi:딸기퀸 bamtol:밤송장군 dalpaeng:달팽성 haebara:해바라킹 geonjeoni:충전이,발전대장 peulleogi:멀티플러긍 gureumjjing:먹구름쾅 robokong:로보쾅,메카콩왕 tibizzi:극장찌 radibung:붕붕스타 ppiyongdo:번개도치 neonyang:네온표범 wiseongi:우주정거찌 gangcheol:강철랑,강철대랑 pokpungmae:태풍매 noeho:뇌신호 deuroni:제트로니 robomeong:로보견,메카멍왕 jjiritjang:번쩍장어 chalkak:무비찰칵 beongaeyang:천둥양 dalto:달방아리,보름달왕 kkubeok:깊은꿈벅 jelligom:왕젤리곰 yuryeong:유령백작 choseungi:반달이 haengseongi:은하구 oegyekong:외계대장 ujuham:은하햄 orora:오로라퀸 kkummeok:꿈지기,꿈나라왕".split(" ").forEach(function(x){var q=x.split(":");EN[q[0]]=q[1].split(",")});
 function info(w,st){st=Math.min(st||0,w.evo);return st>0?{name:(EN[w.id]||[])[st-1]||(st>1?"킹 ":"슈퍼 ")+w.name,kind:(st>1?"전설로 자란 ":"훌쩍 자란 ")+w.kind,trait:w.trait,hi:(st>1?"내가 이렇게 멋져질 줄이야! ":"나 훌쩍 자랐어요! ")+w.cp}:{name:w.name,kind:w.kind,trait:w.trait,hi:w.hi}}
 /* 사진: 모두 게임 속 3D 모습 그대로 (go/img) */
 list.forEach(function(w){w.pic=true});

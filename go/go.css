@@ -125,3 +125,10 @@ body:has(.st) .toast{bottom:auto;top:84px}
 @media(max-width:700px){#toast{bottom:auto!important;top:46%!important}}
 @media(max-width:700px){.hud.inr #hZone{display:none}}
 #ab{color:#fff;font-weight:700;text-underline-offset:4px;position:relative;z-index:2}
+
+.ol .sk{display:flex;align-items:center;justify-content:space-between;gap:10px}.ol .sk span{display:flex;gap:6px}.ol .sk button{width:30px;height:30px;min-width:0;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.35)}.ol .sk button.on{border:3px solid #fde047;box-shadow:0 0 0 2px #7c3aed}
+.wk{text-align:left}.wk h3{margin:0 0 10px}.wk .ws{display:flex;gap:8px;margin-bottom:10px}.wk .ws input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border-radius:14px;border:2px solid #8b7be0;background:#140d33;color:#fff}.wk .ws input:focus{outline:3px solid #fde047;outline-offset:1px}
+.wk .wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.wk .wg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer}.wk .wg b{font-size:13px;word-break:keep-all;text-align:center}.wk .wg button:hover{background:rgba(255,255,255,.16)}
+.wk .pp{width:64px;height:64px;display:block}.wk .pp svg,.wk .pp img{width:100%;height:100%;object-fit:contain}.wk .shd{filter:brightness(0) invert(.55) opacity(.7)}.wk .wi{font-size:38px;line-height:64px;height:64px}
+.wk .wp{background:rgba(255,255,255,.07);border-radius:16px;padding:14px 16px;line-height:1.7}.wk .wp p{margin:8px 0}.wk .wh{display:flex;align-items:center;gap:12px}.wk .wh h4{font-size:22px;margin:0}.wk .wh .pp{width:92px;height:92px}.wk .wh small{opacity:.7}.wk dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:10px 0}.wk dt{opacity:.7}.wk dd{margin:0}.wk ul{margin:8px 0;padding-left:20px}.wk .wl{border:0;background:none;color:#fde68a;text-decoration:underline;font:inherit;padding:0;cursor:pointer}
+.wk{min-width:0;max-width:100%}.wk .tabs{min-width:0;margin-bottom:10px}.wk .ws .go{flex:none}
