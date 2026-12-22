@@ -123,9 +123,11 @@ function btBoss(id) {
 }
 const BT = new Map();
 setInterval(() => { const t = now(); for (const [k, b] of BT) if (t - b.t > 15 * 60000) BT.delete(k); }, 60000).unref();
-const btLevel = (w) => Math.min(25, 1 + Math.floor(((w && w.bond) || 0) / 20));
+// 레벨은 올릴수록 더 많은 호감도가 필요해요: Lv.n→n+1 에 20+3(n-1). Lv.15에서 1진화, Lv.45에서 2진화
+const LV_MAX = 50, bondFor = (lv) => 20 * (lv - 1) + 3 * (lv - 1) * (lv - 2) / 2;
+const btLevel = (w) => { const b = (w && w.bond) || 0; let l = 1; while (l < LV_MAX && b >= bondFor(l + 1)) l++; return l; };
 function btFighter(mid, lv, name) {
-  const b = BT_BASE[mid], k = (1 + 0.04 * (lv - 1)) * (lv >= 16 ? 1.12 : lv >= 8 ? 1.06 : 1); // 진화 보너스
+  const b = BT_BASE[mid], k = (1 + 0.04 * (Math.min(lv, 25) - 1)) * (lv >= 45 ? 1.25 : lv >= 15 ? 1.1 : 1); // 진화 보너스
   const max = Math.round(b[0] * k);
   return { mid, name, type: BT_TYPE[mid], lv, hp: max, max, atk: b[1] * k, def: b[2] * k, spd: b[3] * k, heal: 2 };
 }
@@ -436,7 +438,7 @@ async function route(req, method, path, q, body, u, ip) {
       foe = btFighter(t.mascot, btLevel(t), (str(t.name, 16) || '친구') + '의 마스코트'); kind = 'player';
     } else {
       kind = ['easy', 'normal', 'hard'].includes(body.level) ? body.level : 'normal';
-      const mid = MASCOTS[Math.floor(Math.random() * MASCOTS.length)], lv = Math.max(1, Math.min(30, mylv + (kind === 'easy' ? -3 : kind === 'hard' ? 4 : 0)));
+      const mid = MASCOTS[Math.floor(Math.random() * MASCOTS.length)], lv = Math.max(1, Math.min(LV_MAX, mylv + (kind === 'easy' ? -3 : kind === 'hard' ? 4 : 0)));
       foe = btFighter(mid, lv, 'AI ' + BT_NAMES[Math.floor(Math.random() * BT_NAMES.length)] + '의 마스코트');
     }
     const id = rid(); BT.set(id, { id, u, t: now(), me, foe, kind, over: false, turn: 0, charge: false });

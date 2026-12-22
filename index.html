@@ -1096,7 +1096,7 @@ function masTopics(){return [
  {k:"소식·이야기",t:"소식·이야기에서 글과 댓글을 쓸 수 있어요. 스타더스트 이벤트가 열리면 '받기' 버튼으로 스타더스트를 가져가요. 기간이 끝나면 못 받으니 서둘러요!"},
  {k:"오리지널",t:"ORIGINALS는 KS STUDIO가 직접 만든 공식 게임이에요. 카드를 누르면 설명이 나오고, 플레이 버튼으로 새 창에서 열려요."},
  {k:"상점·키우기",t:"별 상점에서 스타더스트로 먹이를 사서 마스코트에게 줄 수 있어요. 먹이를 주면 호감도가 오르고, 가끔 선물로 스타더스트를 받아요. 호감도 30마다 확정 선물! 배부름은 10시간에 걸쳐 줄어들어요. 게임 상점에서는 친구들이 가격을 정해 올린 게임을 살 수 있어요."},
- {k:"내 계정",t:"왼쪽 아래 내 이름 버튼에서 이름과 비밀번호를 바꾸고, 로그아웃이나 계정 삭제를 할 수 있어요. 마스코트는 처음 고른 친구와 계속 함께하고, 호감도를 쌓으면 2번 진화해요."}
+ {k:"내 계정",t:"왼쪽 아래 내 이름 버튼에서 이름과 비밀번호를 바꾸고, 로그아웃이나 계정 삭제를 할 수 있어요. 마스코트는 처음 고른 친구와 계속 함께하고, 호감도를 쌓으면 Lv.15, Lv.45에 진화해요."}
 ]}
 
 /* ===== 불불이: 하늘·보라·핑크 그라데이션 불꽃. 움직이면 뒤 불꽃이 따라와요 ===== */
@@ -1173,9 +1173,11 @@ function coinBurst(delta){
   })(i)}
 }
 /*EVO-START*/
-/* ===== 진화: 호감도 Lv.8에서 1진화, Lv.16에서 최종 진화 ===== */
-var EVO_LV=[1,8,16];
-function evoStage(lv){return lv>=16?2:lv>=8?1:0}
+/* ===== 진화: 호감도 Lv.15에서 1진화, Lv.45에서 최종 진화. 올릴수록 레벨업이 힘들어져요 ===== */
+var EVO_LV=[1,15,45],LV_MAX=50;
+function bondFor(lv){var n=lv-1;return 20*n+3*n*(n-1)/2}
+function lvOfBond(b){b=b||0;var l=1;while(l<LV_MAX&&b>=bondFor(l+1))l++;return l}
+function evoStage(lv){return lv>=45?2:lv>=15?1:0}
 var EVO_P={
  wf:"M0 4C6 -14 24 -34 54 -46C50 -38 48 -33 44 -30C58 -33 70 -33 82 -28C70 -22 64 -19 56 -17C68 -16 78 -12 88 -4C74 0 64 0 54 0C60 6 62 12 62 20C44 16 20 14 0 12Z",
  wb:"M0 8L6 -22L18 -14L26 -44L40 -22L58 -46L62 -14L84 -22L72 2L90 14L60 14L66 34L36 22L0 18Z",
@@ -1184,7 +1186,6 @@ var EVO_P={
  wk:"M0 4L14 -24L10 -32L34 -34L30 -46L58 -36L50 -24L76 -22L56 -8L84 0L54 6L66 22L30 14L0 18Z"
 };
 function evoSp(x,y,s,c){return '<path class="tw" d="M'+x+' '+(y-s)+'l'+s*.34+' '+s*.66+' '+s*.66+' '+s*.34+' -'+s*.66+' '+s*.34+' -'+s*.34+' '+s*.66+' -'+s*.34+' -'+s*.66+' -'+s*.66+' -'+s*.34+' '+s*.66+' -'+s*.34+'z" fill="'+c+'" stroke="#fff" stroke-width=".8"/>'}
-/* 날개(오른쪽 기준, 왼쪽은 반전). g=그라디언트 id */
 function evoWings(u,k,g,s,x,y,rot){
   var one=function(m){return '<g transform="translate('+(m?120-x:x)+' '+y+') scale('+(m?-1:1)+' 1) rotate('+(rot||0)+')"><g class="evoW"><use href="#'+u+k+'" transform="scale('+s+')" fill="url(#'+u+g+')" stroke="'+ST+'" stroke-width="'+(3/s).toFixed(1)+'" stroke-linejoin="round"/></g></g>'};
   return one(0)+one(1);
@@ -1192,109 +1193,208 @@ function evoWings(u,k,g,s,x,y,rot){
 function evoOrbit(items,r,cls){
   return '<g transform="translate(60 62)"><g class="'+(cls||"evoOrb")+'">'+items.map(function(c,i){var a=i*Math.PI*2/items.length,x=Math.cos(a)*r,y=Math.sin(a)*r*.55;return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')">'+c+'</g>'}).join("")+'</g></g>';
 }
-function evoHalo(cy,c1,c2){return '<ellipse cx="60" cy="'+cy+'" rx="25" ry="6.5" fill="none" stroke="'+c2+'" stroke-width="7" opacity=".35"/><ellipse cx="60" cy="'+cy+'" rx="25" ry="6.5" fill="none" stroke="'+c1+'" stroke-width="3.4"/>'}
+function evoHalo(cy,c1,c2,rx){rx=rx||25;return '<ellipse cx="60" cy="'+cy+'" rx="'+rx+'" ry="6.5" fill="none" stroke="'+c2+'" stroke-width="7" opacity=".35"/><ellipse cx="60" cy="'+cy+'" rx="'+rx+'" ry="6.5" fill="none" stroke="'+c1+'" stroke-width="3.4"/>'}
 function evoBolt(x,y,s,rot,c){return '<path transform="translate('+x+' '+y+') rotate('+(rot||0)+') scale('+s+')" d="M4 -22L-9 3H-1L-5 22L11 -4H2Z" fill="'+(c||"#fde047")+'" stroke="'+ST+'" stroke-width="'+(3/s).toFixed(1)+'" stroke-linejoin="round"/>'}
 function evoGem(x,y,s,c1,c2){return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M0 -10L8 -2L0 12L-8 -2Z" fill="'+c1+'" stroke="'+ST+'" stroke-width="'+(2.6/s).toFixed(1)+'" stroke-linejoin="round"/><path d="M-8 -2H8M0 -10L-3 -2L0 12L3 -2Z" fill="none" stroke="'+c2+'" stroke-width="1.4" opacity=".8"/></g>'}
-function evoSVG(baseFn,o){
-  var u="ev"+(++bbN),s=baseFn(),inner=s.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
-  var defs=(o.defs?o.defs(u):"")+'<radialGradient id="'+u+'au"><stop offset="0" stop-color="'+o.aura+'" stop-opacity="'+(o.ao||.55)+'"/><stop offset=".6" stop-color="'+o.aura+'" stop-opacity=".18"/><stop offset="1" stop-color="'+o.aura+'" stop-opacity="0"/></radialGradient>';
-  var pth="";for(var k in EVO_P)if(o.paths&&o.paths.indexOf(k)>=0)pth+='<path id="'+u+k+'" d="'+EVO_P[k]+'"/>';
-  return '<svg viewBox="'+(o.vb||"-22 -28 164 164")+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="evo evo'+(o.st||1)+'"><defs>'+defs+pth+'</defs>'+
-   '<circle class="evoAu" cx="60" cy="62" r="'+(o.ar||74)+'" fill="url(#'+u+'au)"/>'+
-   (o.back?o.back(u):"")+
-   '<g style="filter:'+(o.f||"none")+'">'+inner+'</g>'+
-   (o.front?o.front(u):"")+'</svg>';
-}
 var GR=function(id,a,b,h){return mGrad(id,[[0,a],[1,b]],h?1:0,h?0:1)};
-/* ───── 불불이 → 이글불 → 피닉불 ───── */
-function bulbulE1(){return evoSVG(bbSVG,{st:1,aura:"#fb923c",f:"sepia(.85) saturate(2.6) hue-rotate(-30deg) brightness(1.05)",paths:["wf"],
-  defs:function(u){return GR(u+"wg","#fde68a","#fb7185")+GR(u+"cr","#fff7ad","#f97316")},
-  back:function(u){return evoWings(u,"wf","wg",.55,90,60,6)},
-  front:function(u){return '<path d="M60 -2C52 8 54 16 60 22C66 16 68 8 60 -2Z" fill="url(#'+u+'cr)" stroke="'+ST+'" stroke-width="2.6" stroke-linejoin="round"/><path d="M44 8C38 14 40 20 46 22C48 16 48 12 44 8ZM76 8C82 14 80 20 74 22C72 16 72 12 76 8Z" fill="url(#'+u+'cr)" stroke="'+ST+'" stroke-width="2.2" stroke-linejoin="round"/>'+evoSp(8,18,6,"#fde68a")+evoSp(112,26,5,"#fdba74")}})}
-function bulbulE2(){return evoSVG(bbSVG,{st:2,aura:"#f97316",ao:.7,ar:80,vb:"-40 -42 200 200",f:"sepia(1) saturate(3.4) hue-rotate(-22deg) brightness(1.1)",paths:["wf"],
-  defs:function(u){return GR(u+"wg","#fff3a0","#f43f5e")+GR(u+"w2","#fb923c","#be123c")+GR(u+"cr","#fff7ad","#f97316")},
-  back:function(u){return evoWings(u,"wf","w2",.8,88,66,-14)+evoWings(u,"wf","wg",.66,92,58,4)+
-   '<g class="bbW"><path d="M60 100C46 112 40 128 46 142C56 130 62 120 60 100ZM60 100C74 112 80 128 74 142C64 130 58 120 60 100Z" fill="url(#'+u+'wg)" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/></g>'},
-  front:function(u){return evoHalo(2,"#fde047","#fb923c")+'<path d="M60 -18C50 -6 52 6 60 14C68 6 70 -6 60 -18ZM38 -4C30 6 34 14 42 18C44 10 44 4 38 -4ZM82 -4C90 6 86 14 78 18C76 10 76 4 82 -4Z" fill="url(#'+u+'cr)" stroke="'+ST+'" stroke-width="2.8" stroke-linejoin="round"/>'+evoOrbit([evoSp(0,0,7,"#fde047"),evoSp(0,0,5,"#fb923c"),evoSp(0,0,6,"#fff"),evoSp(0,0,5,"#fda4af")],66)}})}
-/* ───── 코인이 → 골드 코이너 → 코인킹 ───── */
-function coiniE1(){return evoSVG(coinSVG,{st:1,aura:"#fcd34d",f:"sepia(.9) saturate(2.4) hue-rotate(2deg) brightness(1.12)",paths:["wf"],
-  defs:function(u){return GR(u+"wg","#fffbe0","#fcd34d")+GR(u+"cp","#fb7185","#9f1239")},
-  back:function(u){return evoWings(u,"wf","wg",.52,92,50,0)+'<path d="M32 60C20 84 18 104 30 118L60 106L90 118C102 104 100 84 88 60Z" fill="url(#'+u+'cp)" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/>'},
-  front:function(u){return '<path d="M30 8L40 -6L50 8L60 -10L70 8L80 -6L90 8L88 16H32Z" fill="#fde047" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="4" r="3.4" fill="#fb7185" stroke="'+ST+'" stroke-width="1.6"/>'+evoSp(106,14,7,"#fff")+evoSp(10,70,5,"#fde68a")}})}
-function coiniE2(){return evoSVG(coinSVG,{st:2,aura:"#fbbf24",ao:.75,ar:80,vb:"-40 -42 200 200",f:"sepia(1) saturate(3) hue-rotate(8deg) brightness(1.2)",paths:["wf"],
-  defs:function(u){return GR(u+"wg","#ffffff","#fde68a")+GR(u+"w2","#fcd34d","#d97706")+GR(u+"cp","#e11d48","#7f1d1d")},
-  back:function(u){return evoWings(u,"wf","w2",.8,90,60,-12)+evoWings(u,"wf","wg",.66,92,54,6)+'<path d="M26 56C8 86 8 116 26 132L60 118L94 132C112 116 112 86 94 56Z" fill="url(#'+u+'cp)" stroke="'+ST+'" stroke-width="3.2" stroke-linejoin="round"/><path d="M26 118L34 128M94 118L86 128" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>'},
-  front:function(u){return evoHalo(-6,"#fffbe0","#fbbf24")+'<path d="M24 14L30 -10L44 4L60 -22L76 4L90 -10L96 14L92 22H28Z" fill="#fde047" stroke="'+ST+'" stroke-width="3.2" stroke-linejoin="round"/><path d="M34 14H86" stroke="#fff" stroke-width="2" opacity=".7"/><circle cx="60" cy="0" r="4.6" fill="#f43f5e" stroke="'+ST+'" stroke-width="2"/><circle cx="42" cy="8" r="3" fill="#38bdf8" stroke="'+ST+'" stroke-width="1.6"/><circle cx="78" cy="8" r="3" fill="#38bdf8" stroke="'+ST+'" stroke-width="1.6"/>'+
-   evoOrbit(['<circle r="7.5" fill="#fde047" stroke="'+ST+'" stroke-width="2.4"/><path d="M0 -4V4M-3 0H3" stroke="'+ST+'" stroke-width="1.6"/>','<circle r="6" fill="#fcd34d" stroke="'+ST+'" stroke-width="2.4"/>',evoSp(0,0,7,"#fff"),'<circle r="7" fill="#fde047" stroke="'+ST+'" stroke-width="2.4"/>',evoSp(0,0,6,"#fde68a")],68)}})}
-/* ───── 돌돌이 → 크리돌 → 다이돌 ───── */
-function doldolE1(){return evoSVG(doldolSVG,{st:1,aura:"#38bdf8",f:"hue-rotate(-70deg) saturate(1.2)",paths:["wc"],
-  defs:function(u){return GR(u+"wg","#e0f2fe","#38bdf8")},
-  back:function(u){return evoWings(u,"wc","wg",.6,92,64,8)},
-  front:function(u){return evoGem(18,62,1.5,"#7dd3fc","#fff")+evoGem(102,62,1.5,"#7dd3fc","#fff")+evoGem(12,40,.9,"#a5f3fc","#fff")+evoGem(108,40,.9,"#a5f3fc","#fff")+evoGem(60,-6,1.1,"#67e8f9","#fff")+evoSp(8,96,5,"#e0f2fe")}})}
-function doldolE2(){return evoSVG(doldolSVG,{st:2,aura:"#22d3ee",ao:.7,ar:80,vb:"-40 -42 200 200",f:"hue-rotate(-105deg) saturate(1.45) brightness(1.1)",paths:["wc"],
-  defs:function(u){return GR(u+"wg","#ecfeff","#22d3ee")+GR(u+"w2","#a5f3fc","#0e7490")},
-  back:function(u){return evoWings(u,"wc","w2",.8,90,66,-10)+evoWings(u,"wc","wg",.64,92,60,8)+'<g stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"><path d="M60 -26L70 6H50Z" fill="url(#'+u+'wg)"/><path d="M36 -10L46 14H28Z" fill="url(#'+u+'w2)"/><path d="M84 -10L92 14H74Z" fill="url(#'+u+'w2)"/></g>'},
-  front:function(u){return evoGem(14,64,2,"#67e8f9","#fff")+evoGem(106,64,2,"#67e8f9","#fff")+evoGem(60,96,1.2,"#a5f3fc","#fff")+evoOrbit([evoGem(0,0,1.2,"#67e8f9","#fff"),evoSp(0,0,6,"#fff"),evoGem(0,0,1,"#a5f3fc","#fff"),evoSp(0,0,5,"#67e8f9"),evoGem(0,0,1.1,"#22d3ee","#fff")],70)}})}
-/* ───── 겜돌이 → 프로 겜돌 → 겜신 ───── */
-function gamdolE1(){return evoSVG(gamdolSVG,{st:1,aura:"#34d399",f:"hue-rotate(-95deg) saturate(1.3)",paths:["wp"],
-  defs:function(u){return GR(u+"wg","#86efac","#22d3ee")},
-  back:function(u){return evoWings(u,"wp","wg",.55,92,62,0)},
-  front:function(u){return '<path d="M26 40C22 16 40 6 60 6C80 6 98 16 94 40" fill="none" stroke="#1b1040" stroke-width="6" stroke-linecap="round"/><path d="M26 40C22 16 40 6 60 6C80 6 98 16 94 40" fill="none" stroke="#86efac" stroke-width="2.6" stroke-linecap="round"/><rect x="16" y="34" width="14" height="22" rx="6" fill="#22d3ee" stroke="'+ST+'" stroke-width="3"/><rect x="90" y="34" width="14" height="22" rx="6" fill="#22d3ee" stroke="'+ST+'" stroke-width="3"/>'+evoSp(112,14,6,"#86efac")+evoSp(6,20,5,"#67e8f9")}})}
-function gamdolE2(){return evoSVG(gamdolSVG,{st:2,aura:"#a3e635",ao:.65,ar:80,vb:"-40 -42 200 200",f:"hue-rotate(-130deg) saturate(1.5) brightness(1.08)",paths:["wp"],
-  defs:function(u){return GR(u+"wg","#bef264","#06b6d4")+GR(u+"w2","#f0abfc","#6366f1")},
-  back:function(u){return evoWings(u,"wp","w2",.8,92,66,-8)+evoWings(u,"wp","wg",.62,92,60,6)},
-  front:function(u){return '<path d="M24 38C20 10 38 -2 60 -2C82 -2 100 10 96 38" fill="none" stroke="#1b1040" stroke-width="7" stroke-linecap="round"/><path d="M24 38C20 10 38 -2 60 -2C82 -2 100 10 96 38" fill="none" stroke="#bef264" stroke-width="3" stroke-linecap="round"/><rect x="14" y="32" width="15" height="24" rx="6" fill="#06b6d4" stroke="'+ST+'" stroke-width="3"/><rect x="91" y="32" width="15" height="24" rx="6" fill="#06b6d4" stroke="'+ST+'" stroke-width="3"/>'+
-   '<path d="M40 -14L46 -26L52 -14L60 -30L68 -14L74 -26L80 -14L78 -8H42Z" fill="#fde047" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/>'+
-   evoOrbit(['<rect x="-7" y="-7" width="14" height="14" rx="2" fill="#f472b6" stroke="'+ST+'" stroke-width="2.4"/>','<rect x="-6" y="-6" width="12" height="12" rx="2" fill="#a3e635" stroke="'+ST+'" stroke-width="2.4"/>','<rect x="-7" y="-7" width="14" height="14" rx="2" fill="#38bdf8" stroke="'+ST+'" stroke-width="2.4"/>','<rect x="-6" y="-6" width="12" height="12" rx="2" fill="#fde047" stroke="'+ST+'" stroke-width="2.4"/>',evoSp(0,0,6,"#fff")],70)}})}
-/* ───── 찌릿이 → 찌르릿 → 쩌릿제우스 ───── */
-function jjiritE1(){return evoSVG(jjiritSVG,{st:1,aura:"#fde047",f:"hue-rotate(-28deg) saturate(1.3) brightness(1.06)",paths:["wk"],
-  defs:function(u){return GR(u+"wg","#fef9c3","#facc15")},
-  back:function(u){return evoWings(u,"wk","wg",.6,90,60,4)},
-  front:function(u){return evoBolt(14,100,1,-30)+evoBolt(106,100,1,30)+evoBolt(60,-10,1.1,0)+evoSp(112,20,6,"#fde047")+evoSp(8,30,5,"#fff")}})}
-function jjiritE2(){return evoSVG(jjiritSVG,{st:2,aura:"#facc15",ao:.8,ar:82,vb:"-40 -42 200 200",f:"hue-rotate(-48deg) saturate(1.5) brightness(1.12)",paths:["wk"],
-  defs:function(u){return GR(u+"wg","#ffffff","#fde047")+GR(u+"w2","#facc15","#ea580c")+GR(u+"cl","#6d28d9","#1e1b4b")},
-  back:function(u){return '<path d="M-6 28C-12 10 8 -2 22 6C26 -14 56 -20 66 -4C84 -14 112 -2 108 22C128 26 126 52 108 54H10C-8 52 -10 34 -6 28Z" fill="url(#'+u+'cl)" stroke="'+ST+'" stroke-width="3" opacity=".8" transform="translate(0 -18)"/>'+evoWings(u,"wk","w2",.82,88,66,-12)+evoWings(u,"wk","wg",.66,92,58,6)},
-  front:function(u){return evoBolt(8,96,1.4,-28)+evoBolt(112,96,1.4,28)+evoBolt(34,-8,1,-14)+evoBolt(86,-8,1,14)+evoBolt(60,-18,1.5,0,"#fff6a8")+evoOrbit([evoBolt(0,0,.7,0),evoSp(0,0,6,"#fff"),evoBolt(0,0,.6,20),evoSp(0,0,5,"#fde047")],70)}})}
-/* ───── 반짝이 → 반짝스 → 갤럭시아 ───── */
-function banjjakE1(){return evoSVG(banjjakSVG,{st:1,aura:"#818cf8",f:"hue-rotate(-40deg) saturate(1.25)",paths:["wf"],
-  defs:function(u){return GR(u+"wg","#e0e7ff","#a5b4fc")},
-  back:function(u){return '<path d="M104 8C132 -4 146 -10 156 -22C140 -6 128 12 108 30Z" fill="#c7d2fe" opacity=".8"/>'+evoWings(u,"wf","wg",.55,92,54,2)},
-  front:function(u){return '<ellipse cx="60" cy="64" rx="56" ry="15" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 6" opacity=".8" transform="rotate(-18 60 64)"/>'+evoSp(8,40,7,"#fde047")+evoSp(114,92,6,"#a5f3fc")+evoSp(100,6,5,"#fff")+evoSp(18,104,5,"#fbcfe8")}})}
-function banjjakE2(){return evoSVG(banjjakSVG,{st:2,aura:"#6366f1",ao:.75,ar:82,vb:"-40 -42 200 200",f:"hue-rotate(-75deg) saturate(1.4) brightness(1.1)",paths:["wf"],
-  defs:function(u){return GR(u+"wg","#ffffff","#c4b5fd")+GR(u+"w2","#818cf8","#312e81")+GR(u+"cm","#fde047","#f472b6")},
-  back:function(u){return '<g opacity=".95">'+evoWings(u,"wf","w2",.8,90,60,-12)+evoWings(u,"wf","wg",.64,92,54,6)+'</g><g fill="#fff">'+[[-14,40],[130,30],[8,100],[118,104],[20,-2],[104,-8]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.8"/>'}).join("")+'</g>'},
-  front:function(u){return evoHalo(-4,"#fde047","#f472b6")+'<ellipse cx="60" cy="64" rx="64" ry="18" fill="none" stroke="#fde047" stroke-width="3" opacity=".9" transform="rotate(-18 60 64)"/><ellipse cx="60" cy="64" rx="56" ry="14" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 5" transform="rotate(-18 60 64)"/>'+evoSp(2,26,9,"#fde047")+evoSp(120,84,8,"#a5f3fc")+evoSp(106,0,6,"#fff")+evoSp(10,110,7,"#fbcfe8")+evoOrbit([evoSp(0,0,6,"#fff"),evoSp(0,0,5,"#fde047"),evoSp(0,0,6,"#a5b4fc")],68)}})}
-/* ───── 말랑이 → 말랑트 → 말랑킹 ───── */
-function malangE1(){return evoSVG(malangSVG,{st:1,aura:"#34d399",f:"hue-rotate(-100deg) saturate(1.25)",paths:[],
-  defs:function(u){return GR(u+"cp",'#fb7185','#9f1239')+GR(u+"sw","#e5e7eb","#94a3b8")},
-  back:function(u){return '<path d="M30 52C14 78 14 102 26 114L60 106L94 114C106 102 106 78 90 52Z" fill="url(#'+u+'cp)" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/>'},
-  front:function(u){return '<g transform="translate(106 60) rotate(24)"><path d="M0 -34L5 -8V8H-5V-8Z" fill="url(#'+u+'sw)" stroke="'+ST+'" stroke-width="2.6" stroke-linejoin="round"/><rect x="-11" y="8" width="22" height="6" rx="3" fill="#fde047" stroke="'+ST+'" stroke-width="2.4"/><rect x="-3" y="14" width="6" height="12" rx="2" fill="#7c2d12" stroke="'+ST+'" stroke-width="2.4"/></g><path d="M8 66H28V84C28 92 18 98 18 98C18 98 8 92 8 84Z" fill="#fde047" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/><path d="M18 72V92M12 80H24" stroke="#9f1239" stroke-width="2.4" stroke-linecap="round"/>'+evoSp(112,14,6,"#fff")+evoSp(8,24,5,"#a7f3d0")}})}
-function malangE2(){return evoSVG(malangSVG,{st:2,aura:"#10b981",ao:.7,ar:80,vb:"-40 -42 200 200",f:"hue-rotate(-115deg) saturate(1.5) brightness(1.08)",paths:["wf"],
-  defs:function(u){return GR(u+"cp",'#e11d48','#4c0519')+GR(u+"wg","#ecfdf5","#6ee7b7")+GR(u+"sw","#ffffff","#7dd3fc")},
-  back:function(u){return evoWings(u,"wf","wg",.7,92,56,0)+'<path d="M22 50C0 84 0 118 20 134L60 120L100 134C120 118 120 84 98 50Z" fill="url(#'+u+'cp)" stroke="'+ST+'" stroke-width="3.2" stroke-linejoin="round"/><path d="M20 134L28 122M100 134L92 122M60 120V104" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>'},
-  front:function(u){return evoHalo(-8,"#fde047","#10b981")+'<path d="M32 14L38 -14L50 2L60 -22L70 2L82 -14L88 14Z" fill="#fde047" stroke="'+ST+'" stroke-width="3.2" stroke-linejoin="round" transform="translate(0 -6)"/><circle cx="60" cy="-14" r="4.4" fill="#10b981" stroke="'+ST+'" stroke-width="2"/>'+
-   '<g transform="translate(108 64) rotate(22)"><path d="M0 -46L7 -10V12H-7V-10Z" fill="url(#'+u+'sw)" stroke="'+ST+'" stroke-width="2.8" stroke-linejoin="round"/><rect x="-15" y="12" width="30" height="7" rx="3.5" fill="#fde047" stroke="'+ST+'" stroke-width="2.6"/><rect x="-3.5" y="19" width="7" height="14" rx="2" fill="#7c2d12" stroke="'+ST+'" stroke-width="2.6"/></g>'+
-   '<g fill="#a7f3d0" stroke="#fff" stroke-width="1.4"><circle cx="8" cy="40" r="5" opacity=".8"/><circle cx="116" cy="26" r="4" opacity=".8"/><circle cx="14" cy="104" r="3.6" opacity=".8"/></g>'+evoOrbit([evoSp(0,0,6,"#fff"),evoSp(0,0,5,"#a7f3d0"),evoSp(0,0,6,"#fde047")],68)}})}
-/* ───── 헥사 → 헥사 가디언 → 헥사 오메가 ───── */
-function hexaE1(){return evoSVG(hexaSVG,{st:1,aura:"#c084fc",f:"hue-rotate(40deg) saturate(1.3)",paths:["wc"],
-  defs:function(u){return GR(u+"wg","#f5d0fe","#c084fc")},
-  back:function(u){return evoWings(u,"wc","wg",.58,94,60,2)},
-  front:function(u){var hx=function(c){return '<polygon points="-8,-4 0,-9 8,-4 8,5 0,10 -8,5" fill="'+c+'" stroke="'+ST+'" stroke-width="2.4" stroke-linejoin="round"/>'};return evoOrbit([hx("#f0abfc"),hx("#a5b4fc"),hx("#f9a8d4")],62)+evoSp(110,14,6,"#fff")+evoSp(6,28,5,"#e9d5ff")}})}
-function hexaE2(){return evoSVG(hexaSVG,{st:2,aura:"#a855f7",ao:.8,ar:82,vb:"-40 -42 200 200",f:"hue-rotate(75deg) saturate(1.5) brightness(1.1)",paths:["wc"],
-  defs:function(u){return GR(u+"wg","#ffffff","#e879f9")+GR(u+"w2","#c084fc","#581c87")},
-  back:function(u){return evoWings(u,"wc","w2",.8,92,64,-10)+evoWings(u,"wc","wg",.64,94,58,6)+'<polygon points="60,-30 100,-8 100,36 60,58 20,36 20,-8" fill="none" stroke="#e879f9" stroke-width="3" opacity=".55" transform="translate(0 28)"/>'},
-  front:function(u){var hx=function(c,s){return '<polygon transform="scale('+s+')" points="-8,-4 0,-9 8,-4 8,5 0,10 -8,5" fill="'+c+'" stroke="'+ST+'" stroke-width="2.4" stroke-linejoin="round"/>'};
-   return evoHalo(-8,"#f5d0fe","#a855f7")+'<text x="60" y="-26" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="20" fill="#f5d0fe" stroke="'+ST+'" stroke-width="3" paint-order="stroke">Ω</text>'+evoOrbit([hx("#f0abfc",1.3),hx("#a5b4fc",1.1),hx("#f9a8d4",1.3),hx("#c4b5fd",1.1),hx("#e879f9",1.2),hx("#93c5fd",1.1)],72)}})}
+function P(d,f,sw,x){return '<path d="'+d+'" fill="'+f+'"'+(sw===0?'':' stroke="'+ST+'" stroke-width="'+(sw||3.2)+'" stroke-linejoin="round" stroke-linecap="round"')+(x||"")+'/>'}
+function E(cx,cy,rx,ry,f,sw,rot){return '<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'"'+(sw===0?'':' stroke="'+ST+'" stroke-width="'+(sw||3.2)+'"')+(rot?' transform="rotate('+rot+' '+cx+' '+cy+')"':'')+'/>'}
+function MR(s){return s+'<g transform="translate(120 0) scale(-1 1)">'+s+'</g>'}
+function FC(cx,cy,s,blush){return '<g transform="translate('+cx+' '+cy+') scale('+s+') translate(-60 -72)">'+mfSVG(0,blush)+'</g>'}
+function EV(u,o){
+  var pth="";(o.paths||[]).forEach(function(k){pth+='<path id="'+u+k+'" d="'+EVO_P[k]+'"/>'});
+  var aur='<radialGradient id="'+u+'au"><stop offset="0" stop-color="'+o.aura+'" stop-opacity="'+(o.ao||.55)+'"/><stop offset=".6" stop-color="'+o.aura+'" stop-opacity=".18"/><stop offset="1" stop-color="'+o.aura+'" stop-opacity="0"/></radialGradient>';
+  return '<svg viewBox="'+(o.vb||"-16 -22 152 152")+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="evo evo'+o.st+'"><defs>'+(o.defs||"")+aur+pth+'</defs>'+
+   '<circle class="evoAu" cx="60" cy="62" r="'+(o.ar||74)+'" fill="url(#'+u+'au)"/><ellipse cx="60" cy="116" rx="'+(o.sh||32)+'" ry="4.5" fill="#000" opacity=".28"/>'+o.body+'</svg>';
+}
+var VB2="-26 -30 172 172";
+/* ───── 불불이 → 이그니(불꽃 새끼용) → 피닉스(불사조) ───── */
+function bulbulE1(){var u="ig"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:1,aura:"#fb923c",paths:["wf"],defs:GR(u+"b","#fdba74","#ef4444")+GR(u+"h","#fb923c","#dc2626")+GR(u+"c","#fff7ed","#fed7aa")+GR(u+"f","#fff3a0","#f97316")+GR(u+"w","#fb7185","#9f1239")+GR(u+"hn","#fffbeb","#fcd34d"),
+ body:P('M76 100C98 112 122 102 116 78C128 92 130 110 110 117C96 121 82 117 72 108Z',g("b"))+P('M116 82C106 74 110 62 120 54C122 66 130 74 116 82Z',g("f"),2.6)+
+  evoWings(u,"wf","w",.46,88,72,24)+
+  E(60,98,27,19,g("b"))+E(60,101,15,11,g("c"),2.4)+E(42,113,12,6.5,g("h"))+E(78,113,12,6.5,g("h"))+E(31,95,8,6,g("b"),3,-30)+E(89,95,8,6,g("b"),3,30)+
+  MR(P('M38 36C30 26 30 12 38 2C42 12 48 20 52 30Z',g("hn"))+P('M25 58C8 54 4 70 12 80C18 72 24 70 27 70Z',g("f"),2.8))+
+  P('M60 12C54 20 56 28 60 32C64 28 66 20 60 12Z',g("f"),2.6)+P('M47 18C42 24 43 30 48 32C50 27 50 22 47 18ZM73 18C78 24 77 30 72 32C70 27 70 22 73 18Z',g("f"),2.4)+
+  E(60,56,36,34,g("h"))+E(60,70,22,13,g("c"),0)+FC(60,60,.98)+E(52,76,2,2.4,"#9a3412",0)+E(68,76,2,2.4,"#9a3412",0)+evoSp(6,28,6,"#fde68a")+evoSp(114,22,5,"#fdba74")})}
+function bulbulE2(){var u="ph"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:2,vb:VB2,aura:"#f97316",ao:.75,ar:84,sh:36,paths:["wf"],defs:GR(u+"b","#fde68a","#f43f5e")+GR(u+"h","#fb923c","#be123c")+GR(u+"g","#fffbeb","#f59e0b")+GR(u+"w1","#fff3a0","#f43f5e")+GR(u+"w2","#fb923c","#7f1d1d")+GR(u+"t","#fde047","#e11d48"),
+ body:evoWings(u,"wf","w2",.74,86,64,-22)+evoWings(u,"wf","w1",.64,88,70,2)+evoWings(u,"wf","w2",.46,88,84,28)+
+  '<g class="bbW">'+P('M60 92C44 106 36 122 42 140C54 128 60 116 60 92Z',g("t"))+P('M60 92C76 106 84 122 78 140C66 128 60 116 60 92Z',g("t"))+P('M60 96C56 112 60 126 60 140C60 126 66 112 60 96Z',g("w1"),2.6)+'</g>'+
+  P('M30 82C34 110 50 114 60 114C70 114 86 110 90 82C80 92 70 90 60 90C50 90 40 92 30 82Z',g("b"))+
+  P('M40 78L60 98L80 78L74 70H46Z',g("g"))+evoGem(60,86,1,"#f43f5e","#fff")+
+  E(60,52,34,32,g("h"))+E(60,66,20,12,g("g"),0)+FC(60,56,.96)+
+  P('M60 -18C46 -4 48 14 60 26C72 14 74 -4 60 -18Z',g("t"))+P('M32 -2C22 8 26 22 38 28C40 16 38 6 32 -2ZM88 -2C98 8 94 22 82 28C80 16 82 6 88 -2Z',g("t"),2.8)+
+  P('M28 56L10 44L22 62L6 62L26 70Z',g("b"),2.6)+P('M92 56L110 44L98 62L114 62L94 70Z',g("b"),2.6)+
+  evoHalo(-14,"#fde047","#fb923c",30)+evoOrbit([evoSp(0,0,7,"#fde047"),evoSp(0,0,5,"#fb923c"),evoSp(0,0,6,"#fff")],70)})}
+/* ───── 코인이 → 골디(황금 기사) → 아우룸(코인 황제) ───── */
+function coiniE1(){var u="gd"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:1,aura:"#fcd34d",defs:GR(u+"c","#fef08a","#f59e0b")+GR(u+"a","#93c5fd","#3b82f6")+GR(u+"r","#fb7185","#9f1239")+GR(u+"s","#e5e7eb","#94a3b8")+GR(u+"p","#fecdd3","#e11d48"),
+ body:P('M30 66C16 90 18 108 30 116L60 106L90 116C102 108 104 90 90 66Z',g("r"))+
+  E(46,110,12,7,g("a"))+E(74,110,12,7,g("a"))+P('M42 80H78L72 106H48Z',g("a"))+P('M50 84H70M50 92H70',"none",2)+
+  E(30,90,8,7,g("c"),3)+E(90,90,8,7,g("c"),3)+
+  '<g transform="translate(96 84) rotate(26)">'+P('M0 -40L5 -10V10H-5V-10Z',g("s"),2.6)+P('M-12 10H12',"none",5)+'<rect x="-3" y="12" width="6" height="12" rx="2" fill="#7c2d12" stroke="'+ST+'" stroke-width="2.4"/></g>'+
+  P('M12 70H36V92C36 100 24 108 24 108C24 108 12 100 12 92Z',g("c"),3)+P('M24 76V102M16 86H32',"none",2.4)+
+  P('M52 22C44 4 58 -8 72 -4C66 4 70 14 66 24Z',g("p"),2.8)+
+  E(60,52,36,36,g("c"))+E(60,52,29,29,"none",2.6)+'<circle cx="60" cy="52" r="29" fill="#fffbeb" opacity=".35"/>'+
+  P('M26 46C26 26 42 14 60 14C78 14 94 26 94 46L86 40C80 30 72 28 60 28C48 28 40 30 34 40Z',g("s"))+P('M56 14H64V30H56Z',g("p"),2.6)+
+  FC(60,58,.96)+evoSp(110,24,6,"#fff")+evoSp(8,44,5,"#fde68a")})}
+function coiniE2(){var u="au"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:2,vb:VB2,aura:"#fbbf24",ao:.8,ar:86,sh:36,defs:GR(u+"c","#fff7b0","#d97706")+GR(u+"r","#e11d48","#4c0519")+GR(u+"m","#fffbe6","#fde68a")+GR(u+"d","#fcd34d","#b45309"),
+ body:'<g class="evoOrb" style="transform-origin:60px 56px;transform-box:view-box">'+'</g>'+
+  '<circle cx="60" cy="52" r="58" fill="url(#'+u+'d)" stroke="'+ST+'" stroke-width="3.4"/><circle cx="60" cy="52" r="48" fill="none" stroke="#fffbe6" stroke-width="2.6" stroke-dasharray="3 5"/>'+
+  [0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){var a=i*Math.PI/6;return '<path d="M'+(60+Math.sin(a)*58).toFixed(1)+' '+(52-Math.cos(a)*58).toFixed(1)+'L'+(60+Math.sin(a)*72).toFixed(1)+' '+(52-Math.cos(a)*72).toFixed(1)+'" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>'}).join("")+
+  P('M26 70C8 102 8 126 26 138H94C112 126 112 102 94 70C80 78 68 80 60 80C52 80 40 78 26 70Z',g("r"),3.4)+P('M32 80C42 90 52 92 60 92C68 92 78 90 88 80L94 92C82 102 70 104 60 104C50 104 38 102 26 92Z',"#fff7ed",3)+
+  '<g fill="#1b1040" opacity=".55"><circle cx="40" cy="92" r="2"/><circle cx="52" cy="98" r="2"/><circle cx="68" cy="98" r="2"/><circle cx="80" cy="92" r="2"/></g>'+
+  E(60,52,32,32,g("c"))+E(60,52,25,25,"#fffbeb",2.4)+FC(60,56,.9)+
+  P('M24 28L28 2L44 18L60 -6L76 18L92 2L96 28L90 36H30Z',g("c"),3.4)+'<circle cx="60" cy="14" r="5" fill="#f43f5e" stroke="'+ST+'" stroke-width="2.2"/><circle cx="40" cy="26" r="3.4" fill="#38bdf8" stroke="'+ST+'" stroke-width="1.8"/><circle cx="80" cy="26" r="3.4" fill="#38bdf8" stroke="'+ST+'" stroke-width="1.8"/>'+
+  '<g transform="translate(106 92) rotate(12)"><rect x="-2.6" y="-30" width="5.2" height="64" rx="2.6" fill="#b45309" stroke="'+ST+'" stroke-width="2.6"/><circle cx="0" cy="-34" r="9" fill="url(#'+u+'c)" stroke="'+ST+'" stroke-width="3"/><path d="M0 -42V-26M-8 -34H8" stroke="'+ST+'" stroke-width="2"/></g>'+
+  evoOrbit(['<circle r="7" fill="#fde047" stroke="'+ST+'" stroke-width="2.4"/><path d="M0 -4V4" stroke="'+ST+'" stroke-width="1.6"/>',evoSp(0,0,6,"#fff"),'<circle r="6" fill="#fcd34d" stroke="'+ST+'" stroke-width="2.4"/>',evoSp(0,0,7,"#fde68a")],74)})}
+/* ───── 돌돌이 → 크리돌(수정 골렘) → 다이돌(다이아 거신) ───── */
+function crys(u,x,y,w,h,rot,k){return '<g transform="translate('+x+' '+y+') rotate('+(rot||0)+')"><path d="M0 '+(-h)+'L'+w+' '+(-h*.25)+'L'+w*.7+' 0H'+(-w*.7)+'L'+(-w)+' '+(-h*.25)+'Z" fill="url(#'+u+(k||"k")+')" stroke="'+ST+'" stroke-width="2.8" stroke-linejoin="round"/><path d="M0 '+(-h)+'L'+(-w*.3)+' 0M0 '+(-h)+'L'+w*.3+' 0" stroke="#fff" stroke-width="1.6" opacity=".6"/></g>'}
+function doldolE1(){var u="cg"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:1,aura:"#38bdf8",defs:GR(u+"b","#a5b4fc","#4f46e5")+GR(u+"k","#e0f2fe","#0ea5e9")+GR(u+"f","#818cf8","#3730a3")+GR(u+"m","#fbcfe8","#ec4899"),
+ body:crys(u,36,34,9,36,-18)+crys(u,84,34,9,36,18)+crys(u,60,28,11,46,0)+
+  E(28,92,15,14,g("f"),3.4)+E(92,92,15,14,g("f"),3.4)+crys(u,18,86,6,20,-30)+crys(u,102,86,6,20,30)+
+  P('M24 66Q24 40 60 38Q96 40 96 66L98 98Q96 114 78 114H42Q24 114 22 98Z',g("b"))+P('M42 40L52 64L26 70ZM78 40L68 64L94 70Z',"#fff",0,' opacity=".14"')+
+  E(44,114,12,6,g("f"))+E(76,114,12,6,g("f"))+
+  crys(u,42,52,6,16,-22)+crys(u,80,52,6,16,22)+
+  P('M34 50Q34 22 60 22Q86 22 86 50Z',g("m"))+'<rect x="30" y="46" width="60" height="9" rx="4.5" fill="#f9a8d4" stroke="'+ST+'" stroke-width="3"/><circle cx="60" cy="36" r="7" fill="#a5f3fc" stroke="'+ST+'" stroke-width="2.6"/><circle cx="60" cy="36" r="3" fill="#fff"/>'+
+  FC(60,80,.84)+E(60,100,8,6,g("k"),2.4)+evoSp(110,30,6,"#e0f2fe")+evoSp(8,60,5,"#a5f3fc")})}
+function doldolE2(){var u="dg"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:2,vb:VB2,aura:"#22d3ee",ao:.7,ar:86,sh:38,defs:GR(u+"b","#e0f2fe","#38bdf8")+GR(u+"k","#ecfeff","#06b6d4")+GR(u+"f","#7dd3fc","#0e7490")+GR(u+"a","#f0f9ff","#7dd3fc")+GR(u+"m","#fef9c3","#f59e0b"),
+ body:crys(u,24,50,12,70,-26)+crys(u,96,50,12,70,26)+crys(u,44,26,10,62,-10)+crys(u,76,26,10,62,10)+crys(u,60,20,12,76,0,"k")+
+  E(20,100,18,17,g("f"),3.4)+E(100,100,18,17,g("f"),3.4)+crys(u,12,92,8,26,-30)+crys(u,108,92,8,26,30)+
+  P('M20 70Q22 38 60 36Q98 38 100 70L104 104Q100 124 80 124H40Q20 124 16 104Z',g("b"))+
+  P('M34 52L60 44L86 52L82 84L60 96L38 84Z',g("a"),3)+P('M60 44V96M34 52L82 84M86 52L38 84',"none",1.6,' opacity=".5"')+
+  evoGem(60,70,2.4,"#f0abfc","#fff")+
+  E(42,122,13,6,g("f"))+E(78,122,13,6,g("f"))+
+  P('M30 40C24 30 30 20 40 22L46 34Z',g("a"),3)+P('M90 40C96 30 90 20 80 22L74 34Z',g("a"),3)+
+  P('M34 32Q34 4 60 2Q86 4 86 32Z',g("m"),3.4)+'<rect x="30" y="28" width="60" height="9" rx="4.5" fill="#fde68a" stroke="'+ST+'" stroke-width="3"/><circle cx="60" cy="16" r="8" fill="#a5f3fc" stroke="'+ST+'" stroke-width="2.8"/><circle cx="60" cy="16" r="3.4" fill="#fff"/>'+
+  crys(u,44,-2,5,20,-18,"k")+crys(u,76,-2,5,20,18,"k")+crys(u,60,-12,6,26,0,"k")+
+  FC(60,62,.74,false)+
+  evoOrbit(['<path d="M-9 4L-4 -7H6L10 3L2 8Z" fill="#94a3b8" stroke="'+ST+'" stroke-width="2.4" stroke-linejoin="round"/>',evoGem(0,0,1.1,"#67e8f9","#fff"),'<path d="M-8 3L-2 -7L8 -3L7 6Z" fill="#64748b" stroke="'+ST+'" stroke-width="2.4" stroke-linejoin="round"/>',evoGem(0,0,1,"#a5f3fc","#fff")],76)})}
+/* ───── 겜돌이 → 프로봇(게임 로봇) → 아케이드 킹 ───── */
+function gamdolE1(){var u="gb"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:1,aura:"#34d399",defs:GR(u+"b","#6ee7b7","#0d9488")+GR(u+"h","#a7f3d0","#14b8a6")+GR(u+"s","#ccfbf1","#5eead4")+GR(u+"d","#134e4a","#042f2e"),
+ body:'<path d="M60 22V8" stroke="'+ST+'" stroke-width="3.4"/><circle cx="60" cy="6" r="5.5" fill="#f472b6" stroke="'+ST+'" stroke-width="2.6"/>'+
+  P('M26 66H8C0 66 0 84 8 84H30',g("b"))+P('M94 66H112C120 66 120 84 112 84H90',g("b"))+E(10,76,8,8,"#fde047",3)+E(110,76,8,8,"#fde047",3)+
+  P('M30 62H90Q100 62 100 74V100Q100 112 88 112H32Q20 112 20 100V74Q20 62 30 62Z',g("b"))+
+  '<rect x="34" y="72" width="52" height="30" rx="7" fill="url(#'+u+'d)" stroke="'+ST+'" stroke-width="3"/><path d="M42 87H56M49 80V94" stroke="#5eead4" stroke-width="4" stroke-linecap="round"/><circle cx="68" cy="82" r="4" fill="#f472b6"/><circle cx="78" cy="88" r="4" fill="#fde047"/><circle cx="70" cy="95" r="4" fill="#60a5fa"/>'+
+  E(40,114,13,6,g("h"))+E(80,114,13,6,g("h"))+
+  P('M20 44Q20 20 60 20Q100 20 100 44V58Q100 66 90 66H30Q20 66 20 58Z',g("h"))+'<rect x="28" y="28" width="64" height="34" rx="12" fill="url(#'+u+'s)" stroke="'+ST+'" stroke-width="3"/>'+
+  FC(60,50,.74)+'<rect x="10" y="36" width="12" height="20" rx="5" fill="#f472b6" stroke="'+ST+'" stroke-width="3"/><rect x="98" y="36" width="12" height="20" rx="5" fill="#f472b6" stroke="'+ST+'" stroke-width="3"/>'+evoSp(112,14,6,"#a7f3d0")})}
+function gamdolE2(){var u="ak"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:2,vb:VB2,aura:"#a855f7",ao:.7,ar:86,sh:34,paths:["wp"],defs:GR(u+"b","#c084fc","#4c1d95")+GR(u+"h","#e879f9","#6d28d9")+GR(u+"s","#a5f3fc","#6366f1")+GR(u+"d","#1e1b4b","#020617")+GR(u+"w","#67e8f9","#a855f7")+GR(u+"g","#fde68a","#f59e0b"),
+ body:evoWings(u,"wp","w",.6,88,56,-6)+
+  '<path d="M60 128C40 138 20 130 14 118" fill="none" stroke="'+ST+'" stroke-width="7" stroke-linecap="round"/><path d="M60 128C40 138 20 130 14 118" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>'+
+  P('M26 34Q26 8 60 8Q94 8 94 34V116Q94 126 84 126H36Q26 126 26 116Z',g("b"),3.6)+
+  '<rect x="34" y="16" width="52" height="46" rx="10" fill="url(#'+u+'d)" stroke="'+ST+'" stroke-width="3.4"/><rect x="38" y="20" width="44" height="38" rx="7" fill="url(#'+u+'s)"/>'+FC(60,42,.62)+
+  '<rect x="30" y="68" width="60" height="18" rx="5" fill="url(#'+u+'h)" stroke="'+ST+'" stroke-width="3"/><circle cx="42" cy="77" r="5" fill="#f472b6" stroke="'+ST+'" stroke-width="2"/><circle cx="56" cy="77" r="5" fill="#fde047" stroke="'+ST+'" stroke-width="2"/><circle cx="70" cy="77" r="5" fill="#22d3ee" stroke="'+ST+'" stroke-width="2"/><circle cx="82" cy="77" r="3.4" fill="#a3e635" stroke="'+ST+'" stroke-width="2"/>'+
+  '<rect x="46" y="92" width="28" height="24" rx="5" fill="url(#'+u+'d)" stroke="'+ST+'" stroke-width="3"/><text x="60" y="108" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="11" font-weight="900" fill="#fde047">1UP</text>'+
+  '<path d="M40 8L36 -10M80 8L84 -10" stroke="'+ST+'" stroke-width="3.6" stroke-linecap="round"/><circle cx="35" cy="-14" r="8" fill="#f43f5e" stroke="'+ST+'" stroke-width="3"/><circle cx="85" cy="-14" r="8" fill="#f43f5e" stroke="'+ST+'" stroke-width="3"/>'+
+  P('M46 -2L50 -14L56 -4L60 -18L64 -4L70 -14L74 -2Z',g("g"),2.8)+
+  evoOrbit(['<rect x="-7" y="-7" width="14" height="14" rx="2" fill="#f472b6" stroke="'+ST+'" stroke-width="2.4"/>','<rect x="-6" y="-6" width="12" height="12" rx="2" fill="#a3e635" stroke="'+ST+'" stroke-width="2.4"/>','<rect x="-7" y="-7" width="14" height="14" rx="2" fill="#38bdf8" stroke="'+ST+'" stroke-width="2.4"/>',evoSp(0,0,6,"#fff")],72)})}
+/* ───── 찌릿이 → 썬더(번개 늑대) → 라이덴(뇌제) ───── */
+function jjiritE1(){var u="tw"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:1,aura:"#fde047",defs:GR(u+"b","#93c5fd","#2563eb")+GR(u+"h","#7dd3fc","#1d4ed8")+GR(u+"y","#fef9c3","#facc15")+GR(u+"w","#e0f2fe","#bae6fd"),
+ body:P('M80 98L104 86L98 74L120 70L100 54L112 38L88 52L92 80Z',g("y"),3)+
+  E(60,98,26,18,g("b"))+E(60,102,15,11,g("w"),2.4)+E(42,113,12,6.5,g("h"))+E(78,113,12,6.5,g("h"))+E(31,94,8,6,g("b"),3,-30)+E(89,94,8,6,g("b"),3,30)+
+  MR(P('M30 40L22 6L50 26Z',g("h"),3.4)+P('M32 34L28 14L44 26Z',g("y"),0))+
+  P('M24 58L8 56L20 66L6 74L24 76L16 90L36 80L44 92L52 84L60 94L68 84L76 92L84 80L104 90L96 76L114 74L100 66L112 56L96 58L98 44L84 52L76 36L66 48L60 30L54 48L44 36L36 52L22 44Z',g("y"),3)+
+  E(60,58,34,32,g("h"))+E(60,72,20,12,g("w"),0)+FC(60,62,.96)+P('M54 76L60 82L66 76',"none",2.4,' stroke="#fff"')+
+  evoBolt(14,24,1,-18)+evoBolt(106,26,1,18)+evoSp(112,100,5,"#fff")})}
+function jjiritE2(){var u="ld"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:2,vb:VB2,aura:"#facc15",ao:.8,ar:88,sh:36,defs:GR(u+"b","#c4b5fd","#4c1d95")+GR(u+"h","#a5b4fc","#312e81")+GR(u+"y","#fff9c4","#f59e0b")+GR(u+"c","#a78bfa","#1e1b4b")+GR(u+"a","#fef08a","#ca8a04"),
+ body:P('M-10 52C-18 28 6 14 22 22C28 -2 62 -8 72 10C92 -2 122 14 114 40C136 44 134 74 112 76H4C-16 74 -16 56 -10 52Z',g("c"),3.4,' opacity=".92"')+
+  evoBolt(16,50,1.1,-24)+evoBolt(104,50,1.1,24)+evoBolt(60,14,1.3,0,"#fff6a8")+
+  P('M60 112C40 122 22 120 10 132C30 128 46 134 60 124C74 134 90 128 110 132C98 120 80 122 60 112Z',g("c"),3,' opacity=".9"')+
+  P('M84 100L108 92L102 78L124 74L104 56L116 40L90 54L92 84Z',g("y"),3)+P('M36 100L12 92L18 78L-4 74L16 56L4 40L30 54L28 84Z',g("y"),3)+
+  E(60,98,30,20,g("b"))+P('M40 84L60 100L80 84L72 76H48Z',g("a"),3)+evoGem(60,88,1,"#fde047","#fff")+E(42,116,13,6,g("h"))+E(78,116,13,6,g("h"))+
+  MR(P('M32 40L16 -4L52 24Z',g("h"),3.4)+P('M34 32L24 6L46 24Z',g("y"),0))+
+  P('M22 52L4 52L16 62L2 72L22 72L16 86L36 76L46 88L60 78L74 88L84 76L104 86L98 72L118 72L104 62L116 52L98 52L100 38L84 46L76 28L66 42L60 22L54 42L44 28L36 46L20 38Z',g("y"),3)+
+  E(60,56,32,30,g("h"))+E(60,70,19,11,g("a"),0,0)+FC(60,60,.92)+
+  P('M44 -2L50 -20L58 -6L60 -26L62 -6L70 -20L76 -2Z',g("y"),3)+
+  evoOrbit([evoBolt(0,0,.7,0),evoSp(0,0,6,"#fff"),evoBolt(0,0,.6,20),evoSp(0,0,5,"#fde047")],76)})}
+/* ───── 반짝이 → 스텔라(별 마법사) → 갤럭시아(은하 여신) ───── */
+function starP(cx,cy,R,r,n){n=n||5;var d="";for(var i=0;i<n*2;i++){var a=-Math.PI/2+i*Math.PI/n,rr=i%2?r:R;d+=(i?"L":"M")+(cx+Math.cos(a)*rr).toFixed(1)+" "+(cy+Math.sin(a)*rr).toFixed(1)}return d+"Z"}
+function hexP(cx,cy,r){var d="";for(var i=0;i<6;i++){var a=-Math.PI/2+i*Math.PI/3;d+=(i?"L":"M")+(cx+Math.cos(a)*r).toFixed(1)+" "+(cy+Math.sin(a)*r).toFixed(1)}return d+"Z"}
+function banjjakE1(){var u="st"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:1,aura:"#818cf8",defs:GR(u+"s","#fef9c3","#fbbf24")+GR(u+"r","#818cf8","#312e81")+GR(u+"m","#c7d2fe","#6366f1")+GR(u+"p","#fde68a","#f59e0b"),
+ body:P('M38 80H82L98 116H22Z',g("r"),3.4)+'<g fill="#fde047" opacity=".9"><path d="M44 100l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/><path d="M76 92l1.6 3 3 1.6-3 1.6-1.6 3-1.6-3-3-1.6 3-1.6z"/><circle cx="62" cy="108" r="1.8"/></g>'+
+  P('M34 84L22 70L30 64L44 76Z',g("r"),3)+E(24,66,6,6,"#fcd34d",2.6)+P('M86 84L98 74L90 66L78 76Z',g("r"),3)+
+  '<path d="M104 52L96 112" stroke="#b45309" stroke-width="4.4" stroke-linecap="round"/><path d="M104 52L96 112" stroke="'+ST+'" stroke-width="1.4" opacity=".5"/><path d="'+starP(105,40,15,7)+'" fill="url(#'+u+'p)" stroke="'+ST+'" stroke-width="2.8" stroke-linejoin="round"/>'+
+  E(46,116,11,5.5,g("m"))+E(74,116,11,5.5,g("m"))+
+  P(starP(60,46,48,22),g("s"),3.6)+'<path d="'+starP(60,46,40,18)+'" fill="#fff" opacity=".28"/>'+FC(60,52,.88)+
+  P('M88 12C98 12 104 20 102 28C96 22 90 22 86 26C88 20 88 16 88 12Z',g("p"),2.4)+evoSp(10,24,6,"#c7d2fe")+evoSp(8,96,5,"#fde68a")+evoSp(112,92,5,"#fff")})}
+function banjjakE2(){var u="gx"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:2,vb:VB2,aura:"#6366f1",ao:.8,ar:88,sh:34,defs:GR(u+"s","#fff7b0","#f59e0b")+GR(u+"h","#4338ca","#1e1b4b")+GR(u+"hh","#a78bfa","#7c3aed")+GR(u+"f","#fff1f2","#fbcfe8")+GR(u+"d","#e0e7ff","#a78bfa")+GR(u+"g","#fde68a","#f59e0b"),
+ body:'<path d="'+starP(60,50,66,30)+'" fill="url(#'+u+'s)" stroke="'+ST+'" stroke-width="3.4" stroke-linejoin="round" opacity=".95"/>'+
+  P('M60 16C22 16 8 62 14 98C20 120 40 128 60 128C80 128 100 120 106 98C112 62 98 16 60 16Z',g("h"),3.6)+
+  '<g fill="#fff" opacity=".85">'+[[26,50],[96,44],[22,88],[100,92],[34,112],[86,116],[18,66],[104,66]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.8"/>'}).join("")+'</g>'+
+  P('M38 82C38 100 30 116 26 124H94C90 116 82 100 82 82Z',g("d"),3.2)+P('M40 90H80',"none",4,' stroke="#fde047"')+P(starP(60,98,9,4),g("s"),2.2)+
+  P('M42 82L28 96L38 100L46 90ZM78 82L92 96L82 100L74 90Z',g("d"),3)+
+  '<circle cx="60" cy="48" r="29" fill="url(#'+u+'hh)" stroke="'+ST+'" stroke-width="3.4"/>'+E(60,54,25,24,g("f"),2.6)+FC(60,56,.82)+
+  P('M32 40C30 20 44 10 60 10C76 10 90 20 88 40C80 30 72 26 60 26C48 26 40 30 32 40Z',g("hh"),3)+
+  P('M36 24L44 12L52 20L60 4L68 20L76 12L84 24Z',g("g"),3)+P(starP(60,6,10,4.4),g("s"),2.4)+
+  evoHalo(20,"#fde047","#a78bfa",30)+evoSp(8,30,8,"#fde047")+evoSp(114,76,7,"#a5f3fc")+evoOrbit([evoSp(0,0,6,"#fff"),evoSp(0,0,5,"#fde047"),evoSp(0,0,6,"#c4b5fd")],72)})}
+/* ───── 말랑이 → 말랑트(슬라임 기사) → 말랑킹(슬라임 황제) ───── */
+function malangE1(){var u="mk"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:1,aura:"#34d399",defs:GR(u+"b","#86efac","#16a34a")+GR(u+"s","#f1f5f9","#94a3b8")+GR(u+"r","#fb7185","#9f1239")+GR(u+"k","#60a5fa","#1d4ed8")+GR(u+"g","#fde68a","#f59e0b"),
+ body:P('M14 108C8 70 28 36 60 36C92 36 112 70 106 108C102 118 18 118 14 108Z',g("b"),3.6)+
+  '<ellipse cx="60" cy="118" rx="52" ry="7" fill="#22c55e" stroke="'+ST+'" stroke-width="3" opacity=".9"/>'+
+  '<ellipse cx="34" cy="86" rx="6" ry="12" fill="#fff" opacity=".28" transform="rotate(14 34 86)"/>'+
+  P('M24 66C24 38 40 22 60 22C80 22 96 38 96 66Z',g("s"),3.6)+P('M24 66H96',"none",3.4)+P('M60 22V4C74 0 80 12 70 24Z',g("r"),3)+
+  P('M24 66L18 84L32 76ZM96 66L102 84L88 76Z',g("s"),3)+'<rect x="52" y="22" width="16" height="44" fill="#e2e8f0" stroke="'+ST+'" stroke-width="2.6" opacity=".0"/>'+
+  FC(60,86,.86,true)+
+  P('M2 60H30V90C30 104 16 112 16 112C16 112 2 104 2 90Z',g("k"),3.4)+P('M16 68V104M6 80H26',"none",3,' stroke="#fde047"')+'<circle cx="16" cy="80" r="4.4" fill="#86efac" stroke="'+ST+'" stroke-width="2"/>'+
+  '<g transform="translate(104 66) rotate(22)">'+P('M0 -42L6 -10V10H-6V-10Z',g("s"),2.8)+P('M-13 10H13',"none",6)+'<rect x="-3.6" y="12" width="7.2" height="14" rx="2" fill="#7c2d12" stroke="'+ST+'" stroke-width="2.6"/></g>'+
+  evoSp(112,18,6,"#fff")+evoSp(8,30,5,"#a7f3d0")})}
+function malangE2(){var u="mw"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:2,vb:VB2,aura:"#22d3ee",ao:.7,ar:88,sh:44,defs:GR(u+"b","#67e8f9","#0369a1")+GR(u+"r","#e11d48","#4c0519")+GR(u+"g","#fff3a0","#d97706")+GR(u+"w","#ffffff","#e2e8f0")+GR(u+"m","#fffbe6","#fde68a"),
+ body:P('M14 56C-4 88 -2 118 18 132H102C122 118 124 88 106 56C94 66 78 70 60 70C42 70 26 66 14 56Z',g("r"),3.6)+
+  P('M24 114C16 124 30 134 44 130C52 138 70 138 78 130C92 134 106 124 96 114Z',g("w"),3,' opacity=".0"')+
+  P('M16 100C10 64 30 30 60 30C90 30 110 64 104 100C102 116 18 116 16 100Z',g("b"),3.6)+
+  '<ellipse cx="60" cy="122" rx="50" ry="8" fill="#38bdf8" stroke="'+ST+'" stroke-width="3" opacity=".95"/>'+
+  '<ellipse cx="34" cy="78" rx="6" ry="13" fill="#fff" opacity=".3" transform="rotate(14 34 78)"/><circle cx="88" cy="96" r="5" fill="#fff" opacity=".35"/><circle cx="76" cy="104" r="3" fill="#fff" opacity=".35"/>'+
+  '<g transform="translate(0 30)">'+P('M14 62C24 82 44 90 60 90C76 90 96 82 106 62C98 54 84 52 60 52C36 52 22 54 14 62Z',g("w"),3.4)+'<g fill="#475569" opacity=".7"><circle cx="30" cy="68" r="1.8"/><circle cx="50" cy="76" r="1.8"/><circle cx="70" cy="76" r="1.8"/><circle cx="90" cy="68" r="1.8"/></g></g>'+FC(60,68,.86)+
+  P('M30 34L34 6L48 22L60 -6L72 22L86 6L90 34Z',g("g"),3.6)+'<rect x="28" y="30" width="64" height="9" rx="4.5" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="3"/>'+
+  '<circle cx="60" cy="14" r="5.4" fill="#f43f5e" stroke="'+ST+'" stroke-width="2.4"/><circle cx="44" cy="26" r="3.4" fill="#22d3ee" stroke="'+ST+'" stroke-width="1.8"/><circle cx="76" cy="26" r="3.4" fill="#22d3ee" stroke="'+ST+'" stroke-width="1.8"/>'+
+  '<g transform="translate(112 90) rotate(10)"><rect x="-2.8" y="-34" width="5.6" height="70" rx="2.8" fill="#b45309" stroke="'+ST+'" stroke-width="2.6"/><path d="M0 -50L9 -38L0 -26L-9 -38Z" fill="#f43f5e" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/><path d="M-9 -38H9" stroke="#fff" stroke-width="1.4" opacity=".6"/></g>'+
+  evoHalo(-14,"#fde047","#22d3ee",30)+'<g fill="#a5f3fc" stroke="#fff" stroke-width="1.4"><circle cx="8" cy="40" r="5" opacity=".8"/><circle cx="118" cy="30" r="4" opacity=".8"/><circle cx="12" cy="108" r="3.6" opacity=".8"/></g>'+evoOrbit([evoSp(0,0,6,"#fff"),evoSp(0,0,5,"#a5f3fc"),evoSp(0,0,6,"#fde047")],74)})}
+/* ───── 헥사 → 헥사 가디언(수호 기사) → 헥사 오메가(궁극의 수호자) ───── */
+function hexaE1(){var u="hg"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:1,aura:"#c084fc",defs:GR(u+"b","#e9d5ff","#a855f7")+GR(u+"h","#f5d0fe","#c026d3")+GR(u+"a","#818cf8","#3730a3")+GR(u+"f","#fff","#f0abfc")+GR(u+"g","#fde68a","#f59e0b"),
+ body:P('M36 76H84L90 104H30Z',g("a"),3.4)+P(hexP(60,94,14),g("g"),2.8)+evoGem(60,94,.9,"#f472b6","#fff")+
+  P('M34 80L18 90L24 100L40 92Z',g("b"),3)+P('M86 80L102 90L96 100L80 92Z',g("b"),3)+E(20,98,7,7,g("h"),3)+E(100,98,7,7,g("h"),3)+
+  E(44,114,12,6,g("a"))+E(76,114,12,6,g("a"))+P('M42 106H78V112H42Z',g("a"),0)+
+  P(hexP(24,78,16),g("b"),3.4)+P(hexP(96,78,16),g("b"),3.4)+
+  '<g transform="translate(108 60) rotate(10)"><rect x="-2.6" y="-34" width="5.2" height="72" rx="2.6" fill="#7c3aed" stroke="'+ST+'" stroke-width="2.6"/><path d="M0 -50L8 -34H-8Z" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="2.8" stroke-linejoin="round"/></g>'+
+  P(hexP(60,50,44),g("b"),3.8)+P(hexP(60,50,34),g("f"),2.6)+'<path d="'+hexP(60,50,34)+'" fill="none" stroke="#e879f9" stroke-width="1.4" opacity=".6"/>'+
+  P('M44 12L60 -2L76 12L72 20H48Z',g("g"),3)+FC(60,56,.9)+evoSp(6,20,6,"#e9d5ff")+evoSp(114,20,5,"#fff")})}
+function hexaE2(){var u="ho"+(++bbN),g=function(k){return "url(#"+u+k+")"};
+ return EV(u,{st:2,vb:VB2,aura:"#a855f7",ao:.85,ar:90,sh:34,defs:GR(u+"b","#f0abfc","#7e22ce")+GR(u+"h","#fae8ff","#d946ef")+GR(u+"a","#6366f1","#1e1b4b")+GR(u+"f","#ffffff","#f5d0fe")+GR(u+"g","#fde68a","#f59e0b")+GR(u+"p","#e879f9","#581c87"),
+ body:[[-8,34],[128,34],[-12,78],[132,78],[-4,118],[124,118]].map(function(p,i){return P(hexP(p[0],p[1],i<2?15:i<4?13:11),g("p"),3.2)}).join("")+
+  P('M60 -6L106 18V76L60 102L14 76V18Z',"none",3,' stroke="#e879f9" opacity=".55"')+
+  P('M34 80H86L96 118H24Z',g("a"),3.6)+P(hexP(60,100,20),g("g"),3.2)+'<text x="60" y="108" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="20" fill="#7e22ce">Ω</text>'+
+  P('M34 82L12 90L16 106L40 98Z',g("b"),3.2)+P('M86 82L108 90L104 106L80 98Z',g("b"),3.2)+
+  P(hexP(18,76,20),g("h"),3.6)+P(hexP(102,76,20),g("h"),3.6)+evoGem(18,76,1.1,"#22d3ee","#fff")+evoGem(102,76,1.1,"#22d3ee","#fff")+
+  E(42,124,13,6,g("a"))+E(78,124,13,6,g("a"))+
+  '<g transform="translate(116 56) rotate(8)"><rect x="-3" y="-44" width="6" height="96" rx="3" fill="#a855f7" stroke="'+ST+'" stroke-width="3"/><path d="M0 -66L11 -44H-11Z" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/><path d="M-12 -40C-4 -34 4 -34 12 -40" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/></g>'+
+  P(hexP(60,46,48),g("b"),4)+P(hexP(60,46,38),g("f"),2.8)+'<path d="'+hexP(60,46,38)+'" fill="none" stroke="#d946ef" stroke-width="1.6" opacity=".6"/>'+
+  P('M40 -2L60 -18L80 -2L76 8H44Z',g("g"),3.2)+evoGem(60,-4,.9,"#f43f5e","#fff")+
+  FC(60,52,.94)+
+  evoHalo(-24,"#f5d0fe","#a855f7",34)+evoOrbit([evoSp(0,0,7,"#fff"),evoSp(0,0,6,"#f0abfc"),evoSp(0,0,6,"#a5b4fc"),evoSp(0,0,5,"#fde047")],80)})}
 var EVO_FN={bulbul:[bulbulE1,bulbulE2],coini:[coiniE1,coiniE2],doldol:[doldolE1,doldolE2],gamdol:[gamdolE1,gamdolE2],jjirit:[jjiritE1,jjiritE2],banjjak:[banjjakE1,banjjakE2],malang:[malangE1,malangE2],hexa:[hexaE1,hexaE2]};
 var EVO_INFO={
- bulbul:[["이글불","불꽃 날개 요정","불꽃 날개를 펼친 용감한 비행사예요","날개를 활짝 폈어요! 훨훨 날아요, 활활!"],["피닉불","불사조 군주","타올라도 다시 일어서는 불사조 군주예요","불사조 피닉불이에요! 하늘이 내 무대예요, 활활!"]],
- coini:[["골드 코이너","황금 기사","황금빛 망토를 두른 스타더스트 기사예요","황금 망토를 걸쳤어요! 반짝이는 기사예요, 짤랑!"],["코인킹","별금화 황제","스타더스트 왕국을 다스리는 별금화 황제예요","별금화 황제 코인킹이에요! 모두 내 앞에 모여요, 짤랑!"]],
- doldol:[["크리돌","수정 광부","온몸에 수정이 돋아난 단단한 광부예요","수정이 자랐어요! 더 깊이 캐러 가요, 돌돌~"],["다이돌","보석 대왕","별 광산의 보석을 다스리는 대왕이에요","보석 대왕 다이돌이에요! 광산은 내 왕국이에요, 돌돌~"]],
- gamdol:[["프로 겜돌","프로게이머","헤드셋을 낀 프로 게이머예요","프로가 됐어요! 이제 실수는 없어요, 삑!"],["겜신","전설의 겜신","모든 게임을 정복한 전설의 게임 신이에요","전설의 겜신이에요! 게임 속 세상은 내 거예요, 삑!"]],
- jjirit:[["찌르릿","번개 기사","번개 날개로 달리는 번개 기사예요","번개 날개가 돋았어요! 눈 깜짝할 새예요, 찌릿!"],["쩌릿제우스","천둥의 왕","먹구름을 거느린 천둥의 왕이에요","천둥의 왕 쩌릿제우스예요! 하늘이 울려요, 찌릿!"]],
- banjjak:[["반짝스","은하 별","혜성 꼬리를 단 은하의 별이에요","혜성처럼 날아요! 소원은 내가 들어줄게요, 반짝!"],["갤럭시아","초신성 여신","은하를 품은 초신성 여신이에요","초신성 갤럭시아예요! 온 우주가 반짝여요, 반짝!"]],
- malang:[["말랑트","슬라임 기사","검과 방패를 든 슬라임 기사예요","기사가 됐어요! 말랑하게 지켜 줄게요, 말랑~"],["말랑킹","슬라임 황제","슬라임 왕국을 다스리는 황제예요","슬라임 황제 말랑킹이에요! 무릎은 꿇지 않아도 돼요, 말랑~"]],
- hexa:[["헥사 가디언","엠블럼 수호기사","육각 방패가 곁을 도는 수호기사예요","육각 방패가 생겼어요! 광장은 내가 지켜요, 헥!"],["헥사 오메가","궁극의 수호자","KS의 모든 힘을 모은 궁극의 수호자예요","궁극의 수호자 헥사 오메가예요! 영원히 지킬게요, 헥!"]]
+ bulbul:[["이그니","불꽃 새끼용","불꽃을 뿜는 용기 넘치는 새끼 용이에요","용으로 진화했어요! 불꽃을 뿜어요, 활활!"],["피닉스","불사조","쓰러져도 다시 타오르는 불사조예요","불사조 피닉스예요! 하늘이 내 무대예요, 활활!"]],
+ coini:[["골디","황금 기사","황금 갑옷을 입은 스타더스트 기사예요","황금 기사가 됐어요! 광장을 지켜요, 짤랑!"],["아우룸","코인 황제","스타더스트 제국을 다스리는 코인 황제예요","코인 황제 아우룸이에요! 내 앞에 모여요, 짤랑!"]],
+ doldol:[["크리돌","수정 골렘","온몸에 수정이 돋아난 단단한 골렘이에요","수정 골렘이 됐어요! 더 깊이 캐요, 돌돌~"],["다이돌","다이아 거신","별 광산을 짊어진 다이아몬드 거신이에요","다이아 거신 다이돌이에요! 광산은 내 왕국이에요, 돌돌~"]],
+ gamdol:[["프로봇","게임 로봇","게임을 위해 태어난 프로 게이머 로봇이에요","로봇으로 변신했어요! 연산 완료, 삑!"],["아케이드 킹","레트로 게임 왕","모든 오락실을 다스리는 게임의 왕이에요","아케이드 킹이에요! 코인 하나면 충분해요, 삑!"]],
+ jjirit:[["썬더","번개 늑대","번개 갈기를 휘날리는 날쌘 늑대예요","번개 늑대가 됐어요! 눈 깜짝할 새예요, 찌릿!"],["라이덴","뇌제","먹구름을 부리는 번개의 황제예요","뇌제 라이덴이에요! 하늘이 울려요, 찌릿!"]],
+ banjjak:[["스텔라","별 마법사","소원 지팡이를 든 별의 마법사예요","마법사가 됐어요! 소원을 들어줄게요, 반짝!"],["갤럭시아","은하 여신","은하를 품은 별의 여신이에요","은하 여신 갤럭시아예요! 온 우주가 반짝여요, 반짝!"]],
+ malang:[["말랑트","슬라임 기사","투구와 방패를 갖춘 슬라임 기사예요","기사가 됐어요! 말랑하게 지켜 줄게요, 말랑~"],["말랑킹","슬라임 황제","슬라임 왕국을 다스리는 황제예요","슬라임 황제 말랑킹이에요! 무릎은 안 꿇어도 돼요, 말랑~"]],
+ hexa:[["헥사 가디언","수호 기사","육각 방패와 창을 든 수호 기사예요","수호 기사가 됐어요! 광장은 내가 지켜요, 헥!"],["헥사 오메가","궁극의 수호자","KS의 모든 힘을 모은 궁극의 수호자예요","궁극의 수호자 헥사 오메가예요! 영원히 지킬게요, 헥!"]]
 };
 /*EVO-END*/
 
@@ -1378,7 +1478,7 @@ var FOODS=[
 var BOND_LV=20,BOND_GIFT=30,FULL_HOURS=10,FULL_BLOCK=80;
 var BOND_NAMES=["처음 만난 사이","아는 사이","친구","단짝","둘도 없는 사이","소울메이트","별빛 가족"];
 function evoLine(m,lv){
-  var st=evoStage(Math.min(25,lv)),nx=st<2?EVO_LV[st+1]:0;
+  var st=evoStage(lv),nx=st<2?EVO_LV[st+1]:0;
   var dots=[0,1,2].map(function(i){return '<span class="evd'+(i<=st?" on":"")+'" title="'+esc(evoInfo(m,i).name)+'">'+(i<=st?"★":"☆")+'</span>'}).join("");
   return '<div class="evl">'+dots+'<span>'+(nx?"Lv."+nx+"에 진화해요!":"최종 진화 완료 ✨")+'</span></div>'}
 function petFull(w){return Math.max(0,(w.fed||0)-(Date.now()-(w.fedAt||0))/36e5*(100/FULL_HOURS))}
@@ -1391,12 +1491,12 @@ function drawShop(){
     var w=myWallet(),m=mascotOf(masId());
     if(!m){box.dataset.sig="";box.innerHTML='<div class="pet-info" style="grid-column:1/-1;text-align:center"><b>먼저 함께할 마스코트를 골라 주세요</b><div class="btns" style="justify-content:center;margin-top:10px"><button class="go" id="petPick">🐾 마스코트 고르기</button></div></div>'}
     else{
-      var bond=w.bond||0,lv=1+Math.floor(bond/BOND_LV),inLv=bond%BOND_LV,f=petFull(w),full=Math.round(f),blocked=f>=FULL_BLOCK;
+      var bond=w.bond||0,lv=lvOfBond(bond),inLv=bond-bondFor(lv),need=lv<LV_MAX?bondFor(lv+1)-bondFor(lv):1,f=petFull(w),full=Math.round(f),blocked=f>=FULL_BLOCK;
       var nextGift=BOND_GIFT-(bond%BOND_GIFT);
       var keep=$("petAv"),eat=keep&&keep.classList.contains("eat");
       var html='<div class="pet-av'+(f<15?" hungry":"")+(eat?" eat":"")+'" id="petAv"><div class="pet-svg e'+myStage()+'">'+mascotSVG(m)+'</div><div class="pet-say" id="petSay">'+esc(S.petMsg||petSay(f,m))+'</div></div>'+
-       '<div class="pet-info"><h3>'+esc(evoInfo(m,myStage()).name)+' <span class="lv">Lv.'+lv+' · '+BOND_NAMES[Math.min(BOND_NAMES.length-1,Math.floor((lv-1)/2))]+'</span></h3>'+
-       '<div class="pl"><span>💗 호감도 '+bond+'</span><span>다음 레벨까지 '+(BOND_LV-inLv)+'</span></div><div class="pbar b"><i style="width:'+Math.round(inLv/BOND_LV*100)+'%"></i></div>'+
+       '<div class="pet-info"><h3>'+esc(evoInfo(m,myStage()).name)+' <span class="lv">Lv.'+lv+' · '+BOND_NAMES[Math.min(BOND_NAMES.length-1,Math.floor((lv-1)/8))]+'</span></h3>'+
+       '<div class="pl"><span>💗 호감도 '+bond+'</span><span>'+(lv<LV_MAX?'다음 레벨까지 '+(need-inLv):'최고 레벨')+'</span></div><div class="pbar b"><i style="width:'+(lv<LV_MAX?Math.round(inLv/need*100):100)+'%"></i></div>'+
        evoLine(m,lv)+'<div class="pl"><span>🍽 배부름 '+full+'%</span><span>'+(blocked?"배불러요":"")+'</span></div><div class="pbar f'+(f<25?" low":"")+'"><i style="width:'+full+'%"></i></div>'+
        '<div class="foods">'+FOODS.map(function(x){var dis=blocked||w.coins<x.cost;return '<button class="food" data-food="'+x.id+'"'+(dis?" disabled":"")+'><span class="e">'+x.e+'</span><b>'+x.n+'</b><small><i class=ci></i> '+x.cost+' · 💗+'+x.bond+'</small></button>'}).join("")+'</div>'+
        '<div class="shop-note">호감도를 쌓으면 가끔 선물을 줘요. 호감도 '+nextGift+' 더 쌓으면 확정 선물! 🎁 · 배부름은 10시간에 걸쳐 줄어들어요.</div></div>';
@@ -1474,7 +1574,7 @@ document.addEventListener("click",function(e){
 var BT_TY={fire:["🔥","불꽃"],water:["💧","물"],grass:["🌿","풀"],elec:["⚡","번개"],star:["⭐","별"]};
 var BA={on:false,busy:false,ops:null,left:null,daily:5,load:0};
 function btTy(t){var x=BT_TY[t]||BT_TY.star;return '<span class="bt-ty ty-'+t+'">'+x[0]+" "+x[1]+'</span>'}
-function btLv(w){return Math.min(25,1+Math.floor((w.bond||0)/20))}
+function btLv(w){return lvOfBond(w.bond)}
 function btHpBar(f,hp){var p=Math.max(0,Math.round(hp/f.max*100));return '<div class="bt-hp'+(p<25?" low":p<50?" mid":"")+'"><i style="width:'+p+'%"></i></div><div class="bt-hn">HP '+Math.max(0,hp)+' / '+f.max+'</div>'}
 async function btOpponents(){
   if(!S.uid||BA.load&&Date.now()-BA.load<8000)return;BA.load=Date.now();
@@ -1854,7 +1954,7 @@ function masInfo(){
 function pickMascot(){
   if(masId())return masInfo();
   var cur="",armed=false;
-  dialog('<h3>🐾 마스코트 고르기</h3><div class="note">함께할 친구를 골라요. <b style="color:#fda4af">한 번 고르면 바꿀 수 없어요!</b> 호감도를 쌓으면 2번 진화해요.</div><div class="mgrid">'+
+  dialog('<h3>🐾 마스코트 고르기</h3><div class="note">함께할 친구를 골라요. <b style="color:#fda4af">한 번 고르면 바꿀 수 없어요!</b> 호감도를 쌓으면 Lv.15, Lv.45에 진화해요.</div><div class="mgrid">'+
     MASC.map(function(m){return '<button class="mc" data-mc="'+m.id+'">'+mascotSVG(m,0)+'<b>'+esc(m.name)+'</b><small>'+esc(m.kind)+'</small></button>'}).join("")+
     '</div><div id="mevo"></div><div class="mpv" id="mpv">눌러서 만나 보세요!</div><div class="btns"><button class="go" id="mcGo">함께하기</button><button class="ghost" id="mcX">닫기</button></div>');
   $("dlgBox").style.maxWidth="680px";
