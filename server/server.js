@@ -84,6 +84,16 @@ setInterval(() => { const t = now(); for (const m of [hits, fails]) for (const [
 
 /* ───── 지갑 ───── */
 const MASCOTS = ['bulbul', 'coini', 'doldol', 'gamdol', 'jjirit', 'banjjak', 'malang', 'hexa'];
+/* 야생 마스코트 (별빛 탐험에서만 잡아요. 처음에 고를 수 없어요). 'id:희귀도' — go/wild.js 와 똑같아야 해요 */
+const WILD = {};
+for (const [type, row] of Object.entries({
+  fire: 'hwaryang:0 sutkong:0 chotto:0 maekomi:0 toasti:0 hotpang:1 lavagom:1 noeulyeo:2 pokjuki:2 hwasani:2 haenimi:3 bulsaerong:4',
+  water: 'bangulbi:0 mulbeomi:0 deungkkeobi:0 ppogeulge:1 penggeuri:0 gaegulbang:0 haerong:1 nunkkoti:1 bingsuri:1 goraeun:2 soragong:3 yongoreum:4',
+  grass: 'ssokssak:0 beoseotong:0 dotoli:0 keurobaa:0 seoninkong:1 hobaki:1 kkulbong:0 ipto:1 subakdol:1 kkotppul:2 nabirang:3 namubyeol:4',
+  elec: 'geonjeoni:0 jeonguri:1 peulleogi:0 gureumjjing:1 robokong:0 tibizzi:1 radibung:0 bandijjing:1 ppiyongdo:0 neonyang:2 wiseongi:3 cheondungi:4',
+  star: 'dalto:0 kkubeok:0 somsatang:0 jelligom:0 doneoring:1 yuryeong:1 choseungi:1 makarongi:1 haengseongi:2 oegyekong:2 yunibyeol:3 kkamanghol:4',
+})) row.split(' ').forEach((x) => { const [id, rar] = x.split(':'); WILD[id] = { type, rar: +rar }; });
+const isMascot = (id) => MASCOTS.includes(id) || Object.prototype.hasOwnProperty.call(WILD, id);
 /* ───── 마스코트 키우기 (다마고치) ───── */
 const FOODS = {
   candy:  { n: '별사탕',        cost: 5,  bond: 2,  full: 30,  gift: 0.12 },
@@ -100,6 +110,11 @@ const BT_BASE = { // [체력, 공격, 방어, 속도]
   bulbul: [90, 16, 9, 12], coini: [105, 12, 12, 10], doldol: [115, 12, 14, 7], gamdol: [95, 14, 10, 13],
   jjirit: [85, 14, 9, 16], banjjak: [95, 15, 10, 12], malang: [120, 11, 12, 8], hexa: [100, 13, 13, 10],
 };
+// 야생 마스코트: 희귀할수록 조금 더 강하고, 능력치 모양은 친구마다 달라요
+Object.keys(WILD).forEach((id, i) => {
+  const w = WILD[id], k = [0.94, 0.98, 1.03, 1.08, 1.14][w.rar], s = [[100, 13, 11, 11], [88, 15, 9, 14], [115, 11, 13, 8], [95, 14, 10, 13]][i % 4];
+  BT_TYPE[id] = w.type; BT_BASE[id] = s.map((v, j) => (j ? Math.round(v * k * 10) / 10 : Math.round(v * k)));
+});
 const BT_ADV = { fire: ['grass'], grass: ['water', 'elec'], water: ['fire'], elec: ['water'] }; // 앞 속성이 뒤 속성에 강해요
 const BT_MOVES = {
   fire:  [['불꽃 튀기', 55, 95], ['활활 폭발', 80, 75]], water: [['물총 발사', 55, 95], ['큰 파도', 80, 75]],
@@ -157,6 +172,38 @@ function btAi(f, foe, lvl) {
     if (sc > bs) { bs = sc; best = k; }
   }
   return best;
+}
+/* ───── 별빛 탐험 (지도를 걸으며 야생 마스코트를 잡아요. 나오는 친구·포획 확률은 모두 서버가 정해요) ───── */
+const GO_START = 25, GO_ORB_MAX = 300, GO_LIVE = 7, GO_LIFE = 4 * 60000, GO_STOPS = 24;
+const GO_SPAWN_MS = process.env.GO_SPAWN_MS ? +process.env.GO_SPAWN_MS : 6000, GO_STOP_MS = 5 * 60000;
+const GO_WEIGHT = [100, 45, 16, 5, 1.2], GO_RATE = [0.62, 0.48, 0.34, 0.22, 0.13], GO_FLEE = [0.06, 0.09, 0.12, 0.15, 0.15];
+const GO_BONUS = [5, 8, 15, 30, 60];                // 도감에 처음 등록하면 받는 스타더스트
+const GO_BALL = { orb: 1, great: 1.6, rainbow: 2.5 };
+const GO_LUCK = process.env.GO_LUCK ? +process.env.GO_LUCK : 0;   // 자동 점검용
+const GO = new Map();                               // u → { list: 지금 지도에 있는 친구들, last, stops }
+setInterval(() => { const t = now(); for (const [k, g] of GO) if (t - g.t > 30 * 60000) GO.delete(k); }, 60000).unref();
+function goBag(w) { // 지갑에 저장되는 탐험 기록: dex[id]=[잡은 수, 최고 레벨, 색다른 친구 여부]
+  if (!w.go) w.go = { orb: GO_START, great: 3, rainbow: 0, berry: 3, dex: {}, n: 0 };
+  return w.go;
+}
+function goLive(u) { let g = GO.get(u); if (!g) { g = { list: [], last: 0, stops: {}, t: now() }; GO.set(u, g); } g.t = now(); g.list = g.list.filter((s) => g.t < s.exp); return g; }
+function goPick(zone) {
+  const ids = Object.keys(WILD), wt = ids.map((id) => GO_WEIGHT[WILD[id].rar] * (WILD[id].type === zone ? 5 : 1));
+  let x = Math.random() * wt.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < ids.length; i++) { x -= wt[i]; if (x < 0) return ids[i]; }
+  return ids[0];
+}
+// 메인 마스코트 바꾸기: 호감도(레벨)는 친구마다 따로 기억해요
+function goSwap(w, id) {
+  w.bonds = w.bonds || {};
+  if (isMascot(w.mascot)) { w.bonds[w.mascot] = w.bond || 0; w.bond = w.bonds[id] || 0; } // 첫 선택이면 지금 호감도를 그대로 둬요
+  if (MASCOTS.includes(id)) w.starter = id; else if (!w.starter && MASCOTS.includes(w.mascot)) w.starter = w.mascot;
+  w.mascot = id;
+}
+const goPub = (w) => { const g = goBag(w); return { orb: g.orb, great: g.great, rainbow: g.rainbow, berry: g.berry }; };
+function goMe(u) {
+  const w = wallet(u), g = w.go || {};
+  return { uid: u, name: w.name, coins: w.coins, mascot: w.mascot || '', starter: w.starter || (MASCOTS.includes(w.mascot) ? w.mascot : ''), bond: w.bond || 0, bonds: w.bonds || {}, dex: g.dex || {} };
 }
 /* ───── 아이템 상점 (게임 안에서 쓰는 아이템) ───── */
 const ITEMS = {
@@ -239,7 +286,7 @@ async function createDoc(u, col, id, d) {
   if (col === 'games') return createGame(u, id, d);
   throw bad('지원하지 않는 요청이에요', 404);
 }
-function isBuiltinGame(id) { return ['shotter', 'prophecy', 'catwar', 'military', 'monster', 'outlive100', 'escape99'].indexOf(id) >= 0; }
+function isBuiltinGame(id) { return ['shotter', 'prophecy', 'catwar', 'military', 'monster', 'outlive100', 'escape99', 'starlight'].indexOf(id) >= 0; }
 function isBuiltinPost(id) { return id === 'launch-notice'; }
 
 async function createGame(u, id, d) {
@@ -371,7 +418,7 @@ async function route(req, method, path, q, body, u, ip) {
     need(); if (!limit(hits, 'chat|' + u, 6, 10000)) throw bad('조금 천천히 보내 주세요', 429);
     const text = str(body.text, 200).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!text) throw bad('내용을 적어 주세요');
-    const w = wallet(u), id = rid(), m = { id, s: ++chatSeq, t: now(), u, n: str(w.name, 16) || u, m: MASCOTS.includes(w.mascot) ? w.mascot : '', text };
+    const w = wallet(u), id = rid(), m = { id, s: ++chatSeq, t: now(), u, n: str(w.name, 16) || u, m: isMascot(w.mascot) ? w.mascot : '', text };
     C.chat[id] = m; await store.put('chat', id, m);
     const ids = Object.keys(C.chat);
     if (ids.length > CHAT_MAX) for (const k of ids.sort((a, b) => C.chat[a].s - C.chat[b].s).slice(0, ids.length - CHAT_MAX)) { delete C.chat[k]; await store.del('chat', k); }
@@ -384,8 +431,9 @@ async function route(req, method, path, q, body, u, ip) {
   }
   if (method === 'POST' && path === '/api/mascot') {
     need(); const id = str(body.id, 20); if (!MASCOTS.includes(id)) throw bad('없는 마스코트예요');
-    const w = wallet(u); if (MASCOTS.includes(w.mascot) && w.mascot !== id && !isAdmin(u)) throw bad('마스코트는 처음 한 번만 고를 수 있어요', 409);
-    w.mascot = id; await put('wallets', u, w); return ok();
+    const w = wallet(u); if (isMascot(w.mascot) && w.mascot !== id && !isAdmin(u)) throw bad('마스코트는 처음 한 번만 고를 수 있어요', 409);
+    if (w.mascot !== id) goSwap(w, id);
+    await put('wallets', u, w); return ok();
   }
   if (method === 'POST' && path === '/api/shop-buy') {
     need(); if (!limit(hits, 'shop|' + u, 30, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
@@ -417,7 +465,7 @@ async function route(req, method, path, q, body, u, ip) {
   }
   if (method === 'GET' && path === '/api/battle/opponents') {
     need(); const mine = wallet(u);
-    const all = Object.keys(C.wallets).filter((id) => id !== u && MASCOTS.includes(C.wallets[id].mascot));
+    const all = Object.keys(C.wallets).filter((id) => id !== u && isMascot(C.wallets[id].mascot));
     for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
     return ok({ list: all.slice(0, 6).map((id) => { const w = C.wallets[id]; return { id, name: str(w.name, 16) || id, mascot: w.mascot, lv: btLevel(w), win: w.bw || 0 }; }), left: Math.max(0, BT_DAILY - (mine.btDay === kst() ? mine.btN || 0 : 0)), daily: BT_DAILY });
   }
@@ -427,14 +475,14 @@ async function route(req, method, path, q, body, u, ip) {
   }
   if (method === 'POST' && path === '/api/battle/start') {
     need(); if (!limit(hits, 'bts|' + u, 60, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
-    const w = wallet(u); if (!MASCOTS.includes(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
+    const w = wallet(u); if (!isMascot(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
     const mylv = btLevel(w), me = btFighter(w.mascot, mylv, (str(w.name, 16) || u) + '의 마스코트');
     let foe, kind;
     if (body.mode === 'boss') {
       const bid = str(body.boss, 12); if (!BOSSES[bid]) throw bad('없는 보스예요', 404);
       foe = btBoss(bid); kind = 'boss'; me.guard = 3;
     } else if (body.mode === 'player') {
-      const t = C.wallets[str(body.uid, 30).toLowerCase()]; if (!t || !MASCOTS.includes(t.mascot) || t === w) throw bad('상대를 찾지 못했어요', 404);
+      const t = C.wallets[str(body.uid, 30).toLowerCase()]; if (!t || !isMascot(t.mascot) || t === w) throw bad('상대를 찾지 못했어요', 404);
       foe = btFighter(t.mascot, btLevel(t), (str(t.name, 16) || '친구') + '의 마스코트'); kind = 'player';
     } else {
       kind = ['easy', 'normal', 'hard'].includes(body.level) ? body.level : 'normal';
@@ -500,10 +548,73 @@ async function route(req, method, path, q, body, u, ip) {
     }
     return ok(res);
   }
+  if (method === 'GET' && path === '/api/go/me') { // 게임을 켤 때 내 정보 (전체 데이터를 받지 않게 따로 줘요)
+    need(); return ok({ me: goMe(u) });
+  }
+  if (method === 'POST' && path === '/api/go/look') { // 주변 둘러보기: 시간이 지나면 새 친구가 하나씩 나타나요
+    need(); if (!limit(hits, 'gol|' + u, 40, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    const w = wallet(u); if (!isMascot(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
+    const fresh = !w.go, bag = goBag(w), g = goLive(u), t = now(), zone = str(body.zone, 8);
+    let add = !g.last ? 4 : Math.min(3, Math.floor((t - g.last) / GO_SPAWN_MS));
+    if (add > 0) g.last = t;
+    while (add-- > 0 && g.list.length < GO_LIVE) {
+      const id = goPick(zone), rar = WILD[id].rar;
+      g.list.push({ id: rid(), mid: id, lv: 1 + Math.floor(Math.random() * 6) + rar, shiny: Math.random() < 1 / 50, exp: t + GO_LIFE, berry: false });
+    }
+    if (fresh) await put('wallets', u, w);
+    const stops = {}; for (const k of Object.keys(g.stops)) { const left = g.stops[k] + GO_STOP_MS - t; if (left > 0) stops[k] = left; else delete g.stops[k]; }
+    return ok({ list: g.list.map((s) => ({ id: s.id, mid: s.mid, lv: s.lv, shiny: s.shiny, left: s.exp - t })), stops, bag: goPub(w), me: goMe(u) });
+  }
+  if (method === 'POST' && path === '/api/go/stop') { // 별똥 정거장: 구슬 받기 (정거장마다 5분에 한 번)
+    need(); if (!limit(hits, 'gos|' + u, 6, 60000)) throw bad('조금 천천히 돌아 주세요', 429);
+    const n = Math.floor(+body.n); if (!(n >= 0 && n < GO_STOPS)) throw bad('없는 정거장이에요', 404);
+    const w = wallet(u), bag = goBag(w), g = goLive(u), t = now();
+    if (g.stops[n] && t - g.stops[n] < GO_STOP_MS) throw bad('이 정거장은 조금 뒤에 다시 받을 수 있어요', 409);
+    g.stops[n] = t;
+    const got = { orb: 4 + Math.floor(Math.random() * 4), great: Math.random() < 0.35 ? 1 : 0, rainbow: Math.random() < 0.05 ? 1 : 0, berry: Math.random() < 0.3 ? 1 : 0 };
+    for (const k of Object.keys(got)) { const b = bag[k] || 0; bag[k] = Math.max(b, Math.min(GO_ORB_MAX, b + got[k])); got[k] = bag[k] - b; }
+    await put('wallets', u, w); return ok({ got, bag: goPub(w), wait: GO_STOP_MS });
+  }
+  if (method === 'POST' && path === '/api/go/berry') {
+    need(); if (!limit(hits, 'gob|' + u, 30, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    const w = wallet(u), bag = goBag(w), s = goLive(u).list.find((x) => x.id === body.id); if (!s) throw bad('친구가 이미 떠났어요', 404);
+    if (s.berry) throw bad('이미 열매를 먹었어요', 409); if (!(bag.berry > 0)) throw bad('달콤 열매가 없어요');
+    bag.berry--; s.berry = true; await put('wallets', u, w); return ok({ bag: goPub(w) });
+  }
+  if (method === 'POST' && path === '/api/go/throw') { // 구슬 던지기. q: 0=빗나감, 1=맞음, 2=좋아요, 3=최고
+    need(); if (!limit(hits, 'got|' + u, 40, 60000)) throw bad('조금 천천히 던져 주세요', 429);
+    const w = wallet(u), bag = goBag(w), g = goLive(u), s = g.list.find((x) => x.id === body.id); if (!s) throw bad('친구가 이미 떠났어요', 404);
+    const ball = Object.prototype.hasOwnProperty.call(GO_BALL, body.ball) ? body.ball : 'orb'; if (!(bag[ball] > 0)) throw bad('구슬이 없어요. 별똥 정거장에서 받아요');
+    const q = Math.max(0, Math.min(3, Math.floor(+body.q || 0))), rar = WILD[s.mid].rar;
+    bag[ball]--; s.exp = Math.max(s.exp, now() + 60000);
+    if (!q) { await put('wallets', u, w); return ok({ hit: false, bag: goPub(w) }); }
+    const p = Math.min(0.97, GO_RATE[rar] * GO_BALL[ball] * [0, 1, 1.2, 1.5][q] * (s.berry ? 1.5 : 1)); s.berry = false;
+    if (Math.random() >= p && !GO_LUCK) {
+      const fled = Math.random() < GO_FLEE[rar]; if (fled) g.list = g.list.filter((x) => x !== s);
+      await put('wallets', u, w); return ok({ hit: true, caught: false, fled, shakes: Math.floor(Math.random() * 3), bag: goPub(w) });
+    }
+    g.list = g.list.filter((x) => x !== s);
+    const d = bag.dex[s.mid], first = !d, res = { hit: true, caught: true, shakes: 3, first, mid: s.mid, lv: s.lv, shiny: s.shiny, coins: 0, bond: 0 };
+    w.bonds = w.bonds || {};
+    const mainNow = w.mascot === s.mid, cur = mainNow ? w.bond || 0 : w.bonds[s.mid] || 0;
+    let next = Math.max(cur, bondFor(s.lv));
+    if (first) { res.coins = GO_BONUS[rar]; w.coins += res.coins; } else { res.bond = 5; next = Math.min(99999, next + 5); } // 같은 친구를 또 만나면 호감도가 올라요
+    if (mainNow) w.bond = next; else w.bonds[s.mid] = next;
+    bag.dex[s.mid] = [(d ? d[0] : 0) + 1, Math.max(d ? d[1] : 1, s.lv), (d && d[2]) || s.shiny ? 1 : 0]; bag.n = (bag.n || 0) + 1;
+    await put('wallets', u, w); res.bag = goPub(w); res.me = goMe(u); return ok(res);
+  }
+  if (method === 'POST' && path === '/api/go/main') { // 잡은 친구(또는 처음 고른 대표 친구)를 내 마스코트로
+    need(); if (!limit(hits, 'gom|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    const w = wallet(u), id = str(body.id, 20), bag = goBag(w); if (!isMascot(id)) throw bad('없는 마스코트예요');
+    if (!isMascot(w.mascot)) throw bad('처음 친구를 먼저 골라 주세요');
+    if (id !== w.mascot && !(WILD[id] ? bag.dex[id] : id === w.starter)) throw bad('아직 잡지 못한 친구예요', 403);
+    if (id !== w.mascot) { goSwap(w, id); await put('wallets', u, w); }
+    return ok({ mascot: w.mascot, lv: btLevel(w), me: goMe(u) });
+  }
   if (method === 'POST' && path === '/api/mascot-feed') {
     need(); if (!limit(hits, 'feed|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
     const f = FOODS[str(body.food, 10)]; if (!f) throw bad('없는 먹이예요');
-    const w = wallet(u); if (!MASCOTS.includes(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
+    const w = wallet(u); if (!isMascot(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
     const cur = fullness(w); if (cur >= FULL_BLOCK) throw bad('배불러서 지금은 못 먹어요. 조금 있다가 줘요');
     if (w.coins < f.cost) throw bad('스타더스트가 모자라요');
     w.coins -= f.cost; w.fed = Math.min(100, cur + f.full); w.fedAt = now();

@@ -1,7 +1,7 @@
 'use strict';
 // 서버 규칙 자동 점검: STORE=memory 로 서버를 띄우고 실제 요청을 보내 봐요.  실행: node test.js
 process.env.STORE = 'memory'; process.env.PORT = '0'; process.env.ADMIN_ID = 'boss'; process.env.ADMIN_PASSWORD = 'adminpw1';
-process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0'; process.env.BATTLE_DAILY = '2'; process.env.WRITE_LIMIT = '2000'; process.env.SUB_ADMINS = 'lk_studio'; // 보조 어드민 기능 시험용
+process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0'; process.env.BATTLE_DAILY = '2'; process.env.WRITE_LIMIT = '2000'; process.env.GO_LUCK = '1'; process.env.SUB_ADMINS = 'lk_studio'; // 보조 어드민 기능 시험용
 const assert = require('assert');
 const { boot, server } = require('./server');
 let base, pass = 0;
@@ -191,6 +191,35 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('DELETE', '/api/doc/posts/lkp', null, lk)).s, 200);
     assert.strictEqual((await call('POST', '/api/admin/give', { id: 'lk_studio', coins: 10 }, lk)).s, 200); // 그 밖의 어드민 기능
     assert.strictEqual((await call('DELETE', '/api/doc/drops/ownd', null, admin)).s, 200);
+  });
+  await t('별빛 탐험: 야생 목록이 화면과 같고, 잡은 친구만 메인으로, 호감도는 친구마다 따로', async () => {
+    const { KSWILD } = require('../go/wild.js');
+    const gg = (await call('POST', '/api/signup', { id: 'gogo', pw: 'pw1234' })).j.token;
+    assert.strictEqual((await call('POST', '/api/go/look', {})).s, 401);
+    assert.strictEqual((await call('POST', '/api/go/look', {}, gg)).s, 400); // 대표 친구를 먼저 골라야 해요
+    for (const m of KSWILD.list) assert.strictEqual((await call('POST', '/api/mascot', { id: m.id }, gg)).s, 400, m.id); // 야생은 처음에 못 골라요
+    await call('POST', '/api/mascot', { id: 'doldol' }, gg);
+    await call('POST', '/api/mascot-feed', { food: 'cake' }, gg);
+    const wal = async () => (await call('GET', '/api/data', null, gg)).j.data.wallets[0];
+    const bond0 = (await wal()).bond; assert.strictEqual(bond0, 22);
+    const lk = await call('POST', '/api/go/look', { zone: 'fire' }, gg); assert.strictEqual(lk.s, 200); assert.strictEqual(lk.j.list.length, 4); assert.strictEqual(lk.j.bag.orb, 25);
+    assert.ok(lk.j.list.every((x) => KSWILD.by[x.mid] && x.lv >= 1 && x.lv <= 10));
+    const s = lk.j.list[0], me0 = (await call('GET', '/api/go/me', null, gg)).j.me; assert.strictEqual(me0.starter, 'doldol'); assert.ok(!JSON.stringify(me0).includes('hash')); assert.strictEqual((await call('GET', '/api/go/me')).s, 401);
+    assert.strictEqual((await call('POST', '/api/go/main', { id: s.mid }, gg)).s, 403);
+    assert.strictEqual((await call('POST', '/api/go/main', { id: 'hexa' }, gg)).s, 403); // 고르지 않은 대표 친구도 안 돼요
+    assert.strictEqual((await call('POST', '/api/go/main', { id: 'constructor' }, gg)).s, 400);
+    const miss = await call('POST', '/api/go/throw', { id: s.id, ball: 'orb', q: 0 }, gg); assert.strictEqual(miss.j.hit, false); assert.strictEqual(miss.j.bag.orb, 24);
+    assert.strictEqual((await call('POST', '/api/go/throw', { id: s.id, ball: 'rainbow', q: 3 }, gg)).s, 400); // 없는 구슬
+    const c = await call('POST', '/api/go/throw', { id: s.id, ball: 'great', q: 3 }, gg); assert.ok(c.j.caught && c.j.first); assert.ok(c.j.coins >= 5);
+    assert.strictEqual((await call('POST', '/api/go/throw', { id: s.id, q: 3 }, gg)).s, 404); // 두 번 잡을 수 없어요
+    assert.strictEqual((await call('POST', '/api/go/main', { id: s.mid }, gg)).j.lv, s.lv);
+    assert.strictEqual((await call('POST', '/api/battle/start', { level: 'easy' }, gg)).j.me.mid, s.mid);
+    assert.strictEqual((await call('POST', '/api/mascot', { id: 'hexa' }, gg)).s, 409);
+    assert.strictEqual((await call('POST', '/api/go/main', { id: 'doldol' }, gg)).s, 200); assert.strictEqual((await wal()).bond, bond0); // 돌아와도 호감도 그대로
+    const st = await call('POST', '/api/go/stop', { n: 3 }, gg); assert.ok(st.j.got.orb >= 4); assert.strictEqual((await call('POST', '/api/go/stop', { n: 3 }, gg)).s, 409);
+    assert.strictEqual((await call('POST', '/api/go/stop', { n: 99 }, gg)).s, 404);
+    // 화면(go/wild.js)과 서버의 목록·속성·희귀도가 같은지
+    const src = require('fs').readFileSync(__dirname + '/server.js', 'utf8'); for (const m of KSWILD.list) assert.ok(new RegExp('\\n  ' + m.type + ": '[^']*\\b" + m.id + ':' + m.rar + '\\b').test(src), m.id);
   });
   await t('비밀번호 바꾸기, 계정 삭제', async () => {
     const r = await call('POST', '/api/change-password', { old: 'pw1234', pw: 'second1' }, a); assert.strictEqual(r.s, 200); a = r.j.token;

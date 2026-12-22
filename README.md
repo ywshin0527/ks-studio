@@ -7,7 +7,8 @@ index.html  ──HTTPS──▶  server/ (Render 웹 서비스)  ──▶  Ren
 ```
 
 - 게임 목록, 좋아요, 댓글, 계정, 스타더스트, 구매, 채굴장은 모두 서버가 저장하고 검사해요.
-- 공식 게임 4개는 `index.html`의 `BUILTIN`에 들어 있어서 서버 없이도 보여요.
+- `go/`는 공식 게임 STARLIGHT GO(별빛 탐험)예요. `go/reps.js`(대표 8마리)와 `go/wild.js`(야생 60종) 그림은 사이트도 같이 써요. 야생 친구를 추가하면 `server/server.js`의 `WILD`에도 똑같이 넣어요(`server/test.js`가 확인해요).
+- 공식 게임은 `index.html`의 `BUILTIN`에 들어 있어서 서버 없이도 보여요.
 
 ## 배포 순서 (Render 무료 플랜)
 
