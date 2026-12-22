@@ -91,6 +91,8 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/mascot', { id: 'dragon' }, a)).s, 400);
     assert.strictEqual((await call('POST', '/api/mascot', { id: 'bulbul' })).s, 401);
     assert.strictEqual((await call('POST', '/api/mascot', { id: 'hexa' }, a)).s, 200);
+    assert.strictEqual((await call('POST', '/api/mascot', { id: 'hexa' }, a)).s, 200); // 같은 친구는 OK
+    assert.strictEqual((await call('POST', '/api/mascot', { id: 'malang' }, a)).s, 409); // 한 번 고르면 변경 불가
     assert.strictEqual((await call('POST', '/api/mascot-love', { n: 999 }, a)).j.love, 3);
     assert.strictEqual((await call('POST', '/api/mascot-love', { n: 1 }, a)).j.love, 4);
     const w = (await call('GET', '/api/data', null, a)).j.data.wallets[0]; assert.strictEqual(w.mascot, 'hexa'); assert.strictEqual(w.mlove, 4);

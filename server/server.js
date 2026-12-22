@@ -125,7 +125,7 @@ const BT = new Map();
 setInterval(() => { const t = now(); for (const [k, b] of BT) if (t - b.t > 15 * 60000) BT.delete(k); }, 60000).unref();
 const btLevel = (w) => Math.min(25, 1 + Math.floor(((w && w.bond) || 0) / 20));
 function btFighter(mid, lv, name) {
-  const b = BT_BASE[mid], k = 1 + 0.04 * (lv - 1);
+  const b = BT_BASE[mid], k = (1 + 0.04 * (lv - 1)) * (lv >= 16 ? 1.12 : lv >= 8 ? 1.06 : 1); // 진화 보너스
   const max = Math.round(b[0] * k);
   return { mid, name, type: BT_TYPE[mid], lv, hp: max, max, atk: b[1] * k, def: b[2] * k, spd: b[3] * k, heal: 2 };
 }
@@ -382,7 +382,8 @@ async function route(req, method, path, q, body, u, ip) {
   }
   if (method === 'POST' && path === '/api/mascot') {
     need(); const id = str(body.id, 20); if (!MASCOTS.includes(id)) throw bad('없는 마스코트예요');
-    const w = wallet(u); w.mascot = id; await put('wallets', u, w); return ok();
+    const w = wallet(u); if (MASCOTS.includes(w.mascot) && w.mascot !== id && !isAdmin(u)) throw bad('마스코트는 처음 한 번만 고를 수 있어요', 409);
+    w.mascot = id; await put('wallets', u, w); return ok();
   }
   if (method === 'POST' && path === '/api/shop-buy') {
     need(); if (!limit(hits, 'shop|' + u, 30, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
