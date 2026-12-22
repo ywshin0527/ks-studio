@@ -7,7 +7,7 @@ index.html  ──HTTPS──▶  server/ (Render 웹 서비스)  ──▶  Ren
 ```
 
 - 게임 목록, 좋아요, 댓글, 계정, 스타더스트, 구매, 채굴장은 모두 서버가 저장하고 검사해요.
-- `go/`는 공식 게임 STARLIGHT GO(별빛 탐험)예요. `go/reps.js`(대표 8마리)와 `go/wild.js`(야생 60종) 그림은 사이트도 같이 써요. 야생 친구를 추가하면 `server/server.js`의 `WILD`에도 똑같이 넣어요(`server/test.js`가 확인해요).
+- `go/`는 공식 게임 STARLIGHT GO(별빛 탐험)예요. `go/reps.js`(대표 8마리)와 `go/wild.js`(야생 72종) 그림은 사이트도 같이 써요. 야생 친구를 추가하면 `server/gocore.js`의 목록에도 똑같이 넣어요(`server/test.js`가 확인해요).
 - 공식 게임은 `index.html`의 `BUILTIN`에 들어 있어서 서버 없이도 보여요.
 
 ## 배포 순서 (Render 무료 플랜)
@@ -58,5 +58,10 @@ const r = await fetch("https://ksstudio-server.onrender.com/api/voucher/redeem",
 
 가격: 스킨 케이스 500 · CATWAR 한정 뽑기 티켓 250 · 일반 뽑기 티켓 80 (스타더스트, 1개당)
 
+### STARLIGHT GO 파일
+- `server/gocore.js`: 게임 규칙 전부(친구, 배틀, 보주, 암즈, 레이드, 교환, 이야기 임무). 서버와 화면이 같은 파일을 써요.
+- `go/world.js`: 3D 세상(땅, 바다, 하늘, 나무). `go/model.js`: 2D 그림을 3D 친구로 바꾸기, 훈련사. `go/go.js`: 조작과 화면. `go/lib/three.js`: three.js(WebGPU, 안 되면 WebGL).
+- `go/local.js`: 주소 끝에 `?demo`를 붙이면 서버 없이 혼자 해 볼 수 있어요. 그 밖에 `?gl=1`은 WebGL로, `?t=0.7`은 밤으로 고정해요.
+
 ### STARLIGHT GO 이야기
-대사는 `go/story.js`, 임무 숫자와 보상은 `server/server.js`의 `GO_STORY`에 있어요. 장 개수와 수호자는 두 파일이 똑같아야 하고, `node server/test.js`가 이걸 확인해요.
+대사는 `go/story.js`, 임무 숫자와 보상은 `server/gocore.js`의 `STORY`에 있어요. 장 개수와 수호자는 두 파일이 똑같아야 하고, `node server/test.js`가 이걸 확인해요.

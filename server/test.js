@@ -192,58 +192,76 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/admin/give', { id: 'lk_studio', coins: 10 }, lk)).s, 200); // 그 밖의 어드민 기능
     assert.strictEqual((await call('DELETE', '/api/doc/drops/ownd', null, admin)).s, 200);
   });
-  await t('별빛 탐험: 야생 목록이 화면과 같고, 잡은 친구만 메인으로, 호감도는 친구마다 따로', async () => {
-    const { KSWILD } = require('../go/wild.js');
+  /* ── STARLIGHT GO ── */
+  const { GO } = require('./server'), K = require('./gocore');
+  const go = (act, b, tk) => call(act === 'me' ? 'GET' : 'POST', '/api/go/' + act, act === 'me' ? null : b || {}, tk);
+  const join = async (id, m) => { const tk = (await call('POST', '/api/signup', { id, pw: 'pw1234' })).j.token; await call('POST', '/api/mascot', { id: m || 'doldol' }, tk); return tk; };
+  await t('탐험: 규칙집과 화면 목록이 같고, 대표만 처음에 고를 수 있고, 이상한 요청은 막음', async () => {
+    const { KSWILD } = require('../go/wild.js'); assert.deepStrictEqual(KSWILD.list.map((m) => m.id + m.type + m.rar + m.evo).sort(), K.WILD_IDS.map((id) => id + K.SP[id].type + K.SP[id].rar + K.SP[id].evo).sort());
     const gg = (await call('POST', '/api/signup', { id: 'gogo', pw: 'pw1234' })).j.token;
-    assert.strictEqual((await call('POST', '/api/go/look', {})).s, 401);
-    assert.strictEqual((await call('POST', '/api/go/look', {}, gg)).s, 400); // 대표 친구를 먼저 골라야 해요
-    for (const m of KSWILD.list) assert.strictEqual((await call('POST', '/api/mascot', { id: m.id }, gg)).s, 400, m.id); // 야생은 처음에 못 골라요
-    await call('POST', '/api/mascot', { id: 'doldol' }, gg);
-    await call('POST', '/api/mascot-feed', { food: 'cake' }, gg);
-    const wal = async () => (await call('GET', '/api/data', null, gg)).j.data.wallets[0];
-    const bond0 = (await wal()).bond; assert.strictEqual(bond0, 22);
-    const lk = await call('POST', '/api/go/look', { zone: 'fire' }, gg); assert.strictEqual(lk.s, 200); assert.strictEqual(lk.j.list.length, 4); assert.strictEqual(lk.j.bag.orb, 25);
-    assert.ok(lk.j.list.every((x) => KSWILD.by[x.mid] && x.lv >= 1 && x.lv <= 10));
-    const s = lk.j.list[0], me0 = (await call('GET', '/api/go/me', null, gg)).j.me; assert.strictEqual(me0.starter, 'doldol'); assert.ok(!JSON.stringify(me0).includes('hash')); assert.strictEqual((await call('GET', '/api/go/me')).s, 401);
-    assert.strictEqual((await call('POST', '/api/go/main', { id: s.mid }, gg)).s, 403);
-    assert.strictEqual((await call('POST', '/api/go/main', { id: 'hexa' }, gg)).s, 403); // 고르지 않은 대표 친구도 안 돼요
-    assert.strictEqual((await call('POST', '/api/go/main', { id: 'constructor' }, gg)).s, 400);
-    const miss = await call('POST', '/api/go/throw', { id: s.id, ball: 'orb', q: 0 }, gg); assert.strictEqual(miss.j.hit, false); assert.strictEqual(miss.j.bag.orb, 24);
-    assert.strictEqual((await call('POST', '/api/go/throw', { id: s.id, ball: 'rainbow', q: 3 }, gg)).s, 400); // 없는 구슬
-    const c = await call('POST', '/api/go/throw', { id: s.id, ball: 'great', q: 3 }, gg); assert.ok(c.j.caught && c.j.first); assert.ok(c.j.coins >= 5);
-    assert.strictEqual((await call('POST', '/api/go/throw', { id: s.id, q: 3 }, gg)).s, 404); // 두 번 잡을 수 없어요
-    assert.strictEqual((await call('POST', '/api/go/main', { id: s.mid }, gg)).j.lv, s.lv);
-    assert.strictEqual((await call('POST', '/api/battle/start', { level: 'easy' }, gg)).j.me.mid, s.mid);
-    assert.strictEqual((await call('POST', '/api/mascot', { id: 'hexa' }, gg)).s, 409);
-    assert.strictEqual((await call('POST', '/api/go/main', { id: 'doldol' }, gg)).s, 200); assert.strictEqual((await wal()).bond, bond0); // 돌아와도 호감도 그대로
-    const st = await call('POST', '/api/go/stop', { n: 3 }, gg); assert.ok(st.j.got.orb >= 4); assert.strictEqual((await call('POST', '/api/go/stop', { n: 3 }, gg)).s, 409);
-    assert.strictEqual((await call('POST', '/api/go/stop', { n: 99 }, gg)).s, 404);
-    // 화면(go/wild.js)과 서버의 목록·속성·희귀도가 같은지
-    const src = require('fs').readFileSync(__dirname + '/server.js', 'utf8'); for (const m of KSWILD.list) assert.ok(new RegExp('\\n  ' + m.type + ": '[^']*\\b" + m.id + ':' + m.rar + '\\b').test(src), m.id);
+    assert.strictEqual((await go('look')).s, 401); assert.strictEqual((await go('look', {}, gg)).s, 400);
+    for (const id of K.WILD_IDS) assert.strictEqual((await call('POST', '/api/mascot', { id }, gg)).s, 400, id);
+    await call('POST', '/api/mascot', { id: 'doldol' }, gg); const me = (await go('me', null, gg)).j.me; assert.strictEqual(me.pets.length, 1); assert.strictEqual(me.pets[0].s, 'doldol'); assert.strictEqual(me.main, me.pets[0].i);
+    for (const a of ['constructor', '__proto__', 'nope']) assert.strictEqual((await go(a, {}, gg)).s, 404);
+    assert.strictEqual((await go('look', { x: K.SX, z: 0 }, gg)).s, 403); // 숨은 곳은 찾아야 갈 수 있어요
+    assert.strictEqual((await go('secret', { x: 0, z: 0 }, gg)).s, 409); const f = (await go('secret', K.HOLE, gg)).j; assert.ok(f.first && f.orb.r === 3); assert.strictEqual((await go('secret', K.HOLE, gg)).j.first, false);
+    assert.ok((await go('look', { x: K.SX, z: 0 }, gg)).j.list.every((s) => K.SP[s.s].rar >= 2));
+    assert.strictEqual((await go('arms', { id: 'wave' }, gg)).s, 409); assert.strictEqual((await go('arms', { id: 'bigstar' }, gg)).s, 409);
+    const st = await go('stop', { n: 3 }, gg); assert.strictEqual(st.s, 200); assert.strictEqual((await go('stop', { n: 3 }, gg)).s, 409); assert.strictEqual((await go('stop', { n: 999 }, gg)).s, 404);
   });
-  await t('별빛 탐험 이야기: 순서대로만, 임무·수호자·보상 한 번씩, 끝까지 깰 수 있음', async () => {
-    const vm = require('vm'), win = {}; vm.runInNewContext(require('fs').readFileSync(__dirname + '/../go/story.js', 'utf8'), { window: win }); const CH = win.KSSTORY.CH;
-    const tk = (await call('POST', '/api/signup', { id: 'story', pw: 'pw1234' })).j.token; await call('POST', '/api/mascot', { id: 'hexa' }, tk);
-    const st = (act, ch, zone) => call('POST', '/api/go/story', { act, ch, zone }, tk);
-    assert.strictEqual((await st('claim', 0)).s, 409); assert.strictEqual((await st('start', 3)).s, 409);
+  await t('탐험: 희귀할수록 드물고 링크가 어려움, 진화는 친구마다 0~2번', async () => {
+    let n = [0, 0, 0, 0, 0]; const W = {}, c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 0, mascot: 'hexa' }), save() {}, rid: () => Math.random().toString(36).slice(2), bad: (m) => Error(m), main() {}, spawnMs: 0 });
+    for (let i = 0; i < 700; i++) { c.L('a').list = []; c.call('a', 'look', { x: 100, z: 60 }).list.forEach((s) => { n[K.SP[s.s].rar]++; }); }
+    for (let i = 1; i < 5; i++) assert.ok(n[i] < n[i - 1] * .8, n.join());
+    const e = [0, 1, 2].map((k) => K.WILD_IDS.filter((id) => K.SP[id].evo === k).length); assert.ok(e.every((x) => x >= 10), e.join()); assert.strictEqual(K.stageOf('sutkong', 60), 0); assert.strictEqual(K.stageOf('hexa', 32), 2);
+  });
+  await t('탐험: 야생 배틀 → 링크로 친구 되기, 훈련사 배틀, 보주, 팀, 교환 상인', async () => {
+    const tk = await join('hunter'), l = (await go('look', { x: 80, z: 40 }, tk)).j.list; assert.ok(l.length >= 3);
+    let r = (await go('wild', { i: l[0].i }, tk)).j.battle; assert.strictEqual(r.foe.team[0].s, l[0].s); assert.strictEqual((await go('wild', { i: l[1].i }, tk)).s, 409); assert.strictEqual((await go('team', { team: [] }, tk)).s, 409);
+    assert.strictEqual((await go('act', { k: 'move', i: 2 }, tk)).s, 400); // 기운이 모자라요
+    r = (await go('act', { k: 'link', q: 3 }, tk)).j; assert.ok(r.battle.over && r.battle.win === 1); assert.strictEqual(r.me.pets.length, 2); assert.strictEqual(r.me.en, 19); assert.strictEqual((await go('act', { k: 'link', q: 3 }, tk)).s, 404);
+    await go('wild', { i: l[1].i }, tk); assert.strictEqual((await go('act', { k: 'link', q: 0 }, tk)).j.battle.over, false); r = (await go('act', { k: 'run' }, tk)).j; assert.strictEqual(r.battle.win, 2);
+    C.wallets.hunter.go.pets.forEach((p) => { p.lv = 40; }); let b = (await go('npc', { n: 0 }, tk)).j.battle, k = 0; assert.strictEqual((await go('act', { k: 'link', q: 3 }, tk)).s, 409);
+    while (!b.over && k++ < 60) { const x = await go('act', b.need === 'swap' ? { k: 'swap', i: b.me.team.findIndex((f) => f.hp > 0) } : { k: 'move', i: 0 }, tk); assert.strictEqual(x.s, 200); b = x.j.battle; r = x.j; } assert.strictEqual(b.win, 1); assert.ok(b.res.orb && b.res.coins === 10); assert.ok(r.me.npc.includes('0'));
+    const o = b.res.orb, p = r.me.pets[1]; assert.strictEqual((await go('orb', { o: o.i, i: p.i }, tk)).j.me.orbs.find((q) => q.i === o.i).on, p.i); assert.strictEqual((await go('merge', { k: o.k, r: o.r }, tk)).s, 409);
+    const g = C.wallets.hunter.go; for (let i = 0; i < 3; i++) g.orbs.push({ i: 'm' + i, k: 'hp', r: 1, on: '' }); assert.strictEqual((await go('merge', { k: 'hp', r: 1 }, tk)).j.orb.r, 2);
+    assert.strictEqual((await go('swapnpc', { i: r.me.pets[0].i }, tk)).s, 409); // 대표는 교환 불가
+    const sw = (await go('swapnpc', { i: p.i }, tk)).j; assert.ok(!sw.me.pets.some((q) => q.i === p.i)); assert.ok(sw.me.pets.some((q) => q.i === sw.got.i)); assert.strictEqual(sw.me.orbs.find((q) => q.i === o.i).on, ''); // 보주는 돌아와요
+    await go('main', { i: sw.got.i }, tk); assert.strictEqual(C.wallets.hunter.mascot, sw.got.s); assert.strictEqual((await call('POST', '/api/mascot', { id: 'hexa' }, tk)).s, 409);
+  });
+  await t('탐험: 친구와 배틀·교환 (초대, 방 번호), 복사·가로채기 막음', async () => {
+    const a = await join('pa'), b = await join('pb', 'hexa'), c = await join('pc', 'malang'); for (const [k, i] of [[a, 0], [b, 5], [c, 9]]) await go('sync', { x: i, z: 0 }, k);
+    assert.strictEqual((await go('sync', { x: 0, z: 0 }, a)).j.near.length, 2); assert.strictEqual((await go('invite', { to: 'pb', kind: 'battle' }, a)).s, 200);
+    const inv = (await go('sync', { x: 5, z: 0 }, b)).j.inbox[0]; assert.strictEqual(inv.kind, 'battle'); assert.strictEqual((await go('answer', { id: inv.id, yes: 1 }, c)).s, 404); assert.ok((await go('answer', { id: inv.id, yes: 1 }, b)).j.battle);
+    let n = 0, va; do { va = (await go('sync', {}, a)).j.battle; if (va.over) break; assert.strictEqual((await go('act', { k: 'move', i: 0 }, a)).s, 200); assert.strictEqual((await go('act', { k: 'move', i: 0 }, a)).s, 409); await go('act', { k: 'move', i: 0 }, b); } while (n++ < 60);
+    const vb = (await go('sync', {}, b)).j.battle; assert.ok(va.over); assert.strictEqual(va.win + vb.win, 1);
+    const L1 = (await go('look', { x: 80, z: 0 }, a)).j.list[0], L2 = (await go('look', { x: 80, z: 0 }, b)).j.list[0]; await go('wild', { i: L1.i }, a); await go('wild', { i: L2.i }, b);
+    const pa = (await go('act', { k: 'link', q: 3 }, a)).j.battle.res.pet, pb = (await go('act', { k: 'link', q: 3 }, b)).j.battle.res.pet;
+    const code = (await go('room', { kind: 'trade' }, a)).j.code; assert.strictEqual((await go('enter', { code: '0' }, b)).s, 404); assert.ok((await go('enter', { code }, b)).j.trade); assert.strictEqual((await go('enter', { code }, c)).s, 404);
+    assert.strictEqual((await go('trade', { k: 'offer', i: C.wallets.pa.go.pets[0].i }, a)).s, 409); assert.strictEqual((await go('trade', { k: 'offer', i: pb.i }, a)).s, 404);
+    await go('trade', { k: 'offer', i: pa.i }, a); assert.strictEqual((await go('trade', { k: 'ok' }, a)).s, 409); await go('trade', { k: 'offer', i: pb.i }, b); await go('trade', { k: 'ok' }, a);
+    await go('trade', { k: 'offer', i: pb.i }, b); let x = (await go('trade', { k: 'ok' }, b)).j.trade; assert.strictEqual(x.st, 'open'); // 바꾸면 다시 확인해야 해요
+    x = (await go('trade', { k: 'ok' }, a)).j; assert.strictEqual(x.trade.st, 'done'); assert.strictEqual((await go('trade', { k: 'ok' }, b)).s, 409);
+    const sa = C.wallets.pa.go.pets, sb = C.wallets.pb.go.pets; assert.strictEqual(sa.length, 2); assert.strictEqual(sb.length, 2); assert.strictEqual(sa[1].s, pb.s); assert.strictEqual(sb[1].s, pa.s); assert.strictEqual(sa[1].sz, pb.sz); assert.strictEqual((await go('sync', {}, b)).j.me.pets.length, 2);
+  });
+  await t('탐험: 레이드 (같이 잡기, 번호방, 등급 보상 한 번, 보스와 링크)', async () => {
+    const a = await join('ra'), b = await join('rb', 'hexa'); for (const u of ['ra', 'rb']) GO.G(u).pets[0].lv = 60;
+    const r = (await go('raid', { k: 'join', gate: 0, priv: 1 }, a)).j.raid; assert.ok(/^\d{4}$/.test(r.code)); assert.strictEqual((await go('raid', { k: 'join', gate: 5 }, b)).s, 404); assert.strictEqual((await go('enter', { code: r.code }, b)).j.raid.pl.length, 2);
+    assert.strictEqual((await go('raid', { k: 'start' }, b)).s, 403); const f = (await go('raid', { k: 'start' }, a)).j.raid; assert.strictEqual(f.st, 'fight'); assert.strictEqual(f.pl.length, 4);
+    assert.strictEqual((await go('raid', { k: 'hit', m: 2 }, a)).s, 409); GO.rooms.get(r.id).f.hp = 1; const w = (await go('raid', { k: 'hit', m: 1 }, a)).j; assert.strictEqual(w.raid.st, 'won'); const x = w.raid.res; assert.ok(x.coins >= 30 && x.orbs.length); assert.ok((await go('sync', {}, b)).j.raid.res.coins >= 30);
+    const n = C.wallets.ra.go.pets.length, l = (await go('raid', { k: 'link', q: 2 }, a)).j; assert.ok(l.ok); assert.strictEqual(l.me.pets.length, n + 1); assert.strictEqual((await go('raid', { k: 'link', q: 2 }, a)).s, 409);
+    await go('raid', { k: 'join', gate: 0, priv: 1 }, a); await go('raid', { k: 'start' }, a); GO.rooms.get(GO.L('ra').r).f.hp = 1; const again = (await go('raid', { k: 'hit', m: 1 }, a)).j.raid.res; assert.strictEqual(again.coins, 0); assert.strictEqual(again.orbs.length, 0);
+  });
+  await t('탐험 이야기: 순서대로만, 임무·수호자·보상 한 번씩, 끝까지 깰 수 있음', async () => {
+    const vm = require('vm'), win = {}; vm.runInNewContext(require('fs').readFileSync(__dirname + '/../go/story.js', 'utf8'), { window: win }); const CH = win.KSSTORY.CH; assert.strictEqual(CH.length, K.STORY.length);
+    const tk = await join('story', 'hexa'), st = (act, ch, zone) => go('story', { act, ch, zone }, tk); assert.strictEqual((await st('claim', 0)).s, 409); assert.strictEqual((await st('start', 3)).s, 409);
     for (let ch = 0; ch < CH.length; ch++) {
-      let me = (await st('start', ch)).j.me; assert.strictEqual(me.story.ch, ch); assert.strictEqual(me.story.total, CH.length); assert.ok(me.story.m.every((x) => x[2] === 0));
-      assert.strictEqual((await st('claim', ch)).s, 409); assert.strictEqual((await st('guard', ch, me.story.zone)).s, 409);
-      { const s = C.wallets.story.go.st; me.story.m.forEach(([k, n]) => { s.c[k] = n; }); } me = (await call('GET', '/api/go/me', null, tk)).j.me;
-      assert.strictEqual(!!CH[ch].g, me.story.guard); assert.strictEqual(!CH[ch].g, me.story.claim);
-      if (CH[ch].g) {
-        assert.strictEqual((await st('guard', ch, 'nowhere')).s, 409);
-        const g = await st('guard', ch, me.story.zone); assert.strictEqual(g.j.s.mid, CH[ch].g); assert.strictEqual((await st('guard', ch, me.story.zone)).j.s.id, g.j.s.id);
-        assert.strictEqual((await st('claim', ch)).s, 409);
-        const c = await call('POST', '/api/go/throw', { id: g.j.s.id, ball: 'orb', q: 1 }, tk); assert.ok(c.j.caught && c.j.story); assert.strictEqual(c.j.me.story.claim, true);
-      }
-      const coins = me.coins, r = await st('claim', ch); assert.strictEqual(r.s, 200); assert.ok(r.j.coins > 0); assert.ok(r.j.me.coins >= coins + r.j.coins); assert.strictEqual((await st('claim', ch)).s, 409);
+      let me = (await st('start', ch)).j.me; assert.strictEqual(me.story.ch, ch); assert.strictEqual((await st('claim', ch)).s, 409); assert.strictEqual((await st('guard', ch, me.story.zone)).s, 409); assert.strictEqual(CH[ch].g || '', K.STORY[ch].g || '');
+      me.story.m.forEach(([k, n]) => { C.wallets.story.go.st.c[k] = n; });
+      if (CH[ch].g) { assert.strictEqual((await st('claim', ch)).s, 409); assert.strictEqual((await st('guard', ch, 'nowhere')).s, 409); assert.strictEqual((await st('guard', ch, me.story.zone)).j.battle.foe.team[0].s, CH[ch].g); assert.ok((await go('act', { k: 'link', q: 1 }, tk)).j.battle.res.guard); }
+      const r = await st('claim', ch); assert.strictEqual(r.s, 200, JSON.stringify(r.j)); assert.strictEqual((await st('claim', ch)).s, 409);
     }
-    assert.strictEqual((await call('GET', '/api/go/me', null, tk)).j.me.story.end, true);
-    // 실제 행동으로도 임무가 올라가는지
-    const t2 = (await call('POST', '/api/signup', { id: 'story2', pw: 'pw1234' })).j.token; await call('POST', '/api/mascot', { id: 'hexa' }, t2); await call('POST', '/api/go/story', { act: 'start', ch: 0 }, t2);
-    const l = (await call('POST', '/api/go/look', { zone: 'star' }, t2)).j.list; for (const x of l.slice(0, 3)) await call('POST', '/api/go/throw', { id: x.id, q: 1 }, t2);
-    assert.strictEqual((await call('POST', '/api/go/stop', { n: 1 }, t2)).j.me.story.claim, true);
+    const me = (await go('me', null, tk)).j.me; assert.strictEqual(me.story.end, true); assert.ok(me.arms.includes('comet'));
   });
   await t('비밀번호 바꾸기, 계정 삭제', async () => {
     const r = await call('POST', '/api/change-password', { old: 'pw1234', pw: 'second1' }, a); assert.strictEqual(r.s, 200); a = r.j.token;

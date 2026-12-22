@@ -84,15 +84,9 @@ setInterval(() => { const t = now(); for (const m of [hits, fails]) for (const [
 
 /* ───── 지갑 ───── */
 const MASCOTS = ['bulbul', 'coini', 'doldol', 'gamdol', 'jjirit', 'banjjak', 'malang', 'hexa'];
-/* 야생 마스코트 (별빛 탐험에서만 잡아요. 처음에 고를 수 없어요). 'id:희귀도' — go/wild.js 와 똑같아야 해요 */
-const WILD = {};
-for (const [type, row] of Object.entries({
-  fire: 'hwaryang:0 sutkong:0 chotto:0 maekomi:0 toasti:0 hotpang:1 lavagom:1 noeulyeo:2 pokjuki:2 hwasani:2 haenimi:3 bulsaerong:4',
-  water: 'bangulbi:0 mulbeomi:0 deungkkeobi:0 ppogeulge:1 penggeuri:0 gaegulbang:0 haerong:1 nunkkoti:1 bingsuri:1 goraeun:2 soragong:3 yongoreum:4',
-  grass: 'ssokssak:0 beoseotong:0 dotoli:0 keurobaa:0 seoninkong:1 hobaki:1 kkulbong:0 ipto:1 subakdol:1 kkotppul:2 nabirang:3 namubyeol:4',
-  elec: 'geonjeoni:0 jeonguri:1 peulleogi:0 gureumjjing:1 robokong:0 tibizzi:1 radibung:0 bandijjing:1 ppiyongdo:0 neonyang:2 wiseongi:3 cheondungi:4',
-  star: 'dalto:0 kkubeok:0 somsatang:0 jelligom:0 doneoring:1 yuryeong:1 choseungi:1 makarongi:1 haengseongi:2 oegyekong:2 yunibyeol:3 kkamanghol:4',
-})) row.split(' ').forEach((x) => { const [id, rar] = x.split(':'); WILD[id] = { type, rar: +rar }; });
+/* 야생 마스코트 (STARLIGHT GO에서만 만나요). 표는 gocore.js 에 있어요 */
+const GOC = require('./gocore');
+const WILD = {}; GOC.WILD_IDS.forEach((id) => { WILD[id] = GOC.SP[id]; });
 const isMascot = (id) => MASCOTS.includes(id) || Object.prototype.hasOwnProperty.call(WILD, id);
 /* ───── 마스코트 키우기 (다마고치) ───── */
 const FOODS = {
@@ -173,62 +167,15 @@ function btAi(f, foe, lvl) {
   }
   return best;
 }
-/* ───── 별빛 탐험 (지도를 걸으며 야생 마스코트를 잡아요. 나오는 친구·포획 확률은 모두 서버가 정해요) ───── */
-const GO_START = 25, GO_ORB_MAX = 300, GO_LIVE = 7, GO_LIFE = 4 * 60000, GO_STOPS = 24;
-const GO_SPAWN_MS = process.env.GO_SPAWN_MS ? +process.env.GO_SPAWN_MS : 6000, GO_STOP_MS = 5 * 60000;
-const GO_WEIGHT = [100, 45, 16, 5, 1.2], GO_RATE = [0.62, 0.48, 0.34, 0.22, 0.13], GO_FLEE = [0.06, 0.09, 0.12, 0.15, 0.15];
-const GO_BONUS = [5, 8, 15, 30, 60];                // 도감에 처음 등록하면 받는 스타더스트
-const GO_BALL = { orb: 1, great: 1.6, rainbow: 2.5 };
-const GO_LUCK = process.env.GO_LUCK ? +process.env.GO_LUCK : 0;   // 자동 점검용
-const GO = new Map();                               // u → { list: 지금 지도에 있는 친구들, last, stops }
-setInterval(() => { const t = now(); for (const [k, g] of GO) if (t - g.t > 30 * 60000) GO.delete(k); }, 60000).unref();
-function goBag(w) { // 지갑에 저장되는 탐험 기록: dex[id]=[잡은 수, 최고 레벨, 색다른 친구 여부]
-  if (!w.go) w.go = { orb: GO_START, great: 3, rainbow: 0, berry: 3, dex: {}, n: 0 };
-  return w.go;
-}
-function goLive(u) { let g = GO.get(u); if (!g) { g = { list: [], last: 0, stops: {}, t: now() }; GO.set(u, g); } g.t = now(); g.list = g.list.filter((s) => g.t < s.exp); return g; }
-function goPick(zone) {
-  const ids = Object.keys(WILD), wt = ids.map((id) => GO_WEIGHT[WILD[id].rar] * (WILD[id].type === zone ? 5 : 1));
-  let x = Math.random() * wt.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < ids.length; i++) { x -= wt[i]; if (x < 0) return ids[i]; }
-  return ids[0];
-}
-// 메인 마스코트 바꾸기: 호감도(레벨)는 친구마다 따로 기억해요
+/* ───── STARLIGHT GO: 규칙은 gocore.js, 여기는 지갑·저장 연결만 ───── */
 function goSwap(w, id) {
   w.bonds = w.bonds || {};
   if (isMascot(w.mascot)) { w.bonds[w.mascot] = w.bond || 0; w.bond = w.bonds[id] || 0; } // 첫 선택이면 지금 호감도를 그대로 둬요
   if (MASCOTS.includes(id)) w.starter = id; else if (!w.starter && MASCOTS.includes(w.mascot)) w.starter = w.mascot;
   w.mascot = id;
 }
-const goPub = (w) => { const g = goBag(w); return { orb: g.orb, great: g.great, rainbow: g.rainbow, berry: g.berry }; };
-/* 이야기: 장마다 임무 [무엇, 몇 번] → (수호자 만나기) → 보상. 대사는 go/story.js 에 있어요
-   catch=아무나 잡기, stop=정거장, nice=‘좋아요’ 이상으로 던지기, fire/water/…=그 속성 잡기 */
-const GO_STORY = [
-  { m: [['catch', 3], ['stop', 1]], coins: 20, orb: 10 },
-  { m: [['fire', 3], ['stop', 2]], g: 'haenimi', zone: 'fire', coins: 30, orb: 10 },
-  { m: [['water', 3], ['stop', 3]], g: 'soragong', zone: 'water', coins: 40, orb: 10 },
-  { m: [['grass', 4], ['nice', 3]], g: 'nabirang', zone: 'grass', coins: 50, orb: 15 },
-  { m: [['elec', 4], ['stop', 4]], g: 'wiseongi', zone: 'elec', coins: 60, orb: 15 },
-  { m: [['star', 5], ['nice', 5]], g: 'yunibyeol', zone: 'star', coins: 70, orb: 20 },
-  { m: [['catch', 10], ['nice', 6]], g: 'kkamanghol', zone: 'star', coins: 200, orb: 30, rainbow: 5 },
-];
-// st = { ch: 지금 장, on: 시작했는지, c: 센 수, g: 수호자와 친해졌는지 }
-const goStory = (bag) => bag.st || (bag.st = { ch: 0, on: false, c: {}, g: false });
-function goCount(bag, keys) {
-  const st = goStory(bag), d = GO_STORY[st.ch]; if (!d || !st.on) return;
-  for (const [k, need] of d.m) if (keys.includes(k)) st.c[k] = Math.min(need, (st.c[k] || 0) + 1);
-}
-const goDone = (st) => !!GO_STORY[st.ch] && st.on && GO_STORY[st.ch].m.every(([k, need]) => (st.c[k] || 0) >= need);
-function goStoryPub(g) {
-  const st = g.st || { ch: 0, on: false, c: {}, g: false }, d = GO_STORY[st.ch];
-  if (!d) return { ch: st.ch, total: GO_STORY.length, end: true };
-  const done = goDone(st);
-  return { ch: st.ch, total: GO_STORY.length, on: st.on, m: d.m.map(([k, need]) => [k, need, st.on ? st.c[k] || 0 : 0]), zone: d.zone || '', guard: done && !!d.g && !st.g, claim: done && (!d.g || st.g), coins: d.coins, orb: d.orb };
-}
-function goMe(u) {
-  const w = wallet(u), g = w.go || {};
-  return { uid: u, name: w.name, coins: w.coins, mascot: w.mascot || '', starter: w.starter || (MASCOTS.includes(w.mascot) ? w.mascot : ''), bond: w.bond || 0, bonds: w.bonds || {}, dex: g.dex || {}, story: goStoryPub(g) };
-}
+const GO = GOC.create({ wallet, save: (u, w) => { put('wallets', u, w).catch((e) => console.error(e)); }, now, rid, bad, main: goSwap,
+  luck: process.env.GO_LUCK ? +process.env.GO_LUCK : 0, spawnMs: process.env.GO_SPAWN_MS ? +process.env.GO_SPAWN_MS : undefined });
 /* ───── 아이템 상점 (게임 안에서 쓰는 아이템) ───── */
 const ITEMS = {
   skincase:   { game: 'SHOTTER', n: '스킨 케이스',       cost: 500 },
@@ -572,96 +519,10 @@ async function route(req, method, path, q, body, u, ip) {
     }
     return ok(res);
   }
-  if (method === 'GET' && path === '/api/go/me') { // 게임을 켤 때 내 정보 (전체 데이터를 받지 않게 따로 줘요)
-    need(); return ok({ me: goMe(u) });
-  }
-  if (method === 'POST' && path === '/api/go/look') { // 주변 둘러보기: 시간이 지나면 새 친구가 하나씩 나타나요
-    need(); if (!limit(hits, 'gol|' + u, 40, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
-    const w = wallet(u); if (!isMascot(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
-    const fresh = !w.go, bag = goBag(w), g = goLive(u), t = now(), zone = str(body.zone, 8);
-    let add = !g.last ? 4 : Math.min(3, Math.floor((t - g.last) / GO_SPAWN_MS));
-    if (add > 0) g.last = t;
-    while (add-- > 0 && g.list.length < GO_LIVE) {
-      const id = goPick(zone), rar = WILD[id].rar;
-      g.list.push({ id: rid(), mid: id, lv: 1 + Math.floor(Math.random() * 6) + rar, shiny: Math.random() < 1 / 50, exp: t + GO_LIFE, berry: false });
-    }
-    if (fresh) await put('wallets', u, w);
-    const stops = {}; for (const k of Object.keys(g.stops)) { const left = g.stops[k] + GO_STOP_MS - t; if (left > 0) stops[k] = left; else delete g.stops[k]; }
-    return ok({ list: g.list.filter((s) => !s.story).map((s) => ({ id: s.id, mid: s.mid, lv: s.lv, shiny: s.shiny, left: s.exp - t })), stops, bag: goPub(w), me: goMe(u) });
-  }
-  if (method === 'POST' && path === '/api/go/stop') { // 별똥 정거장: 구슬 받기 (정거장마다 5분에 한 번)
-    need(); if (!limit(hits, 'gos|' + u, 6, 60000)) throw bad('조금 천천히 돌아 주세요', 429);
-    const n = Math.floor(+body.n); if (!(n >= 0 && n < GO_STOPS)) throw bad('없는 정거장이에요', 404);
-    const w = wallet(u), bag = goBag(w), g = goLive(u), t = now();
-    if (g.stops[n] && t - g.stops[n] < GO_STOP_MS) throw bad('이 정거장은 조금 뒤에 다시 받을 수 있어요', 409);
-    g.stops[n] = t;
-    const got = { orb: 4 + Math.floor(Math.random() * 4), great: Math.random() < 0.35 ? 1 : 0, rainbow: Math.random() < 0.05 ? 1 : 0, berry: Math.random() < 0.3 ? 1 : 0 };
-    for (const k of Object.keys(got)) { const b = bag[k] || 0; bag[k] = Math.max(b, Math.min(GO_ORB_MAX, b + got[k])); got[k] = bag[k] - b; }
-    goCount(bag, ['stop']);
-    await put('wallets', u, w); return ok({ got, bag: goPub(w), wait: GO_STOP_MS, me: goMe(u) });
-  }
-  if (method === 'POST' && path === '/api/go/berry') {
-    need(); if (!limit(hits, 'gob|' + u, 30, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
-    const w = wallet(u), bag = goBag(w), s = goLive(u).list.find((x) => x.id === body.id); if (!s) throw bad('친구가 이미 떠났어요', 404);
-    if (s.berry) throw bad('이미 열매를 먹었어요', 409); if (!(bag.berry > 0)) throw bad('달콤 열매가 없어요');
-    bag.berry--; s.berry = true; await put('wallets', u, w); return ok({ bag: goPub(w) });
-  }
-  if (method === 'POST' && path === '/api/go/throw') { // 구슬 던지기. q: 0=빗나감, 1=맞음, 2=좋아요, 3=최고
-    need(); if (!limit(hits, 'got|' + u, 40, 60000)) throw bad('조금 천천히 던져 주세요', 429);
-    const w = wallet(u), bag = goBag(w), g = goLive(u), s = g.list.find((x) => x.id === body.id); if (!s) throw bad('친구가 이미 떠났어요', 404);
-    const ball = Object.prototype.hasOwnProperty.call(GO_BALL, body.ball) ? body.ball : 'orb'; if (!(bag[ball] > 0)) throw bad('구슬이 없어요. 별똥 정거장에서 받아요');
-    const q = Math.max(0, Math.min(3, Math.floor(+body.q || 0))), rar = WILD[s.mid].rar;
-    bag[ball]--; s.exp = Math.max(s.exp, now() + 60000);
-    if (!q) { await put('wallets', u, w); return ok({ hit: false, bag: goPub(w) }); }
-    if (q >= 2) goCount(bag, ['nice']);
-    if (s.story) s.tries = (s.tries || 0) + 1; // 이야기 수호자는 달아나지 않고, 던질수록 마음을 열어요
-    const p = Math.min(0.97, (s.story ? 0.3 + 0.1 * s.tries : GO_RATE[rar]) * GO_BALL[ball] * [0, 1, 1.2, 1.5][q] * (s.berry ? 1.5 : 1)); s.berry = false;
-    if (Math.random() >= p && !GO_LUCK) {
-      const fled = !s.story && Math.random() < GO_FLEE[rar]; if (fled) g.list = g.list.filter((x) => x !== s);
-      await put('wallets', u, w); return ok({ hit: true, caught: false, fled, shakes: Math.floor(Math.random() * 3), bag: goPub(w), me: goMe(u) });
-    }
-    g.list = g.list.filter((x) => x !== s);
-    const d = bag.dex[s.mid], first = !d, res = { hit: true, caught: true, shakes: 3, first, mid: s.mid, lv: s.lv, shiny: s.shiny, coins: 0, bond: 0 };
-    w.bonds = w.bonds || {};
-    const mainNow = w.mascot === s.mid, cur = mainNow ? w.bond || 0 : w.bonds[s.mid] || 0;
-    let next = Math.max(cur, bondFor(s.lv));
-    if (first) { res.coins = GO_BONUS[rar]; w.coins += res.coins; } else { res.bond = 5; next = Math.min(99999, next + 5); } // 같은 친구를 또 만나면 호감도가 올라요
-    if (mainNow) w.bond = next; else w.bonds[s.mid] = next;
-    bag.dex[s.mid] = [(d ? d[0] : 0) + 1, Math.max(d ? d[1] : 1, s.lv), (d && d[2]) || s.shiny ? 1 : 0]; bag.n = (bag.n || 0) + 1;
-    if (s.story) { const st = goStory(bag); if (GO_STORY[st.ch] && GO_STORY[st.ch].g === s.mid && goDone(st)) st.g = true; res.story = true; }
-    else goCount(bag, ['catch', WILD[s.mid].type]);
-    await put('wallets', u, w); res.bag = goPub(w); res.me = goMe(u); return ok(res);
-  }
-  if (method === 'POST' && path === '/api/go/story') {
-    need(); if (!limit(hits, 'gost|' + u, 120, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
-    const w = wallet(u); if (!isMascot(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
-    const bag = goBag(w), st = goStory(bag), d = GO_STORY[st.ch]; if (!d) throw bad('이야기를 모두 끝냈어요', 409);
-    if (+body.ch !== st.ch) throw bad('이미 지나간 이야기예요', 409); // 두 번 눌러도 한 번만
-    if (body.act === 'start') { if (!st.on) { st.on = true; st.c = {}; st.g = false; await put('wallets', u, w); } return ok({ me: goMe(u) }); }
-    if (body.act === 'guard') { // 수호자와 만나기
-      if (!goDone(st) || !d.g || st.g) throw bad('아직 수호자를 만날 수 없어요', 409);
-      if (str(body.zone, 8) !== d.zone) throw bad('수호자가 있는 지역으로 가야 해요', 409);
-      if (bag.orb + bag.great + bag.rainbow < 5) { bag.orb += 5; await put('wallets', u, w); } // 구슬이 없어서 이야기가 막히지 않게
-      const g = goLive(u); let s = g.list.find((x) => x.story && x.mid === d.g);
-      if (!s) { s = { id: rid(), mid: d.g, lv: 6 + st.ch, shiny: false, exp: 0, berry: false, story: true }; g.list.push(s); }
-      s.exp = now() + 15 * 60000;
-      return ok({ s: { id: s.id, mid: s.mid, lv: s.lv, shiny: false, story: true }, bag: goPub(w) });
-    }
-    if (body.act === 'claim') {
-      if (!goDone(st) || (d.g && !st.g)) throw bad('아직 임무가 남았어요', 409);
-      w.coins += d.coins; bag.orb = Math.max(bag.orb, Math.min(GO_ORB_MAX, bag.orb + d.orb)); bag.rainbow += d.rainbow || 0;
-      bag.st = { ch: st.ch + 1, on: false, c: {}, g: false }; await put('wallets', u, w);
-      return ok({ coins: d.coins, orb: d.orb, rainbow: d.rainbow || 0, bag: goPub(w), me: goMe(u) });
-    }
-    throw bad('모르는 요청이에요');
-  }
-  if (method === 'POST' && path === '/api/go/main') { // 잡은 친구(또는 처음 고른 대표 친구)를 내 마스코트로
-    need(); if (!limit(hits, 'gom|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
-    const w = wallet(u), id = str(body.id, 20), bag = goBag(w); if (!isMascot(id)) throw bad('없는 마스코트예요');
-    if (!isMascot(w.mascot)) throw bad('처음 친구를 먼저 골라 주세요');
-    if (id !== w.mascot && !(WILD[id] ? bag.dex[id] : id === w.starter)) throw bad('아직 잡지 못한 친구예요', 403);
-    if (id !== w.mascot) { goSwap(w, id); await put('wallets', u, w); }
-    return ok({ mascot: w.mascot, lv: btLevel(w), me: goMe(u) });
+  if (path.startsWith('/api/go/')) { // STARLIGHT GO
+    need(); const act = path.slice(8); if ((method === 'GET') !== (act === 'me')) throw bad('없는 주소예요', 404);
+    if (!limit(hits, 'go|' + u, 400, 60000)) throw bad('조금만 천천히 해 주세요', 429);
+    return ok(GO.call(u, act, body));
   }
   if (method === 'POST' && path === '/api/mascot-feed') {
     need(); if (!limit(hits, 'feed|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
@@ -754,7 +615,7 @@ const server = http.createServer((req, res) => {
   req.on('data', (c) => { size += c.length; if (size > maxBody) { req.destroy(); } else chunks.push(c); });
   req.on('end', async () => {
     try {
-      if (req.method !== 'GET' && !limit(hits, 'w|' + ip, +process.env.WRITE_LIMIT || 120, 60000)) throw bad('요청이 너무 많아요', 429);
+      if (req.method !== 'GET' && !url.pathname.startsWith('/api/go/') && !limit(hits, 'w|' + ip, +process.env.WRITE_LIMIT || 120, 60000)) throw bad('요청이 너무 많아요', 429);
       let body = {};
       if (chunks.length) { try { body = JSON.parse(Buffer.concat(chunks).toString()); } catch (e) { throw bad('요청 형식이 올바르지 않아요'); } }
       const auth = req.headers.authorization || '', u = verify(auth.startsWith('Bearer ') ? auth.slice(7) : '');
@@ -780,4 +641,4 @@ async function boot() {
   console.log('ksstudio server on ' + PORT + ' · store=' + store.kind + ' · docs=' + rows.length);
 }
 if (require.main === module) boot().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { boot, server, C, store };
+module.exports = { boot, server, C, store, GO };
