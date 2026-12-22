@@ -341,7 +341,7 @@ body[data-tab=admin] #admin[hidden]{display:none}
 .mas-body.e1{width:108px;height:108px}.mas-body.e2{width:128px;height:128px}.pet-av .pet-svg.e1{width:170px;height:170px}.pet-av .pet-svg.e2{width:196px;height:196px}
 @media(max-width:900px){.mas-body.e1{width:82px;height:82px}.mas-body.e2{width:96px;height:96px}}
 .evl{display:flex;align-items:center;gap:6px;margin:4px 0 8px;font-size:12px;color:var(--muted)}.evd{color:#6b5a9e;font-size:16px}.evd.on{color:#fde047;text-shadow:0 0 8px #fde04799}
-.evrow{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px 0}.evc{flex:1;max-width:170px;text-align:center;background:var(--bg);border:2px solid var(--border);border-radius:14px;padding:4px 2px 8px}.evc.on{border-color:#a78bfa;box-shadow:0 0 14px #a78bfa66}.evc svg{width:100%;display:block}.evc b{display:block;font-size:13px}.evc small{color:var(--muted);font-size:11px}.eva{color:#a78bfa;font-style:normal}
+.evrow{display:flex;align-items:center;justify-content:center;gap:4px;margin:10px 0}.evc{flex:1;max-width:170px;text-align:center;background:var(--bg);border:2px solid var(--border);border-radius:14px;padding:4px 2px 8px}.evc.on{border-color:#a78bfa;box-shadow:0 0 14px #a78bfa66}.evc svg{width:100%;display:block}.evc b{display:block;font-size:13px}.evc small{color:var(--muted);font-size:11px}.evc.hid svg{filter:brightness(0) drop-shadow(0 0 3px #a78bfa)}.evc.hid .evoAu,.evc.hid .tw{display:none}.evc.hid b{letter-spacing:.15em;color:#c4b5fd}.eva{color:#a78bfa;font-style:normal}
 .evo-fx{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 42%,#2a1a5e,#07041a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;animation:evoFadeIn .4s;overflow:hidden}.evo-fx.out{opacity:0;transition:opacity .4s}
 .evo-rays{position:absolute;left:50%;top:40%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(#ffffff26 0 6deg,#0000 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,#0000 55%);mask-image:radial-gradient(circle,#000 0,#0000 55%);opacity:0;animation:evoSpin 16s linear infinite,evoRayIn 1s 2.2s forwards}
 .evo-stage{position:relative;width:min(58vmin,340px);height:min(58vmin,340px)}.evo-stage>div{position:absolute;inset:0}.evo-stage svg{width:100%;height:100%}
@@ -1096,7 +1096,7 @@ function masTopics(){return [
  {k:"소식·이야기",t:"소식·이야기에서 글과 댓글을 쓸 수 있어요. 스타더스트 이벤트가 열리면 '받기' 버튼으로 스타더스트를 가져가요. 기간이 끝나면 못 받으니 서둘러요!"},
  {k:"오리지널",t:"ORIGINALS는 KS STUDIO가 직접 만든 공식 게임이에요. 카드를 누르면 설명이 나오고, 플레이 버튼으로 새 창에서 열려요."},
  {k:"상점·키우기",t:"별 상점에서 스타더스트로 먹이를 사서 마스코트에게 줄 수 있어요. 먹이를 주면 호감도가 오르고, 가끔 선물로 스타더스트를 받아요. 호감도 30마다 확정 선물! 배부름은 10시간에 걸쳐 줄어들어요. 게임 상점에서는 친구들이 가격을 정해 올린 게임을 살 수 있어요."},
- {k:"내 계정",t:"왼쪽 아래 내 이름 버튼에서 이름과 비밀번호를 바꾸고, 로그아웃이나 계정 삭제를 할 수 있어요. 마스코트는 처음 고른 친구와 계속 함께하고, 호감도를 쌓으면 Lv.15, Lv.45에 진화해요."}
+ {k:"내 계정",t:"왼쪽 아래 내 이름 버튼에서 이름과 비밀번호를 바꾸고, 로그아웃이나 계정 삭제를 할 수 있어요. 마스코트는 처음 고른 친구와 계속 함께하고, 호감도를 쌓으면 언젠가 모습이 변할지도 몰라요…?"}
 ]}
 
 /* ===== 불불이: 하늘·보라·핑크 그라데이션 불꽃. 움직이면 뒤 불꽃이 따라와요 ===== */
@@ -1458,8 +1458,8 @@ var BOND_LV=20,BOND_GIFT=30,FULL_HOURS=10,FULL_BLOCK=80;
 var BOND_NAMES=["처음 만난 사이","아는 사이","친구","단짝","둘도 없는 사이","소울메이트","별빛 가족"];
 function evoLine(m,lv){
   var st=evoStage(lv),nx=st<2?EVO_LV[st+1]:0;
-  var dots=[0,1,2].map(function(i){return '<span class="evd'+(i<=st?" on":"")+'" title="'+esc(evoInfo(m,i).name)+'">'+(i<=st?"★":"☆")+'</span>'}).join("");
-  return '<div class="evl">'+dots+'<span>'+(nx?"Lv."+nx+"에 진화해요!":"최종 진화 완료 ✨")+'</span></div>'}
+  var dots=[0,1,2].map(function(i){return '<span class="evd'+(i<=st?" on":"")+'" title="'+(i<=st?esc(evoInfo(m,i).name):'???')+'">'+(i<=st?"★":"☆")+'</span>'}).join("");
+  return '<div class="evl">'+dots+'<span>'+(nx?"언젠가 모습이 변할지도…?":"최종 진화 완료 ✨")+'</span></div>'}
 function petFull(w){return Math.max(0,(w.fed||0)-(Date.now()-(w.fedAt||0))/36e5*(100/FULL_HOURS))}
 function petSay(f,m){
   if(f<15)return "배고파요… 먹이 주세요 🥺";if(f<40)return "슬슬 출출해요";if(f<FULL_BLOCK)return "기분 좋아요! 더 먹을 수 있어요";return "배가 빵빵해요 😋 조금 뒤에 또 먹어요"}
@@ -1569,7 +1569,7 @@ function drawBattle(){
   var left=BA.left==null?"…":BA.left;
   var bossHtml=(BA.bosses||[]).map(function(b){var bm=mascotOf(b.mid);return '<button class="bt-boss'+(b.done?" done":"")+'" data-btb="'+esc(b.id)+'"><span class="sv">'+(bm?mascotSVG(bm,evoStage(b.lv||1)):"")+'</span><b>'+esc(b.name)+'</b>'+btTy(b.type)+'<small>추천 Lv.'+b.lv+'</small><small>'+(b.done?"✅ 오늘 보상 받음":'<i class=ci></i> +'+b.reward)+'</small></button>'}).join("")||'<span class="note">불러오는 중…</span>';
   var ops=(BA.ops||[]).map(function(o){var om=mascotOf(o.mascot);return '<button class="bt-op" data-btp="'+esc(o.id)+'"><span class="sv">'+(om?mascotSVG(om,evoStage(o.lv||1)):"")+'</span><span><b>'+esc(o.name)+'</b><small>Lv.'+o.lv+' · '+(om?om.name:"")+' · 승 '+o.win+'</small></span></button>'}).join("");
-  box.innerHTML='<div class="bt-lobby"><div class="bt-me"><div class="sv">'+mascotSVG(m)+'</div><b>'+esc(m.name)+'</b>'+btTy(ty)+'<div>Lv.'+btLv(w)+' <small style="color:var(--muted)">(호감도로 올라요)</small></div><div style="font-size:13px">🏆 '+(w.bw||0)+'승 · '+(w.bl||0)+'패</div></div>'+
+  box.innerHTML='<div class="bt-lobby"><div class="bt-me"><div class="sv">'+mascotSVG(m)+'</div><b>'+esc(evoInfo(m,myStage()).name)+'</b>'+btTy(ty)+'<div>Lv.'+btLv(w)+' <small style="color:var(--muted)">(호감도로 올라요)</small></div><div style="font-size:13px">🏆 '+(w.bw||0)+'승 · '+(w.bl||0)+'패</div></div>'+
    '<div><div class="shop-note" style="margin:0 0 6px">🎁 오늘 보상을 받을 수 있는 승리 <b>'+left+'</b> / '+BA.daily+'번 · 이기면 호감도도 +1!</div>'+
    '<div class="bt-h3">🤖 AI와 대결</div><div class="bt-row">'+
    '<button class="bt-lv" data-btl="easy"><b>쉬움</b><small>Lv −3</small><small><i class=ci></i> +8</small></button>'+
@@ -1924,16 +1924,16 @@ function masAct(a){
   else if(a==="dance"){masAnim("wig");masFx("🎵",4);r=masLove(1);masSay(esc(masTone(m,"같이 춤춰요"))+(r.up?"<br>🎉 친밀도가 올랐어요!":""),[["dance","💃 한 번 더"],["play","← 뒤로"]])}
 }
 function evoRow(m,hl){
-  return '<div class="evrow">'+[0,1,2].map(function(i){var f=evoInfo(m,i);return '<div class="evc'+(i===hl?" on":"")+'">'+mascotSVG(m,i)+'<b>'+esc(f.name)+'</b><small>'+(i?"Lv."+EVO_LV[i]+" 진화":"기본")+'</small></div>'}).join('<i class="eva">▶</i>')+'</div>'}
+  return '<div class="evrow">'+[0,1,2].map(function(i){var f=evoInfo(m,i),hid=i>Math.max(0,hl);return '<div class="evc'+(i===hl?" on":"")+(hid?" hid":"")+'">'+mascotSVG(m,i)+'<b>'+(hid?"???":esc(f.name))+'</b><small>'+(hid?"아직 비밀!":i===hl?"지금 모습":i?esc(f.kind):"처음 모습")+'</small></div>'}).join('<i class="eva">▶</i>')+'</div>'}
 function masInfo(){
   var m=mascotOf(masId());if(!m)return;var lv=btLv(myWallet()),st=evoStage(lv);
-  dialog('<h3>🐾 '+esc(evoInfo(m,st).name)+'</h3><div class="note">처음 고른 친구와 계속 함께해요. 호감도(레벨)를 쌓으면 모습이 진화해요!</div>'+evoRow(m,st)+'<div class="mpv">'+esc(evoInfo(m,st).trait)+'</div><div class="btns"><button class="ghost" id="mcX">닫기</button></div>');
+  dialog('<h3>🐾 '+esc(evoInfo(m,st).name)+'</h3><div class="note">처음 고른 친구와 계속 함께해요. 호감도를 쌓다 보면 깜짝 놀랄 일이 생길지도…?</div>'+evoRow(m,st)+'<div class="mpv">'+esc(evoInfo(m,st).trait)+'</div><div class="btns"><button class="ghost" id="mcX">닫기</button></div>');
   $("dlgBox").style.maxWidth="640px";$("mcX").onclick=closeDlg;
 }
 function pickMascot(){
   if(masId())return masInfo();
   var cur="",armed=false;
-  dialog('<h3>🐾 마스코트 고르기</h3><div class="note">함께할 친구를 골라요. <b style="color:#fda4af">한 번 고르면 바꿀 수 없어요!</b> 호감도를 쌓으면 Lv.15, Lv.45에 진화해요.</div><div class="mgrid">'+
+  dialog('<h3>🐾 마스코트 고르기</h3><div class="note">함께할 친구를 골라요. <b style="color:#fda4af">한 번 고르면 바꿀 수 없어요!</b> 호감도를 쌓으면 언젠가 모습이 변할지도 몰라요…?</div><div class="mgrid">'+
     MASC.map(function(m){return '<button class="mc" data-mc="'+m.id+'">'+mascotSVG(m,0)+'<b>'+esc(m.name)+'</b><small>'+esc(m.kind)+'</small></button>'}).join("")+
     '</div><div id="mevo"></div><div class="mpv" id="mpv">눌러서 만나 보세요!</div><div class="btns"><button class="go" id="mcGo">함께하기</button><button class="ghost" id="mcX">닫기</button></div>');
   $("dlgBox").style.maxWidth="680px";
