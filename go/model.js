@@ -1,6 +1,7 @@
 /* 마스코트와 훈련사 3D. 멋진 친구 12종은 여기서, 나머지 친구들은 sculpt.js에서 하나씩 조각해요 (그림은 쓰지 않아요). */
 import { T, hex, blob, tint, horn, ball, wing, mir, hull, inkMat, matV, matG } from './clay.js';
 import { sculpt } from './sculpt.js';
+import { evolve, EVOLVED } from './evolve.js';
 const PI = Math.PI;
 const BEAST = {
   hwagalgi: { k: 'horse', a: '#7f1d1d', b: '#fca55a', m: '#ff7a1a', m2: '#ffd84d', eye: '#ffd84d', hoof: '#2b1230' },
@@ -54,9 +55,9 @@ function beast(id, st, sh) {
   /* 다리 (따로 움직여요) */
   const lr = S.lr, lh = S.leg + .05, leg = (fr) => { const o = K === 'horse' ? .05 : .1, kn = [0, -lh * .5, fr ? .02 : -o], an = [0, -lh + .11, fr ? 0 : -.02]; const pr = [[[0, 0, 0], kn, lr * 1.55, lr * .95, A], [kn, an, lr * .92, lr * .72, K === 'bird' ? b.hoof : A], [[0, -lh + .075, 0], [0, -lh + .07, K === 'horse' ? .03 : .11], lr * (K === 'horse' ? .95 : 1), lr * (K === 'horse' ? .95 : .85), b.hoof]]; return blob(pr, .05, .08); };
   const lf = leg(true), lb = leg(false), lx = w * .62; if (K !== 'bird') legs.push({ g: lf, p: [lx, lh, L * .85], f: 0 }, { g: lf, p: [-lx, lh, L * .85], f: 1 }); legs.push({ g: lb, p: [lx, lh, K === 'bird' ? 0 : -L * .85], f: 1 }, { g: lb, p: [-lx, lh, K === 'bird' ? 0 : -L * .85], f: 0 });
-  const main = blob(body, b.stripe ? .045 : .056, .13, paint), sol = T.mergeGeometries([main, ...solid.map((g) => { g.deleteAttribute('uv'); return g; })]); const gl = T.mergeGeometries(glow.map((g) => { g.deleteAttribute('uv'); return g; })); sol.computeBoundingBox(); const h = sol.boundingBox.max.y, o = .014;
+  const main = blob(body, b.stripe ? .045 : .056, .13, paint), E = st && { base: [main], sol: [main, ...solid], face: [], gl: glow, legs, wings, swing: [], H: [0, hd[1], hd[2], S.hr], seat: [0, y + w * .95, -.05] }; if (E) { evolve(id, st, E, 1); [E.wings, E.swing].forEach((q) => q.forEach((v) => { if (v.g.attributes.uv) v.g.deleteAttribute('uv'); })); } const sol = T.mergeGeometries((E ? E.sol : [main, ...solid]).map((g) => { g.deleteAttribute('uv'); return g; })); const gl = T.mergeGeometries(glow.map((g) => { g.deleteAttribute('uv'); return g; })); sol.computeBoundingBox(); const h = E && E.hh || sol.boundingBox.max.y, o = .014;
   if (b.stars) { const ds = []; for (let i = 0; i < 46; i++) { const j = Math.floor((i * .6180339 % 1) * main.attributes.position.count), p = main.attributes.position, q = main.attributes.normal; if (p.getY(j) < y - .1) continue; ds.push(ball(p.getX(j) + q.getX(j) * .008, p.getY(j) + q.getY(j) * .008, p.getZ(j) + q.getZ(j) * .008, .016 + i % 3 * .008, .016 + i % 3 * .008, .016 + i % 3 * .008, i % 4 ? '#ffffff' : '#fff2a8')); } const g2 = T.mergeGeometries([gl, ...ds]); return fin(g2); } return fin(gl);
-  function fin(gl) { return { kind: 'beast', h, sol, gl, out: hull(sol, o), outG: hull(gl, .01), legs: legs.map((l) => Object.assign(l, { out: hull(l.g, o) })), wings: wings.map((v) => Object.assign(v, { out: hull(v.g, o) })), seat: [0, (y + w * .95) / h, -.05 / h] }; }
+  function fin(gl) { return { kind: 'beast', h, sol, gl, out: hull(sol, o), outG: hull(gl, .01), legs: legs.map((l) => Object.assign(l, { out: hull(l.g, o) })), wings: wings.map((v) => Object.assign(v, { out: hull(v.g, o) })), swing: E ? E.swing.map((v) => Object.assign(v, { out: hull(v.g, o) })) : [], seat: E ? [0, E.seat[1] / h, E.seat[2] / h] : [0, (y + w * .95) / h, -.05 / h] }; }
 }
 
 /* ═════ 훈련사 ═════ */
@@ -85,7 +86,7 @@ function halo(t, st, c) {
 }
 function shape(s, st, sh) {
   const k = s + st + (sh ? '*' : ''); if (cache.has(k)) return cache.get(k); let p;
-  p = Promise.resolve().then(() => (BEAST[s] ? beast(s, st, sh) : sculpt(s, st, sh))).then((c) => { const d = window.KSGO && window.KSGO.SP[s]; if (st && d && !d.rep) c.halo = halo(d.type, st, c); return c; });
+  p = Promise.resolve().then(() => (BEAST[s] ? beast(s, st, sh) : sculpt(s, st, sh))).then((c) => { const d = window.KSGO && window.KSGO.SP[s]; if (st && d && !d.rep && !EVOLVED[s]) c.halo = halo(d.type, st, c); return c; });
   cache.set(k, p); p.catch(() => cache.delete(k)); return p;
 }
 /* 키 h 미터짜리 친구 한 마리. move(시간, 속도)로 움직여요 */

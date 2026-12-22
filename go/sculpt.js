@@ -3,6 +3,7 @@
    진화(st)하면 같은 몸에서 특징(G)이 자라요. */
 import { T, hex, blob, tint, horn, ball, mir, hull } from './clay.js';
 import { more } from './sculpt2.js';
+import { evolve } from './evolve.js';
 const INK = '#2b1d4f', PI = Math.PI, sin = Math.sin, cos = Math.cos;
 
 /* ═════ 도구 ═════ */
@@ -199,8 +200,9 @@ const strip = (L) => L.map((g) => { for (const a of Object.keys(g.attributes)) i
 function sculpt(id, st, sh) {
   const k = kit(st); S[id](k); if (st > 1) for (let i = 0; i < 3; i++) { const a = i * 2 * PI / 3 + .6; k.glow(at(star(.055, .04, i % 2 ? '#ffffff' : '#fde68a'), sin(a) * .72, .95 + i * .1, cos(a) * .5)); }
   if (k.drop) { [...k.sol, ...k.face, ...k.gl].forEach((g) => g.translate(0, -k.drop, 0)); [...k.wings, ...k.swing].forEach((w) => { w.p[1] -= k.drop; }); }
+  if (st) evolve(id, st, k);
   if (sh) { [...new Set([...k.sol, ...k.gl, ...k.legs.map((l) => l.g), ...k.wings.map((l) => l.g), ...k.swing.map((l) => l.g)])].forEach(shift); }
-  const sol = T.mergeGeometries(strip([...k.sol, ...k.face])), gl = k.gl.length ? T.mergeGeometries(strip(k.gl)) : null; sol.computeBoundingBox(); const b = sol.boundingBox, o = .011, pt = (L) => L.map((l) => { strip([l.g]); return Object.assign(l, { out: hull(l.g, o) }); }), h = Math.max(b.max.y, .6);
+  const sol = T.mergeGeometries(strip([...k.sol, ...k.face])), gl = k.gl.length ? T.mergeGeometries(strip(k.gl)) : null; sol.computeBoundingBox(); const b = sol.boundingBox, o = .011, pt = (L) => L.map((l) => { strip([l.g]); return Object.assign(l, { out: hull(l.g, o) }); }), h = Math.max(k.hh || b.max.y, .6);
   /* 테두리 껍질은 몸에만: 얼굴에 두르면 눈이 까맣게 번져요 */
   return { kind: 'sculpt', h, sol, gl, out: hull(T.mergeGeometries(strip(k.sol)), o), outG: null, legs: pt(k.legs), wings: pt(k.wings), swing: pt(k.swing), seat: [0, k.seat[1] / h, k.seat[2] / h], wide: (b.max.x - b.min.x) / h, float: k.float, hop: k.hop || 0 };
 }
