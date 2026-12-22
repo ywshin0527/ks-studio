@@ -63,3 +63,22 @@ button,input{font:inherit}button{cursor:pointer}[hidden]{display:none!important}
 #title{grid-template-columns:100%}#parade{width:calc(100% + 40px);margin:0 -20px}
 .gd button.no{background:#5a4d9c}
 body:has(.gx) .toast{bottom:auto;top:150px}
+/* 이야기 */
+.gm-q{flex-basis:auto;flex-direction:column;align-items:flex-start;gap:1px;border-radius:16px;padding:8px 14px;pointer-events:auto;text-align:left;font-size:12px;border-color:#fde04788}.gm-q b{color:#fde047;font-size:13px}.gm-q .ok{opacity:.65}
+.gm-e.gd>button{filter:drop-shadow(0 0 14px #fde047)}.gm-e.gd svg{filter:brightness(0) opacity(.8);animation:gmHop 1.5s infinite;transform-origin:50% 100%}.gm-e.gd .gm-tag{background:#fde047;color:#2b1d4f}
+.st{position:fixed;inset:0;z-index:70;color:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;animation:stIn .4s;overflow:hidden}@keyframes stIn{from{opacity:0}}
+.st-skip{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));z-index:2}
+.st-ch{position:absolute;left:18px;top:max(16px,env(safe-area-inset-top));font-weight:900;font-size:20px;text-shadow:0 2px 8px #0009}.st-ch small{display:block;color:#fde047}
+.st-art{position:absolute;left:0;right:0;top:12%;bottom:min(34%,250px);display:grid;place-items:center}.st-art>div{width:min(62vw,40vh,330px);aspect-ratio:1;display:grid;place-items:center}.st-art svg{width:100%;height:100%;overflow:visible}
+.st-art.p-m{padding-right:22vw}.st-art.p-b,.st-art.p-g{padding-left:22vw}.st-art[class*=p-]{align-items:end}.st-art[class*=p-]>div{animation:stPop .35s cubic-bezier(.2,1.5,.4,1)}@keyframes stPop{from{transform:translateY(24px) scale(.9)}}
+.s-whole>div{filter:drop-shadow(0 0 34px #fff3b0);animation:stGlow 2.4s ease-in-out infinite}@keyframes stGlow{50%{transform:scale(1.07) rotate(3deg)}}
+.s-boom>div{animation:stBoom .16s linear 8;filter:brightness(1.6) drop-shadow(0 0 50px #fff)}@keyframes stBoom{50%{transform:translate(8px,-6px) rotate(4deg)}}
+.s-broken path{transform-box:view-box;animation:stFall 2.6s ease-in forwards}.s-broken path:nth-child(1){--x:0px;--y:-60px}.s-broken path:nth-child(2){--x:80px;--y:-10px}.s-broken path:nth-child(3){--x:55px;--y:70px}.s-broken path:nth-child(4){--x:-55px;--y:70px}.s-broken path:nth-child(5){--x:-80px;--y:-10px}@keyframes stFall{to{transform:translate(var(--x),var(--y)) scale(.55);opacity:.55}}
+.s-join path{transform-box:view-box;animation:stJoin 1.6s cubic-bezier(.3,1.3,.5,1) both}.s-join path:nth-child(1){--x:0px;--y:-70px}.s-join path:nth-child(2){--x:80px;--y:-10px}.s-join path:nth-child(3){--x:55px;--y:70px}.s-join path:nth-child(4){--x:-55px;--y:70px}.s-join path:nth-child(5){--x:-80px;--y:-10px}@keyframes stJoin{from{transform:translate(var(--x),var(--y)) scale(.5);opacity:.4}}
+.st-box{position:absolute;left:50%;translate:-50% 0;bottom:max(18px,env(safe-area-inset-bottom));width:min(760px,calc(100% - 24px));min-height:150px;background:#160d38f0;border:2px solid #c4b5fd;border-radius:22px;padding:26px 22px 24px;color:#fff;text-align:left;display:block}
+.st-box b{position:absolute;left:20px;top:-17px;background:linear-gradient(90deg,#8b5cf6,#ec4899);border-radius:99px;padding:4px 16px;font-size:15px}.st-box p{font-size:18px;line-height:1.65;font-weight:600;word-break:keep-all}.st-box i{position:absolute;right:20px;bottom:10px;font-style:normal;color:#fde047;animation:gmHop 1.2s infinite}
+.bk-l{display:grid;gap:8px}.bk-l>div{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:9px 14px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between}.bk-l .now{border-color:#fde047}.bk-l .no{opacity:.5}.bk-l ul{margin:4px 0 0;padding:0;list-style:none;width:100%;font-size:14px}.bk-l .ghost{padding:5px 12px;font-size:12px}
+.pz{display:grid;gap:10px;justify-items:center;text-align:center}
+body:has(.st) .toast{bottom:auto;top:84px}
+/* 야생 친구(z-index = 화면 높이)보다 버튼이 늘 위에. 지도 밖 화면(대화·만남)은 안 덮게 가둬요 */
+.gm{isolation:isolate}.gm-top,.gm-bot,.gm-joy{z-index:9000}.gm-msg{z-index:9001}

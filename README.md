@@ -57,3 +57,6 @@ const r = await fetch("https://ksstudio-server.onrender.com/api/voucher/redeem",
 ```
 
 가격: 스킨 케이스 500 · CATWAR 한정 뽑기 티켓 250 · 일반 뽑기 티켓 80 (스타더스트, 1개당)
+
+### STARLIGHT GO 이야기
+대사는 `go/story.js`, 임무 숫자와 보상은 `server/server.js`의 `GO_STORY`에 있어요. 장 개수와 수호자는 두 파일이 똑같아야 하고, `node server/test.js`가 이걸 확인해요.

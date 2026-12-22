@@ -3,7 +3,7 @@
 process.env.STORE = 'memory'; process.env.PORT = '0'; process.env.ADMIN_ID = 'boss'; process.env.ADMIN_PASSWORD = 'adminpw1';
 process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0'; process.env.BATTLE_DAILY = '2'; process.env.WRITE_LIMIT = '2000'; process.env.GO_LUCK = '1'; process.env.SUB_ADMINS = 'lk_studio'; // 보조 어드민 기능 시험용
 const assert = require('assert');
-const { boot, server } = require('./server');
+const { boot, server, C } = require('./server');
 let base, pass = 0;
 async function call(method, path, body, tok) {
   const r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -220,6 +220,30 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/go/stop', { n: 99 }, gg)).s, 404);
     // 화면(go/wild.js)과 서버의 목록·속성·희귀도가 같은지
     const src = require('fs').readFileSync(__dirname + '/server.js', 'utf8'); for (const m of KSWILD.list) assert.ok(new RegExp('\\n  ' + m.type + ": '[^']*\\b" + m.id + ':' + m.rar + '\\b').test(src), m.id);
+  });
+  await t('별빛 탐험 이야기: 순서대로만, 임무·수호자·보상 한 번씩, 끝까지 깰 수 있음', async () => {
+    const vm = require('vm'), win = {}; vm.runInNewContext(require('fs').readFileSync(__dirname + '/../go/story.js', 'utf8'), { window: win }); const CH = win.KSSTORY.CH;
+    const tk = (await call('POST', '/api/signup', { id: 'story', pw: 'pw1234' })).j.token; await call('POST', '/api/mascot', { id: 'hexa' }, tk);
+    const st = (act, ch, zone) => call('POST', '/api/go/story', { act, ch, zone }, tk);
+    assert.strictEqual((await st('claim', 0)).s, 409); assert.strictEqual((await st('start', 3)).s, 409);
+    for (let ch = 0; ch < CH.length; ch++) {
+      let me = (await st('start', ch)).j.me; assert.strictEqual(me.story.ch, ch); assert.strictEqual(me.story.total, CH.length); assert.ok(me.story.m.every((x) => x[2] === 0));
+      assert.strictEqual((await st('claim', ch)).s, 409); assert.strictEqual((await st('guard', ch, me.story.zone)).s, 409);
+      { const s = C.wallets.story.go.st; me.story.m.forEach(([k, n]) => { s.c[k] = n; }); } me = (await call('GET', '/api/go/me', null, tk)).j.me;
+      assert.strictEqual(!!CH[ch].g, me.story.guard); assert.strictEqual(!CH[ch].g, me.story.claim);
+      if (CH[ch].g) {
+        assert.strictEqual((await st('guard', ch, 'nowhere')).s, 409);
+        const g = await st('guard', ch, me.story.zone); assert.strictEqual(g.j.s.mid, CH[ch].g); assert.strictEqual((await st('guard', ch, me.story.zone)).j.s.id, g.j.s.id);
+        assert.strictEqual((await st('claim', ch)).s, 409);
+        const c = await call('POST', '/api/go/throw', { id: g.j.s.id, ball: 'orb', q: 1 }, tk); assert.ok(c.j.caught && c.j.story); assert.strictEqual(c.j.me.story.claim, true);
+      }
+      const coins = me.coins, r = await st('claim', ch); assert.strictEqual(r.s, 200); assert.ok(r.j.coins > 0); assert.ok(r.j.me.coins >= coins + r.j.coins); assert.strictEqual((await st('claim', ch)).s, 409);
+    }
+    assert.strictEqual((await call('GET', '/api/go/me', null, tk)).j.me.story.end, true);
+    // 실제 행동으로도 임무가 올라가는지
+    const t2 = (await call('POST', '/api/signup', { id: 'story2', pw: 'pw1234' })).j.token; await call('POST', '/api/mascot', { id: 'hexa' }, t2); await call('POST', '/api/go/story', { act: 'start', ch: 0 }, t2);
+    const l = (await call('POST', '/api/go/look', { zone: 'star' }, t2)).j.list; for (const x of l.slice(0, 3)) await call('POST', '/api/go/throw', { id: x.id, q: 1 }, t2);
+    assert.strictEqual((await call('POST', '/api/go/stop', { n: 1 }, t2)).j.me.story.claim, true);
   });
   await t('비밀번호 바꾸기, 계정 삭제', async () => {
     const r = await call('POST', '/api/change-password', { old: 'pw1234', pw: 'second1' }, a); assert.strictEqual(r.s, 200); a = r.j.token;

@@ -201,9 +201,33 @@ function goSwap(w, id) {
   w.mascot = id;
 }
 const goPub = (w) => { const g = goBag(w); return { orb: g.orb, great: g.great, rainbow: g.rainbow, berry: g.berry }; };
+/* 이야기: 장마다 임무 [무엇, 몇 번] → (수호자 만나기) → 보상. 대사는 go/story.js 에 있어요
+   catch=아무나 잡기, stop=정거장, nice=‘좋아요’ 이상으로 던지기, fire/water/…=그 속성 잡기 */
+const GO_STORY = [
+  { m: [['catch', 3], ['stop', 1]], coins: 20, orb: 10 },
+  { m: [['fire', 3], ['stop', 2]], g: 'haenimi', zone: 'fire', coins: 30, orb: 10 },
+  { m: [['water', 3], ['stop', 3]], g: 'soragong', zone: 'water', coins: 40, orb: 10 },
+  { m: [['grass', 4], ['nice', 3]], g: 'nabirang', zone: 'grass', coins: 50, orb: 15 },
+  { m: [['elec', 4], ['stop', 4]], g: 'wiseongi', zone: 'elec', coins: 60, orb: 15 },
+  { m: [['star', 5], ['nice', 5]], g: 'yunibyeol', zone: 'star', coins: 70, orb: 20 },
+  { m: [['catch', 10], ['nice', 6]], g: 'kkamanghol', zone: 'star', coins: 200, orb: 30, rainbow: 5 },
+];
+// st = { ch: 지금 장, on: 시작했는지, c: 센 수, g: 수호자와 친해졌는지 }
+const goStory = (bag) => bag.st || (bag.st = { ch: 0, on: false, c: {}, g: false });
+function goCount(bag, keys) {
+  const st = goStory(bag), d = GO_STORY[st.ch]; if (!d || !st.on) return;
+  for (const [k, need] of d.m) if (keys.includes(k)) st.c[k] = Math.min(need, (st.c[k] || 0) + 1);
+}
+const goDone = (st) => !!GO_STORY[st.ch] && st.on && GO_STORY[st.ch].m.every(([k, need]) => (st.c[k] || 0) >= need);
+function goStoryPub(g) {
+  const st = g.st || { ch: 0, on: false, c: {}, g: false }, d = GO_STORY[st.ch];
+  if (!d) return { ch: st.ch, total: GO_STORY.length, end: true };
+  const done = goDone(st);
+  return { ch: st.ch, total: GO_STORY.length, on: st.on, m: d.m.map(([k, need]) => [k, need, st.on ? st.c[k] || 0 : 0]), zone: d.zone || '', guard: done && !!d.g && !st.g, claim: done && (!d.g || st.g), coins: d.coins, orb: d.orb };
+}
 function goMe(u) {
   const w = wallet(u), g = w.go || {};
-  return { uid: u, name: w.name, coins: w.coins, mascot: w.mascot || '', starter: w.starter || (MASCOTS.includes(w.mascot) ? w.mascot : ''), bond: w.bond || 0, bonds: w.bonds || {}, dex: g.dex || {} };
+  return { uid: u, name: w.name, coins: w.coins, mascot: w.mascot || '', starter: w.starter || (MASCOTS.includes(w.mascot) ? w.mascot : ''), bond: w.bond || 0, bonds: w.bonds || {}, dex: g.dex || {}, story: goStoryPub(g) };
 }
 /* ───── 아이템 상점 (게임 안에서 쓰는 아이템) ───── */
 const ITEMS = {
@@ -563,7 +587,7 @@ async function route(req, method, path, q, body, u, ip) {
     }
     if (fresh) await put('wallets', u, w);
     const stops = {}; for (const k of Object.keys(g.stops)) { const left = g.stops[k] + GO_STOP_MS - t; if (left > 0) stops[k] = left; else delete g.stops[k]; }
-    return ok({ list: g.list.map((s) => ({ id: s.id, mid: s.mid, lv: s.lv, shiny: s.shiny, left: s.exp - t })), stops, bag: goPub(w), me: goMe(u) });
+    return ok({ list: g.list.filter((s) => !s.story).map((s) => ({ id: s.id, mid: s.mid, lv: s.lv, shiny: s.shiny, left: s.exp - t })), stops, bag: goPub(w), me: goMe(u) });
   }
   if (method === 'POST' && path === '/api/go/stop') { // 별똥 정거장: 구슬 받기 (정거장마다 5분에 한 번)
     need(); if (!limit(hits, 'gos|' + u, 6, 60000)) throw bad('조금 천천히 돌아 주세요', 429);
@@ -573,7 +597,8 @@ async function route(req, method, path, q, body, u, ip) {
     g.stops[n] = t;
     const got = { orb: 4 + Math.floor(Math.random() * 4), great: Math.random() < 0.35 ? 1 : 0, rainbow: Math.random() < 0.05 ? 1 : 0, berry: Math.random() < 0.3 ? 1 : 0 };
     for (const k of Object.keys(got)) { const b = bag[k] || 0; bag[k] = Math.max(b, Math.min(GO_ORB_MAX, b + got[k])); got[k] = bag[k] - b; }
-    await put('wallets', u, w); return ok({ got, bag: goPub(w), wait: GO_STOP_MS });
+    goCount(bag, ['stop']);
+    await put('wallets', u, w); return ok({ got, bag: goPub(w), wait: GO_STOP_MS, me: goMe(u) });
   }
   if (method === 'POST' && path === '/api/go/berry') {
     need(); if (!limit(hits, 'gob|' + u, 30, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
@@ -588,10 +613,12 @@ async function route(req, method, path, q, body, u, ip) {
     const q = Math.max(0, Math.min(3, Math.floor(+body.q || 0))), rar = WILD[s.mid].rar;
     bag[ball]--; s.exp = Math.max(s.exp, now() + 60000);
     if (!q) { await put('wallets', u, w); return ok({ hit: false, bag: goPub(w) }); }
-    const p = Math.min(0.97, GO_RATE[rar] * GO_BALL[ball] * [0, 1, 1.2, 1.5][q] * (s.berry ? 1.5 : 1)); s.berry = false;
+    if (q >= 2) goCount(bag, ['nice']);
+    if (s.story) s.tries = (s.tries || 0) + 1; // 이야기 수호자는 달아나지 않고, 던질수록 마음을 열어요
+    const p = Math.min(0.97, (s.story ? 0.3 + 0.1 * s.tries : GO_RATE[rar]) * GO_BALL[ball] * [0, 1, 1.2, 1.5][q] * (s.berry ? 1.5 : 1)); s.berry = false;
     if (Math.random() >= p && !GO_LUCK) {
-      const fled = Math.random() < GO_FLEE[rar]; if (fled) g.list = g.list.filter((x) => x !== s);
-      await put('wallets', u, w); return ok({ hit: true, caught: false, fled, shakes: Math.floor(Math.random() * 3), bag: goPub(w) });
+      const fled = !s.story && Math.random() < GO_FLEE[rar]; if (fled) g.list = g.list.filter((x) => x !== s);
+      await put('wallets', u, w); return ok({ hit: true, caught: false, fled, shakes: Math.floor(Math.random() * 3), bag: goPub(w), me: goMe(u) });
     }
     g.list = g.list.filter((x) => x !== s);
     const d = bag.dex[s.mid], first = !d, res = { hit: true, caught: true, shakes: 3, first, mid: s.mid, lv: s.lv, shiny: s.shiny, coins: 0, bond: 0 };
@@ -601,7 +628,32 @@ async function route(req, method, path, q, body, u, ip) {
     if (first) { res.coins = GO_BONUS[rar]; w.coins += res.coins; } else { res.bond = 5; next = Math.min(99999, next + 5); } // 같은 친구를 또 만나면 호감도가 올라요
     if (mainNow) w.bond = next; else w.bonds[s.mid] = next;
     bag.dex[s.mid] = [(d ? d[0] : 0) + 1, Math.max(d ? d[1] : 1, s.lv), (d && d[2]) || s.shiny ? 1 : 0]; bag.n = (bag.n || 0) + 1;
+    if (s.story) { const st = goStory(bag); if (GO_STORY[st.ch] && GO_STORY[st.ch].g === s.mid && goDone(st)) st.g = true; res.story = true; }
+    else goCount(bag, ['catch', WILD[s.mid].type]);
     await put('wallets', u, w); res.bag = goPub(w); res.me = goMe(u); return ok(res);
+  }
+  if (method === 'POST' && path === '/api/go/story') {
+    need(); if (!limit(hits, 'gost|' + u, 120, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
+    const w = wallet(u); if (!isMascot(w.mascot)) throw bad('마스코트를 먼저 골라 주세요');
+    const bag = goBag(w), st = goStory(bag), d = GO_STORY[st.ch]; if (!d) throw bad('이야기를 모두 끝냈어요', 409);
+    if (+body.ch !== st.ch) throw bad('이미 지나간 이야기예요', 409); // 두 번 눌러도 한 번만
+    if (body.act === 'start') { if (!st.on) { st.on = true; st.c = {}; st.g = false; await put('wallets', u, w); } return ok({ me: goMe(u) }); }
+    if (body.act === 'guard') { // 수호자와 만나기
+      if (!goDone(st) || !d.g || st.g) throw bad('아직 수호자를 만날 수 없어요', 409);
+      if (str(body.zone, 8) !== d.zone) throw bad('수호자가 있는 지역으로 가야 해요', 409);
+      if (bag.orb + bag.great + bag.rainbow < 5) { bag.orb += 5; await put('wallets', u, w); } // 구슬이 없어서 이야기가 막히지 않게
+      const g = goLive(u); let s = g.list.find((x) => x.story && x.mid === d.g);
+      if (!s) { s = { id: rid(), mid: d.g, lv: 6 + st.ch, shiny: false, exp: 0, berry: false, story: true }; g.list.push(s); }
+      s.exp = now() + 15 * 60000;
+      return ok({ s: { id: s.id, mid: s.mid, lv: s.lv, shiny: false, story: true }, bag: goPub(w) });
+    }
+    if (body.act === 'claim') {
+      if (!goDone(st) || (d.g && !st.g)) throw bad('아직 임무가 남았어요', 409);
+      w.coins += d.coins; bag.orb = Math.max(bag.orb, Math.min(GO_ORB_MAX, bag.orb + d.orb)); bag.rainbow += d.rainbow || 0;
+      bag.st = { ch: st.ch + 1, on: false, c: {}, g: false }; await put('wallets', u, w);
+      return ok({ coins: d.coins, orb: d.orb, rainbow: d.rainbow || 0, bag: goPub(w), me: goMe(u) });
+    }
+    throw bad('모르는 요청이에요');
   }
   if (method === 'POST' && path === '/api/go/main') { // 잡은 친구(또는 처음 고른 대표 친구)를 내 마스코트로
     need(); if (!limit(hits, 'gom|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
