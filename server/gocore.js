@@ -243,7 +243,7 @@ const cgems = (t) => { const R = croom(t), m = CAVES[t].m; return [[R[0][0] - 8.
 const CGUARD = { fire: 'sutkong', water: 'mulbeomi', grass: 'bawigom', elec: 'robokong', star: 'yuryeong' };
 const legendsOf = (t) => Object.keys(SP).filter((s) => SP[s].type === t && SP[s].rar === 4);
 /* ───── 우리 집 ───── */
-const HOME = { X: 7000, r: 21 }, FURN = { flower: ['꽃밭', 15], bush: ['동글 덤불', 12], tree: ['사과나무', 30], sakura: ['벚나무', 45], bench: ['나무 벤치', 25], lamp: ['별빛 가로등', 40], mat: ['소풍 돗자리', 30], fire: ['모닥불', 50], tent: ['별 텐트', 90], pond: ['작은 연못', 110], swing: ['그네', 120], slide: ['무지개 미끄럼틀', 160], fount: ['별 분수', 260], statue: ['큰별 동상', 400], /* 뒤의 1은 집 안에 놓는 물건 */ plant: ['초록 화분', 15, 1], bear: ['곰 인형', 35, 1], bean: ['말랑 방석', 25, 1], stand: ['포근한 등', 30, 1], rug: ['별 깔개', 40, 1], aqua: ['꼬마 어항', 80, 1], piano: ['작은 피아노', 150, 1] }, SKIN = 20;
+const HOME = { X: 7000, r: 21, h: 1.6, pond: { x: 13, z: 7, r: 5 } }, FURN = { flower: ['꽃밭', 15], bush: ['동글 덤불', 12], tree: ['사과나무', 30], sakura: ['벚나무', 45], bench: ['나무 벤치', 25], lamp: ['별빛 가로등', 40], mat: ['소풍 돗자리', 30], fire: ['모닥불', 50], tent: ['별 텐트', 90], pond: ['작은 연못', 110], swing: ['그네', 120], slide: ['무지개 미끄럼틀', 160], fount: ['별 분수', 260], statue: ['큰별 동상', 400], /* 뒤의 1은 집 안에 놓는 물건 */ plant: ['초록 화분', 15, 1], bear: ['곰 인형', 35, 1], bean: ['말랑 방석', 25, 1], stand: ['포근한 등', 30, 1], rug: ['별 깔개', 40, 1], aqua: ['꼬마 어항', 80, 1], piano: ['작은 피아노', 150, 1] }, SKIN = 20;
 const FOOD = { berry: ['별딸기', 3, 1, 4], cake: ['무지개 케이크', 15, 5, 12] };
 const heartOf = (p) => Math.floor((p.f || 0) / 20); // 친밀도 0~5 하트
 /* 라이벌 하루는 나와 같이 자라요 */
@@ -314,13 +314,15 @@ function create(env) {
   const count = (g, ...keys) => { for (const [k, n] of today3(g.fun.d)) if (keys.includes(k)) g.fun.c[k] = Math.min(n, (g.fun.c[k] || 0) + 1); const st = g.st, d = STORY[st.ch]; if (d && st.on) for (const [k, n] of d.m) if (keys.includes(k)) st.c[k] = Math.min(n, (st.c[k] || 0) + 1); };
   function me(u) {
     const w = env.wallet(u), g = G(u), l = lvOf(g), t = now(), stops = {}; for (const k of Object.keys(g.stops)) if (g.stops[k] > t) stops[k] = g.stops[k] - t; else delete g.stops[k];
-    return { uid: u, name: w.name || u, coins: w.coins || 0, mascot: w.mascot || '', bond: w.bond || 0, tl: l[0], txp: l[1], tneed: l[2], pets: g.pets, team: g.team, main: g.main, dex: g.dex, arms: g.arms, arm: g.arm, orbs: g.orbs, en: g.en, stops, title: g.title || '', fun: { m: today3(g.fun.d).map((m, n) => [m[2], m[1], g.fun.c[m[0]] || 0, g.fun.got.includes(n) ? 1 : 0, m[0]]), dug: g.fun.dug, dig: digs(g.fun.d), t: g.fun.t, sn: g.fun.sn, stamp: g.fun.sd === day() ? 1 : 0, shoot: g.fun.shoot, isl: g.fun.isl || [] }, buf: Object.fromEntries(Object.entries(g.buf).filter((b) => b[1] > t).map((b) => [b[0], b[1] - t])), story: storyPub(g), secret: g.secret, npc: Object.keys(g.npc).filter((k) => g.npc[k] === day()), win: g.win, look: g.look, cv: g.cv, cvo: TYPES.map((x) => (g.co[x] ? 2 : caveReady(g, x) ? 1 : 0)), cvd: Object.keys(g.cvd).filter((k) => g.cvd[k] === day()), home: { it: g.home.it, own: g.home.own, gift: g.home.gift !== day(), pat: g.home.d === day() ? g.home.pat : {}, sk: g.home.sk || [0, 0, 0], nap: g.home.nap === day() ? 1 : 0 } };
+    return { uid: u, name: w.name || u, coins: w.coins || 0, mascot: w.mascot || '', bond: w.bond || 0, tl: l[0], txp: l[1], tneed: l[2], pets: g.pets, team: g.team, main: g.main, dex: g.dex, arms: g.arms, arm: g.arm, orbs: g.orbs, en: g.en, stops, title: g.title || '', fun: { m: today3(g.fun.d).map((m, n) => [m[2], m[1], g.fun.c[m[0]] || 0, g.fun.got.includes(n) ? 1 : 0, m[0]]), dug: g.fun.dug, dig: digs(g.fun.d), t: g.fun.t, sn: g.fun.sn, stamp: g.fun.sd === day() ? 1 : 0, shoot: g.fun.shoot, isl: g.fun.isl || [] }, buf: Object.fromEntries(Object.entries(g.buf).filter((b) => b[1] > t).map((b) => [b[0], b[1] - t])), story: storyPub(g), secret: g.secret, npc: Object.keys(g.npc).filter((k) => g.npc[k] === day()), win: g.win, look: g.look, cv: g.cv, cvo: TYPES.map((x) => (g.co[x] ? 2 : caveReady(g, x) ? 1 : 0)), cvd: Object.keys(g.cvd).filter((k) => g.cvd[k] === day()), hurt: Object.fromEntries(g.pets.map((p) => [p.i, Math.round(hurtOf(p) * 100)]).filter((x) => x[1] > 0)), home: { in: homeIn(g), it: g.home.it, own: g.home.own, gift: g.home.gift !== day(), pat: g.home.d === day() ? g.home.pat : {}, sk: g.home.sk || [0, 0, 0], nap: g.home.nap === day() ? 1 : 0 } };
   }
   const dex = (g, p) => { const d = g.dex[p.s] || [0, 1, 0]; g.dex[p.s] = [d[0] + 1, Math.max(d[1], p.lv), d[2] || p.sh ? 1 : 0]; return !d[0]; };
   function own(u, i) { const p = G(u).pets.find((q) => q.i === i); if (!p) throw bad('그 친구를 찾지 못했어요', 404); return p; }
   function giveOrb(g, r, k) { const o = { i: rid(), k: k || pick(OKEYS), r: Math.max(0, Math.min(4, r)), on: '' }; if (g.orbs.length >= 120) { const j = g.orbs.findIndex((x) => !x.on && x.r <= o.r); if (j >= 0) g.orbs.splice(j, 1); } g.orbs.push(o); return o; }
   function gainPet(g, p, x, ev) { const o = orbOn(g, p); if (o && o.k === 'xp') x *= 1 + ORBV[o.r] / 50; if (p.lv >= LV) { p.xp = 0; return; } if (g.buf.star2 > now()) x *= 2; p.xp += Math.round(x); const a = p.lv; while (p.lv < LV && p.xp >= petNeed(p.lv)) { p.xp -= petNeed(p.lv); p.lv++; } if (p.lv >= LV) p.xp = 0; if (p.lv > a) ev.push({ up: p.i, s: p.s, lv: p.lv }); }
   function gainTr(g, x, ev) { const a = lvOf(g)[0]; g.txp += Math.round(x); const b = lvOf(g)[0]; if (b > a) ev.push({ tl: b }); }
+  /* 집에 데려올 작은 친구 (두 명까지). 고르지 않았으면 작은 친구 가운데 친한 순서 */
+  const homeOk = (p) => hOf(p) < HOME.h, homeIn = (g) => { const L = Array.isArray(g.home.in) ? g.home.in.filter((i) => g.pets.some((p) => p.i === i && homeOk(p))) : g.pets.filter((p) => p.i !== g.main && homeOk(p)).sort((a, b) => (b.f || 0) - (a.f || 0)).slice(0, 2).map((p) => p.i); return L.slice(0, 2); };
   const freeze = (u) => { const b = L(u).b && battles.get(L(u).b); if (b && !b.over) throw bad('배틀 중에는 할 수 없어요', 409); };
 
   /* ── 전설의 동굴 ── */
@@ -334,8 +336,11 @@ function create(env) {
   const L2 = (u) => live.get(u) || {};
   /* ── 배틀 ── */
   function fighter(p, orb) { const s = stats(p, orb), t = SK[p.s].t; return { i: p.i, s: p.s, lv: p.lv, st: stageOf(p.s, p.lv), sz: p.sz, sh: p.sh, hp: s.hp, max: s.hp, atk: s.atk, def: s.def, spd: s.spd * (t === 'swift' ? 1.25 : 1), en: t === 'spark' ? 2 : 1, up: 1, dn: 1, gd: false, tr: t, fr: heartOf(p), fx: null, orb: orb ? { k: orb.k, r: orb.r } : null }; }
+  /* 다침: 배틀이 끝나면 다친 만큼 남아요 (가장 많이 다쳐도 60%). 30분이면 저절로 낫고, 집에서는 바로 치료해요. 사람끼리 배틀·레이드·전설은 모두 건강하게 시작해요 */
+  const REST = 30 * 60000, FAIR = { pvp: 1, bot: 1, legend: 1 }, hurtOf = (p) => (p.w ? Math.max(0, p.w - .6 * (now() - p.wt) / REST) : 0), heal = (p) => { delete p.w; delete p.wt; };
+  function wound(b) { if (FAIR[b.kind] || b.wd) return; b.wd = 1; b.s.forEach((s) => { if (!s.u) return; const g = G(s.u); s.team.forEach((x) => { const p = g.pets.find((q) => q.i === x.i); if (!p) return; const v = Math.min(.6, 1 - x.hp / x.max); if (v > .03) { p.w = Math.round(v * 100) / 100; p.wt = now(); } else heal(p); }); }); }
   function sideOf(u, n) { const g = G(u), w = env.wallet(u), t = g.team.slice(0, n || ARMS[g.arm].slot); const i = t.indexOf(g.main); if (i > 0) { t.splice(i, 1); t.unshift(g.main); } return { u, name: w.name || u, arm: g.arm, team: t.map((id) => { const p = g.pets.find((q) => q.i === id); return fighter(p, orbOn(g, p)); }), cur: 0, pick: null }; }
-  function start(kind, a, b, x) { const bt = Object.assign({ id: rid(), kind, s: [a, b], turn: 1, log: [], n: 0, over: false, win: -1, t: now(), tt: now(), ev: {} }, x || {}); battles.set(bt.id, bt); bt.s.forEach((s) => { if (s.u) L(s.u).b = bt.id; }); return bt; }
+  function start(kind, a, b, x) { const bt = Object.assign({ id: rid(), kind, s: [a, b], turn: 1, log: [], n: 0, over: false, win: -1, t: now(), tt: now(), ev: {} }, x || {}); battles.set(bt.id, bt); bt.s.forEach((s) => { if (!s.u) return; L(s.u).b = bt.id; if (!FAIR[kind]) { const g = G(s.u); s.team.forEach((x) => { const p = g.pets.find((q) => q.i === x.i), h = p ? hurtOf(p) : 0; if (h) x.hp = Math.max(1, Math.round(x.max * (1 - h))); }); } }); return bt; }
   const say = (b, o) => { o.n = ++b.n; b.log.push(o); if (b.log.length > 60) b.log.shift(); };
   const cur = (s) => s.team[s.cur], LK = { wild: 1, guard: 1, legend: 1 };
   function view(b, u, since) {
@@ -380,7 +385,7 @@ function create(env) {
       if (f.fx && (f.fx.k === 'burn' || f.fx.k === 'seed')) { const v = Math.max(1, Math.round(f.max * (f.boss ? .03 : .06))); f.hp = Math.max(0, f.hp - v); say(b, { a: 'tick', s: i, k: f.fx.k, v, hp: f.hp, ko: f.hp <= 0 }); if (f.fx.k === 'seed') mend(b, 1 - i, v, 'seed'); }
       if (f.fx && f.fx.k !== 'sleep' && f.fx.k !== 'ice' && --f.fx.n <= 0) { say(b, { a: 'end', s: i, k: f.fx.k }); f.fx = null; } if (f.tr === 'regen') mend(b, i, f.max * (f.boss ? .02 : .05), 'regen'); });
   }
-  function done(b, w) { if (b.over) return; if (b.kind === 'legend' && w === 0) return capture(b, b.s[0].u, 0); b.over = true; b.win = w; b.t = now(); b.s.forEach((s, i) => { if (s.u) reward(b, s.u, i, w === i); }); }
+  function done(b, w) { if (b.over) return; if (b.kind === 'legend' && w === 0) return capture(b, b.s[0].u, 0); b.over = true; wound(b); b.win = w; b.t = now(); b.s.forEach((s, i) => { if (s.u) reward(b, s.u, i, w === i); }); }
   function reward(b, u, i, won) {
     const g = G(u), w = env.wallet(u), ev = [], f = b.s[1 - i], r = { ev, coins: 0 }; if (b.kind === 'npc' && NPCS[b.npc].rival) count(g, 'rival'); // 져도 이야기는 이어져요
     if (b.kind === 'cave' && won) { const c = rooms.get(L(u).cv); if (c && c.st === 2) { c.st = 3; c.by = env.wallet(u).name || u; } }
@@ -515,7 +520,7 @@ function create(env) {
     npc(u, q) { freeze(u); let n = NPCS[+q.n]; if (!n) throw bad('없는 훈련사예요', 404); if (n.rival) { const g = G(u); n = Object.assign({}, n, rivalAt(g.st.ch, Math.max(...g.team.map((i) => g.pets.find((p) => p.i === i).lv)))); } const b = start('npc', sideOf(u, n.team.length), { u: '', name: n.n, arm: n.champ ? 'bigstar' : 'neon', cur: 0, pick: null, team: n.team.map((s, i) => fighter({ i: 'n' + i, s, lv: n.lv - (n.team.length - 1 - i), sz: 1, sh: 0 }, { k: 'atk', r: n.champ ? 2 : 0 })) }, { npc: +q.n }); return { battle: view(b, u) }; },
     act(u, q) {
       const l = L(u), b = l.b && battles.get(l.b); if (!b || b.over) throw bad('진행 중인 배틀이 없어요', 404); b.t = now(); const i = b.s[0].u === u ? 0 : 1, s = b.s[i], f = b.s[1 - i], c = cur(s); if (s.pick) throw bad('상대가 고르는 중이에요', 409); s.idle = 0;
-      if (q.k === 'run') { if (LK[b.kind] || b.kind === 'cave') { b.over = true; b.win = 2; b.ev[u] = { ev: [], coins: 0 }; say(b, { a: 'run', s: i }); } else done(b, 1 - i); return { battle: view(b, u, q.bn) }; }
+      if (q.k === 'run') { if (LK[b.kind] || b.kind === 'cave') { b.over = true; wound(b); b.win = 2; b.ev[u] = { ev: [], coins: 0 }; say(b, { a: 'run', s: i }); } else done(b, 1 - i); return { battle: view(b, u, q.bn) }; }
       if (q.k === 'swap') { const j = +q.i; if (!s.team[j] || s.team[j].hp <= 0 || j === s.cur) throw bad('그 친구는 나올 수 없어요'); if (c.hp <= 0) { s.cur = j; b.tt = now(); say(b, { a: 'swap', s: i, i: j }); enter(b, i); return { battle: view(b, u, q.bn) }; } s.pick = { k: 'swap', i: j }; }
       else if (c.hp <= 0) throw bad('다음 친구를 먼저 불러 주세요', 409);
       else if (q.k === 'link') { if (!LK[b.kind]) throw bad(b.kind === 'cave' ? '동굴 지킴이는 이겨야 길을 열어 줘요' : '훈련사의 마스코트와는 링크할 수 없어요', 409); return link(b, u, i, Math.max(0, Math.min(3, Math.floor(+q.q || 0))), q.bn); }
@@ -604,7 +609,9 @@ function create(env) {
       else if (q.k === 'buy') { const f = Object.prototype.hasOwnProperty.call(FURN, q.id) && FURN[q.id]; if (!f) throw bad('없는 물건이에요', 404); if (w.coins < f[1]) throw bad('스타더스트가 모자라요', 409); if ((h.own[q.id] || 0) + h.it.filter((x) => x.k === q.id).length >= 12) throw bad('같은 물건은 12개까지예요', 409); w.coins -= f[1]; h.own[q.id] = (h.own[q.id] || 0) + 1; }
       else if (q.k === 'put') { if (!Object.prototype.hasOwnProperty.call(FURN, q.id) || !(h.own[q.id] > 0)) throw bad('가진 물건이 없어요', 409); if (h.it.length >= 60) throw bad('마당이 꽉 찼어요', 409); const n = FURN[q.id][2], ck = (v, m) => Math.max(-m, Math.min(m, cap(v))); h.own[q.id]--; h.it.push({ i: rid(), k: q.id, x: n ? ck(q.x, 8.4) : cap(q.x), z: n ? ck(q.z, 5.4) : cap(q.z), r: Math.round((+q.r || 0) * 100) / 100 }); }
       else if (q.k === 'skin') { const n = +q.n, v = +q.v; if (![0, 1, 2].includes(n) || ![0, 1, 2, 3, 4].includes(v)) throw bad('없는 색이에요', 404); h.sk = h.sk || [0, 0, 0]; if (h.sk[n] === v) throw bad('지금 쓰고 있는 색이에요', 409); if (w.coins < SKIN) throw bad('스타더스트가 모자라요', 409); w.coins -= SKIN; h.sk[n] = v; }
-      else if (q.k === 'nap') { if (h.nap === day()) throw bad('오늘은 벌써 푹 잤어요. 내일 또 자요!', 409); h.nap = day(); g.en = Math.max(g.en, ARMS[g.arm].en); g.pets.forEach((p) => { if (g.team.includes(p.i)) p.f = Math.min(100, p.f + 1); }); }
+      else if (q.k === 'heal') { freeze(u); const L = g.pets.filter((p) => hurtOf(p) > 0).map((p) => p.i); g.pets.forEach(heal); if (!L.length) throw bad('다친 친구가 없어요. 모두 건강해요!', 409); got = { heal: L }; }
+      else if (q.k === 'bring') { const L = [...new Set(Array.isArray(q.i) ? q.i : [])]; if (L.length > 2) throw bad('두 명까지 데려올 수 있어요', 409); if (!L.every((i) => { const p = g.pets.find((x) => x.i === i); return p && homeOk(p); })) throw bad('작은 친구만 데려올 수 있어요', 409); h.in = L; }
+      else if (q.k === 'nap') { if (h.nap === day()) throw bad('오늘은 벌써 푹 잤어요. 내일 또 자요!', 409); h.nap = day(); g.pets.forEach(heal); g.en = Math.max(g.en, ARMS[g.arm].en); g.pets.forEach((p) => { if (g.team.includes(p.i)) p.f = Math.min(100, p.f + 1); }); }
       else if (q.k === 'take') { const j = h.it.findIndex((x) => x.i === q.i); if (j < 0) throw bad('그 물건을 찾지 못했어요', 404); const it = h.it.splice(j, 1)[0]; h.own[it.k] = (h.own[it.k] || 0) + 1; }
       else if (q.k === 'gift') { if (h.gift === day()) throw bad('빛나무가 쉬고 있어요. 내일 또 열려요!', 409); h.gift = day(); w.coins += 15; got = { coins: 15, orb: rnd() < .4 ? giveOrb(g, rnd() < .2 ? 1 : 0) : null }; }
       else throw bad('모르는 요청이에요'); env.save(u, w); return { ev, got };
@@ -626,7 +633,7 @@ function create(env) {
     const g = G(u), w = env.wallet(u), s = b.wild, d = SP[s.s], ev = [], lg = b.kind === 'legend', guard = b.kind === 'guard', keep = !(lg && b.rest); let p = null, first = false, coins = 0, orb = null;
     if (keep) { p = mk(s.s, s.lv, { sz: s.sz, sh: s.sh, f: lg ? 20 : 0 }); g.pets.push(p); if (g.team.length < 3) g.team.push(p.i); first = dex(g, p); g.n++; count(g, 'catch', d.type); coins = first ? [5, 8, 15, 30, 60][d.rar] : 1; } else coins = 10;
     if (lg) { g.cv[b.cave] = (g.cv[b.cave] || 0) + 1; if (g.cvd[b.cave] !== day()) { g.cvd[b.cave] = day(); orb = giveOrb(g, 2 + (rnd() < .3 ? 1 : 0)); coins += 40; } count(g, 'c' + b.cave, 'legend'); const r = rooms.get(L(u).cv); if (r && r.pl[u]) r.pl[u].done = 1; }
-    w.coins += coins; gainTr(g, 14 + d.rar * 12 + (first ? 10 : 0), ev); b.s[i].team.forEach((x) => { const q = g.pets.find((z) => z.i === x.i); if (q) gainPet(g, q, 6 + s.lv * (lg ? 5 : 2), ev); }); if (guard) g.st.g = true; b.over = true; b.win = i; b.t = now(); b.ev[u] = { ev, coins, orb, pet: p, first, guard, legend: lg ? s.s : '' }; env.save(u, w);
+    w.coins += coins; gainTr(g, 14 + d.rar * 12 + (first ? 10 : 0), ev); b.s[i].team.forEach((x) => { const q = g.pets.find((z) => z.i === x.i); if (q) gainPet(g, q, 6 + s.lv * (lg ? 5 : 2), ev); }); if (guard) g.st.g = true; b.over = true; wound(b); b.win = i; b.t = now(); b.ev[u] = { ev, coins, orb, pet: p, first, guard, legend: lg ? s.s : '' }; env.save(u, w);
   }
   function link(b, u, i, qq, bn) { // 암즈의 빛으로 마음을 이어요. 약해질수록, 정확할수록 잘 돼요
     const g = G(u), w = env.wallet(u), f = cur(b.s[1 - i]), s = b.wild, a = ARMS[g.arm], d = SP[s.s]; if (g.pets.length >= 300) throw bad('친구가 너무 많아요. 몇 명을 놓아줘요', 409); if (g.en < 1) throw bad('암즈의 빛이 없어요. 별똥 정거장에 들러요!', 409); if (g.en >= a.en) g.enT = now(); g.en--;
@@ -634,7 +641,7 @@ function create(env) {
     const rate = (lg ? .05 + .02 * b.tries : guard ? .25 + .1 * b.tries : RATE[d.rar]) * (1 + 1.3 * (1 - f.hp / f.max)) * a.link * (f.fx ? (f.fx.k === 'sleep' || f.fx.k === 'ice' ? 1.35 : 1.15) : 1) * (a.type === d.type ? 1.15 : 1) * [0, 1, 1.3, 1.65][qq] * (g.dex[s.s] ? 1 : 1.1), ok = qq > 0 && rnd() < Math.max(env.luck || 0, Math.min(.96, rate));
     say(b, { a: 'link', s: i, q: qq, ok, sh: ok ? 3 : qq ? int(0, 2) : 0 });
     if (ok) { capture(b, u, i); return { battle: view(b, u, bn) }; }
-    if (!guard && qq && f.hp > f.max * .3 && rnd() < .05 + d.rar * .02) { b.over = true; b.win = 2; b.ev[u] = { ev: [], coins: 0, fled: 1 }; say(b, { a: 'flee', s: 1 - i }); env.save(u, w); return { battle: view(b, u, bn) }; }
+    if (!guard && qq && f.hp > f.max * .3 && rnd() < .05 + d.rar * .02) { b.over = true; wound(b); b.win = 2; b.ev[u] = { ev: [], coins: 0, fled: 1 }; say(b, { a: 'flee', s: 1 - i }); env.save(u, w); return { battle: view(b, u, bn) }; }
     const m = ai(b, 1 - i); b.s.forEach((x) => { cur(x).gd = false; }); hit(b, 1 - i, m.i); endTurn(b); b.turn++; after(b); env.save(u, w); return { battle: view(b, u, bn) };
   }
   function call(u, act, q) {

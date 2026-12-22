@@ -221,6 +221,14 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.deepStrictEqual(H().sk, [0, 0, 0]); h({ k: 'skin', n: 2, v: 1 }); assert.deepStrictEqual(H().sk, [0, 0, 1]); assert.strictEqual(W.a.coins, 65); assert.throws(() => h({ k: 'skin', n: 2, v: 1 }), /지금/); assert.throws(() => h({ k: 'skin', n: '__proto__', v: 1 }), /없는/); assert.throws(() => h({ k: 'skin', n: 0, v: 9 }), /없는/);
     c.G('a').en = 1; h({ k: 'nap' }); assert.strictEqual(c.G('a').en, 20); assert.strictEqual(H().nap, 1); assert.throws(() => h({ k: 'nap' }), /내일/);
   });
+  await t('다침과 치료: 배틀에서 다치고, 시간이 지나거나 집에서 나아요. 집에는 작은 친구 둘까지', async () => {
+    let T = 1e12; const W = {}; let n = 0; const c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 100, mascot: 'hexa' }), save() {}, now: () => T, rid: () => 'q' + ++n, bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 }), g = c.G('a'), me = () => c.call('a', 'me', {}).me;
+    const p = g.pets[0]; p.lv = 10; let v = c.call('a', 'npc', { n: 5 }).battle, k = 0; while (!v.over && k++ < 90) v = c.call('a', 'act', { k: 'move', i: 0 }).battle; assert.ok(v.over); assert.strictEqual(me().hurt[p.i], 60);
+    v = c.call('a', 'npc', { n: 0 }).battle; const x = v.me.team[0]; assert.ok(Math.abs(x.hp / x.max - .4) < .02, x.hp + '/' + x.max); c.call('a', 'act', { k: 'run' }); T += 15 * 60000; assert.ok(me().hurt[p.i] <= 31); T += 20 * 60000; assert.deepStrictEqual(me().hurt, {});
+    p.w = .5; p.wt = T; assert.deepStrictEqual(c.call('a', 'home', { k: 'heal' }).got.heal, [p.i]); assert.deepStrictEqual(me().hurt, {}); assert.throws(() => c.call('a', 'home', { k: 'heal' }), /건강/);
+    const add = (s, i) => g.pets.push({ i, s, lv: 5, xp: 0, sz: 1, sh: 0, e: 0, f: 0 }); add('hwaryang', 'x1'); add('sutkong', 'x2'); add('wandu' in K.SP ? 'wandu' : 'ssokssak', 'x3'); add('goraeun', 'big'); assert.strictEqual(me().home.in.length, 2); c.call('a', 'home', { k: 'bring', i: ['x3'] }); assert.deepStrictEqual(me().home.in, ['x3']);
+    assert.throws(() => c.call('a', 'home', { k: 'bring', i: ['x1', 'x2', 'x3'] }), /두 명/); assert.throws(() => c.call('a', 'home', { k: 'bring', i: ['big'] }), /작은/); c.call('a', 'home', { k: 'bring', i: [] }); assert.deepStrictEqual(me().home.in, []);
+  });
   await t('바다: 큰 물 친구만 타고, 먼바다에는 물 친구만, 섬 보물은 하루 한 번', async () => {
     assert.ok(K.swimOf({ s: 'dolgorae', lv: 5 }) && K.swimOf({ s: 'goraeun', lv: 5 }) && K.swimOf({ s: 'sangeomung', lv: 5 })); assert.ok(!K.swimOf({ s: 'bangulbi', lv: 50 }) && !K.swimOf({ s: 'noeho', lv: 30 }) && !K.swimOf({ s: 'dolgorae', lv: 5, sz: .7 })); assert.strictEqual(K.rideOf({ s: 'dolgorae', lv: 5 }), 's');
     const W = {}, c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 0, mascot: 'hexa' }), save() {}, rid: () => Math.random().toString(36).slice(2), bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 });

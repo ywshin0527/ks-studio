@@ -22,7 +22,8 @@ function raw(x, z) {
   const r = Math.hypot(x, z), [a, b, w] = parts(x, z); let h = zh(TYPES[a], x, z); if (w) h = lerp(h, zh(TYPES[b], x, z), w); h = lerp(3.4, h, sm(R0 - 4, R0 + 42, r)); h = lerp(h, -11, sm(R1 - 22, R1 + 22, r + noise(x * .02, z * .02) * 14)); if (r > R1 + 20) for (const s of ISLES) { const d = Math.hypot(x - s.x, z - s.z) + noise(x * .05, z * .05) * 7; if (d < s.r + 34) h = Math.max(h, lerp(-11, 1.9 + fbm(x * .03, z * .03) * 2.6 + 2 * (1 - sm(0, s.r, d)), 1 - sm(s.r - 10, s.r + 32, d))); } return h;
 }
 const PADS = [...STOPS.map((s) => ({ x: s.x, z: s.z, r: 5 })), ...GATES.map((s) => ({ x: s.x, z: s.z, r: 15 })), ...NPCS.map((s) => ({ x: s.x, z: s.z, r: 8 })), { x: HOLE.x, z: HOLE.z, r: 9 }, ...TYPES.map((t) => ({ x: CAVES[t].x, z: CAVES[t].z, r: 10 })), ...K.PONDS.map((p) => ({ x: p.x, z: p.z, r: 9 })), { x: K.RACE.x, z: K.RACE.z, r: 5 }]; PADS.forEach((p) => { p.h = Math.hypot(p.x, p.z) < R0 ? 3.4 : Math.max(1.3, raw(p.x, p.z)); });
-export function height(x, z) { if (x > 5000) return K.ROOM.y; let h = raw(x, z); for (const p of PADS) { const dx = x - p.x, dz = z - p.z, d = dx * dx + dz * dz, R = p.r * 2.4; if (d < R * R) h = lerp(p.h, h, sm(p.r, R, Math.sqrt(d))); } return h; }
+export const room = { floor: null }; /* 집 연못처럼 방 안에 깊은 곳이 있을 때 */
+export function height(x, z) { if (x > 5000) return room.floor ? room.floor(x, z) : K.ROOM.y; let h = raw(x, z); for (const p of PADS) { const dx = x - p.x, dz = z - p.z, d = dx * dx + dz * dz, R = p.r * 2.4; if (d < R * R) h = lerp(p.h, h, sm(p.r, R, Math.sqrt(d))); } return h; }
 const path = (x, z) => { const r = Math.hypot(x, z); if (r < R0 - 4 || r > 272 || x > 1500) return 1; let a = Math.atan2(z, x) / (Math.PI * .4) + .5 + 5; a = (a % 1 - .5) * Math.PI * .4 ; const k = Math.abs(Math.sin(a) * r + Math.sin(r * .05) * 5 * sm(55, 90, r) * sm(262, 235, r)); return sm(1.8, 4.6, k); };
 
 /* ───── 색 ───── */
