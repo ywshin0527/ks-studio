@@ -169,7 +169,7 @@ function talk(lines,ch,stage){
     function fill(t){return esc(t.replace(/\{u\}/g,ME.name).replace(/\{m\}/g,mn)).replace(/\n/g,"<br>")}
     function show(){
       var l=lines[i],w=l[0];nm.textContent=w==="b"?"부엉 박사":w==="m"?mn:w==="g"?(c.g?W.by[c.g].name:""):w==="h"?"라이벌 하루":w==="s"?"???":w==="t"?tn.n:"";if(sg&&sg[w]&&sg[w].n)nm.textContent=sg[w].n;nm.style.visibility=w==="n"?"hidden":"";
-      if(sg){const o=sg[w]||sg[sg.look]||null;if(o){const f=shot(o,w==="n"?1.5:1);G.cam=(a,b)=>{if(me)me.root.visible=w!=="m";f(a,b)}}if(o&&w!=="n")sfx([[w==="m"?620:w==="l"?130:300,0,.09],[w==="m"?740:w==="l"?98:360,.08,.1]],w==="l"?"sawtooth":"triangle",.05)}
+      if(sg){const o=sg[w]||sg[sg.look]||null;if(o){const f=shot(o,w==="n"?1.5:1);G.cam=(a,b)=>{if(me)me.root.visible=w!=="m"&&w!=="l";f(a,b)}}if(o&&w!=="n")sfx([[w==="m"?620:w==="l"?130:300,0,.09],[w==="m"?740:w==="l"?98:360,.08,.1]],w==="l"?"sawtooth":"triangle",.05)}
       if(sg&&(w==="n"||sg[w])){art.className="st-art";art.innerHTML=""}
       else if(w!=="n"){art.className="st-art p-"+w;art.innerHTML='<div class="'+(w==="m"&&mp.sh?"shy":"")+'">'+(w==="b"?Y.owl:w==="m"?pic(mp.s,mst):w==="h"?Y.face(HAIR[1],FIT[2][0],FIT[2][1]):w==="s"?'<span class="shd">'+W.svg(W.by.bamgeurim,0)+"</span>":w==="t"?Y.face(HAIR[tl2[0]],FIT[tl2[1]][0],FIT[tl2[1]][1]):W.svg(W.by[c.g],0))+"</div>";sfx([[w==="b"?260:w==="m"?620:480,0,.07],[w==="b"?220:w==="m"?740:560,.07,.08]],"triangle",.06)}
       else if(l[2]){art.className="st-art s-"+l[2];art.innerHTML="<div>"+Y.star(5,230)+"</div>";if(l[2]==="boom")SD.out();else if(l[2]==="join"||l[2]==="whole"&&ch)SD.win()}
