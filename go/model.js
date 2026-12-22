@@ -1,6 +1,7 @@
 /* 마스코트와 훈련사 3D. 멋진 친구 12종은 여기서, 나머지 친구들은 sculpt.js에서 하나씩 조각해요 (그림은 쓰지 않아요). */
 import { T, hex, blob, tint, horn, ball, wing, mir, hull, inkMat, matV, matG } from './clay.js';
 import { sculpt } from './sculpt.js';
+const PI = Math.PI;
 const BEAST = {
   hwagalgi: { k: 'horse', a: '#7f1d1d', b: '#fca55a', m: '#ff7a1a', m2: '#ffd84d', eye: '#ffd84d', hoof: '#2b1230' },
   cheonmaru: { k: 'horse', a: '#f4f1ff', b: '#d9ccff', m: '#a5b4fc', m2: '#ffffff', eye: '#60a5fa', hoof: '#fbbf24', wing: ['#ffffff', '#b9a5ff'], horn: 0 },
@@ -76,9 +77,15 @@ function trainer(look, arm) {
 
 /* ═════ 부르기 (한 번 만든 모양은 같이 써요) ═════ */
 const cache = new Map();
+/* 진화 장식: 등 뒤에 떠 있는 속성 조각. 자랄수록 많고 커져요 */
+function halo(t, st, c) {
+  c.sol.computeBoundingBox(); const b = c.sol.boundingBox, n = st > 1 ? 5 : 3, H = c.h, w = Math.min(.62 * H, (b.max.x - b.min.x) / 2), R = Math.max(w * .9, .34 * H) + .16 * H, z = b.min.z * .5, k = H * (st > 1 ? .19 : .155), C = { fire: ['#ff6a2b', '#ffc83d'], water: ['#38bdf8', '#c4f1ff'], grass: ['#3fbf5f', '#b8ef7a'], elec: ['#ffd21f', '#fff3a0'], star: ['#c084fc', '#fde68a'] }[t], L = [];
+  const piece = (q) => { let g; if (t === 'fire') g = T.mergeGeometries([horn([[0, -.7, 0], [.12, .1, 0], [-.05, 1.2, 0]], .5, C[0], 9), horn([[0, -.5, .16], [.06, .05, .2], [0, .6, .16]], .32, C[1], 8)]); else if (t === 'water') { g = new T.OctahedronGeometry(.62, 0); g.scale(.62, 1.35, .45); g = tint(g, C[q % 2]); } else if (t === 'grass') { g = ball(0, .1, 0, .42, .95, .12, C[q % 2]); } else { const S = new T.Shape(); if (t === 'elec') [[.1, 1.1], [-.5, -.1], [-.08, -.1], [-.22, -1], [.5, .22], [.08, .22], [.42, 1.1]].forEach((p, i) => (i ? S.lineTo(p[0], p[1]) : S.moveTo(p[0], p[1]))); else for (let i = 0; i < 10; i++) { const a = PI / 2 + i * PI / 5, r = i % 2 ? .36 : .85; i ? S.lineTo(Math.cos(a) * r, Math.sin(a) * r) : S.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g = new T.ExtrudeGeometry(S, { depth: .16, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 2 }); g.translate(0, 0, -.08); g = tint(g, C[q % 2]); } g.scale(k, k, k); return g; };
+  for (let i = 0; i < n; i++) { const u = i - (n - 1) / 2, a = u * (st > 1 ? .52 : .72), s = 1 - Math.abs(u) * .1, g = piece(i); g.scale(s, s, s); g.rotateZ(-a); L.push({ g, out: hull(g, .012), p: [Math.sin(a) * R, H * .56 + Math.cos(a) * R * .92, z - .06 * H], i }); } return L;
+}
 function shape(s, st, sh) {
   const k = s + st + (sh ? '*' : ''); if (cache.has(k)) return cache.get(k); let p;
-  p = Promise.resolve().then(() => (BEAST[s] ? beast(s, st, sh) : sculpt(s, st, sh)));
+  p = Promise.resolve().then(() => (BEAST[s] ? beast(s, st, sh) : sculpt(s, st, sh))).then((c) => { const d = window.KSGO && window.KSGO.SP[s]; if (st && d && !d.rep) c.halo = halo(d.type, st, c); return c; });
   cache.set(k, p); p.catch(() => cache.delete(k)); return p;
 }
 /* 키 h 미터짜리 친구 한 마리. move(시간, 속도)로 움직여요 */
@@ -86,9 +93,11 @@ async function pet(s, st, sh, h) {
   const c = await shape(s, st, sh), R = new T.Group(), I = new T.Group(); R.add(I); const mk = (g, m, o, par, cast) => { const a = new T.Mesh(g, m); a.castShadow = cast !== false; if (o) a.add(new T.Mesh(o, inkMat)); par.add(a); return a; }; const o = { root: R, inner: I, h, kind: c.kind, seat: null, ph: Math.random() * 9 };
   const k = h / c.h; I.scale.setScalar(k); const B = new T.Group(); I.add(B); mk(c.sol, matV, c.out, B); if (c.gl) mk(c.gl, matG, c.outG, B, false);
   const L = c.legs.map((l) => { const g = mk(l.g, matV, l.out, c.float ? B : I); g.position.set(...l.p); return [g, l.f]; }), WG = c.wings.map((w) => { const g = mk(w.g, matV, w.out, B); g.position.set(...w.p); return [g, w.s, w]; }), SW = (c.swing || []).map((w) => { const g = mk(w.g, matV, w.out, B); g.position.set(...w.p); return [g, w]; });
+  const HL = (c.halo || []).map((w) => { const g = mk(w.g, matG, w.out, B, false); g.position.set(...w.p); return [g, w]; });
   o.seat = [0, c.seat[1] * h, c.seat[2] * h]; o.wide = (c.wide || .6) * h; const hop = c.hop || 0;
   o.move = (t, v, fly) => {
     const w = Math.min(1, v / 5), run = Math.min(1, Math.max(0, (v - 6) / 6)), p = t * (6.5 + run * 4 + hop * 2) + o.ph, br = Math.sin(t * 2 + o.ph);
+    HL.forEach(([g, w]) => { g.position.y = w.p[1] + Math.sin(t * 2.2 + w.i * .9) * .025 * c.h; g.rotation.y = Math.sin(t * 1.3 + w.i) * .35; });
     L.forEach(([g, f], i) => { const q = p + f * Math.PI + (i > 1 ? run * 1.1 : 0); g.rotation.x = fly ? .9 : Math.sin(q) * (.55 + run * .35) * w; });
     B.position.y = Math.abs(Math.sin(p)) * (.06 + hop * .1) * w + br * .008 + (c.float ? .12 + Math.sin(t * 1.7 + o.ph) * .05 : 0); B.rotation.x = Math.sin(p) * .04 * run + (hop || c.float ? w * .1 : 0); B.rotation.z = hop ? Math.sin(p) * .06 * w : 0; if (hop) B.scale.set(1 - br * .012, 1 + br * .016, 1 - br * .012);
     WG.forEach(([g, s, q]) => { g.rotation.z = s * (q.buzz ? .15 + Math.sin(t * 34) * .3 : fly ? Math.sin(t * 5) * .55 + .1 : (q.rest === undefined ? .55 : q.rest) + Math.sin(t * 1.8 + o.ph) * .06 - w * .1); });
