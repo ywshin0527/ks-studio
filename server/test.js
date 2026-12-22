@@ -252,11 +252,22 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     const n = C.wallets.ra.go.pets.length, l = (await go('raid', { k: 'link', q: 2 }, a)).j; assert.ok(l.ok); assert.strictEqual(l.me.pets.length, n + 1); assert.strictEqual((await go('raid', { k: 'link', q: 2 }, a)).s, 409);
     await go('raid', { k: 'join', gate: 0, priv: 1 }, a); await go('raid', { k: 'start' }, a); GO.rooms.get(GO.L('ra').r).f.hp = 1; const again = (await go('raid', { k: 'hit', m: 1 }, a)).j.raid.res; assert.strictEqual(again.coins, 0); assert.strictEqual(again.orbs.length, 0);
   });
+  await t('탐험: 레이드 보스 공격 피하기 (자리에서 벗어나기, 대시, 하트가 다 떨어지면 짐)', async () => {
+    const a = await join('rc'); GO.G('rc').pets[0].lv = 30; await go('raid', { k: 'join', gate: 0, priv: 1 }, a); await go('raid', { k: 'start' }, a);
+    const r = GO.rooms.get(GO.L('rc').r), p = r.pl.rc, hp = () => p.team.reduce((x, f) => x + f.hp, 0), atk = (o) => { r.next = Date.now() + 1e6; const x = Object.assign({ id: 900 + r.atk.length, k: 'slam', sh: [{ x: 0, z: 10, r: 2.5 }], m: 1, on: 0, at: Date.now(), done: {} }, o); r.atk.push(x); return x.id; }, pos = (id, rx, rz, d) => go('raid', Object.assign({ k: 'pos', id, rx, rz }, d ? { da: 50 } : {}), a);
+    r.next = Date.now() + 1e6; r.atk.length = 0; p.x = 4; p.z = 10; let h = hp(); await pos(atk(), 4, 10); assert.strictEqual(hp(), h); // 벗어남
+    let id = atk(); await pos(id, 0, 10); assert.ok(hp() < h); h = hp(); await pos(id, 0, 10); assert.strictEqual(hp(), h); // 맞음, 한 번만
+    await pos(atk({ k: 'wave', sh: [] }), 0, 10, 1); assert.strictEqual(hp(), h); assert.ok(r.log.some((l) => l.a === 'dodge')); // 대시로 파도 피함
+    await pos(atk({ at: Date.now() + 5000 }), 0, 10); assert.strictEqual(hp(), h); // 아직 안 터짐
+    p.x = 0; p.z = 10; p.pt = Date.now(); await go('raid', { k: 'dash', rx: 10, rz: 15 }, a); assert.ok(Math.hypot(p.x, p.z - 10) < 7); // 순간이동 막음
+    p.da = 0; r.life = 1; p.team.forEach((f) => { f.hp = 1; }); for (let i = 0; i < p.team.length; i++) await pos(atk({ k: 'wave', sh: [] }), 0, 10); assert.strictEqual(r.st, 'lost');
+  });
   await t('탐험 이야기: 순서대로만, 임무·수호자·보상 한 번씩, 끝까지 깰 수 있음', async () => {
     const vm = require('vm'), win = {}; vm.runInNewContext(require('fs').readFileSync(__dirname + '/../go/story.js', 'utf8'), { window: win }); const CH = win.KSSTORY.CH; assert.strictEqual(CH.length, K.STORY.length);
     const tk = await join('story', 'hexa'), st = (act, ch, zone) => go('story', { act, ch, zone }, tk); assert.strictEqual((await st('claim', 0)).s, 409); assert.strictEqual((await st('start', 3)).s, 409);
     for (let ch = 0; ch < CH.length; ch++) {
       let me = (await st('start', ch)).j.me; assert.strictEqual(me.story.ch, ch); assert.strictEqual((await st('claim', ch)).s, 409); assert.strictEqual((await st('guard', ch, me.story.zone)).s, 409); assert.strictEqual(CH[ch].g || '', K.STORY[ch].g || '');
+      if (ch) { assert.ok(CH[ch].talk.length); const by = me.story.by; assert.strictEqual((await go('story', { act: 'meet', ch, n: (by + 1) % 5 }, tk)).s, 409); me = (await go('story', { act: 'meet', ch, n: by }, tk)).j.me; assert.deepStrictEqual(me.story.m[0], ['meet', 1, 1]); }
       me.story.m.forEach(([k, n]) => { C.wallets.story.go.st.c[k] = n; });
       if (CH[ch].g) { assert.strictEqual((await st('claim', ch)).s, 409); assert.strictEqual((await st('guard', ch, 'nowhere')).s, 409); assert.strictEqual((await st('guard', ch, me.story.zone)).j.battle.foe.team[0].s, CH[ch].g); assert.ok((await go('act', { k: 'link', q: 1 }, tk)).j.battle.res.guard); }
       const r = await st('claim', ch); assert.strictEqual(r.s, 200, JSON.stringify(r.j)); assert.strictEqual((await st('claim', ch)).s, 409);

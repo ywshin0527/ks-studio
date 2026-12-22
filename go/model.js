@@ -39,9 +39,17 @@ async function fromSVG(txt, shiny) {
   const N = GX * GX, U = new Uint8Array(N), solids = []; let body = null;
   its.forEach((it) => { it.solid = it.fill && it.s && it.el.tagName !== 'text' && it.op > .7 && it.area * US * US > 95; if (it.solid && (!body || it.area > body.area)) body = it; });
   its.forEach((it) => { if (it.solid) for (let i = 0; i < N; i++) if (it.mask[i] >= .5) U[i] = 1; });
-  its.forEach((it) => { if (it.solid || it.op < .7 || it.el.tagName === 'text') return; let out = 0; for (let i = 0; i < N; i++) if (it.mask[i] >= .5 && !U[i]) out++; if (out > it.area * .55 && it.area > 5) it.solid = true; });
+  its.forEach((it, k) => { if (!it.fill && k && its.slice(0, k).some((q) => { if (q.fill || q.sw < it.sw + 2) return false; let o = 0; for (let i = 0; i < N; i++) if (it.mask[i] >= .5 && q.mask[i] >= .5) o++; return o > it.area * .8; })) return; if (it.solid || it.op < .7 || it.el.tagName === 'text') return; let out = 0; for (let i = 0; i < N; i++) if (it.mask[i] >= .5 && !U[i]) out++; if (out > it.area * .55 && it.area > 5) it.solid = true; });
   if (!body) body = its[0];
+  /* 몸 앞에 겹쳐 그린 큰 판은 몸에 바로 칠하고, 눈은 볼록한 구슬로 만들어요 */
+  const bk = its.indexOf(body), dark = (c) => { const m = /^#([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; const v = parseInt(m[1], 16); return (v >> 16) + (v >> 8 & 255) + (v & 255) < 230; };
+  its.forEach((it, k) => { if (k <= bk) return; let o = 0; for (let i = 0; i < N; i++) if (it.mask[i] >= .5 && body.mask[i] >= .5) o++; it.on = o / it.area; if (it.solid && it.on > .9 && it.area > body.area * .4) { it.solid = false; it.plate = true; } const a = it.area * US * US; if (!it.solid && it.fill && it.on > .6 && a > 90 && a < 700 && dark(it.f) && /^(ellipse|circle)$/.test(it.el.tagName) && Math.abs(+it.el.getAttribute('rx') / +it.el.getAttribute('ry') - .85) < .35) { it.solid = it.eye = true; } });
   its.forEach((it) => { if (it.solid) { it.dec = []; solids.push(it); return; } let best = null; for (let k = solids.length - 1; k >= 0; k--) { let o = 0; const q = solids[k].mask; for (let i = 0; i < N; i++) if (it.mask[i] >= .5 && q[i] >= .5) o++; if (o > it.area * .45) { best = solids[k]; break; } if (o > it.area * .15 && !best) best = solids[k]; } if (best) best.dec.push(it); });
+  /* 좌우 짝이 있는지 (없으면 꼬리일 수 있어요) */
+  solids.forEach((it) => { let c = 0, y = 0, n = 0; for (let i = 0; i < N; i++) if (it.mask[i] >= .5) { c += i % GX; y += (i / GX) | 0; n++; } it.mx = c / n - 64; it.my = y / n; }); solids.forEach((it) => { it.pair = solids.some((q) => q !== it && Math.abs(q.mx + it.mx) < 6 && Math.abs(q.my - it.my) < 7 && Math.abs(q.area - it.area) < it.area * .3); });
+  /* 꼬리 조각들은 같은 곳에서 한꺼번에 꺾어요 */
+  const box = (it) => { let a = GX, b = 0, c = GX, d = 0; for (let i = 0; i < N; i++) if (it.mask[i] >= .5) { const x = i % GX, y = (i / GX) | 0; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); } return [a, b, c, d]; }, near = (p, q) => p[0] < q[1] + 4 && q[0] < p[1] + 4 && p[2] < q[3] + 4 && q[2] < p[3] + 4;
+  for (const sd of [-1, 1]) { const kb = solids.indexOf(body), L = solids.filter((it, k) => it.pair === false && (k < kb || !it.fill && (it.on || 0) < .4) && Math.sign(it.mx) === sd && Math.abs(it.mx) > 9 / US && U0 + it.my * US > 50); L.forEach((it) => { it.bx = box(it); }); const seed = L.filter((it) => U0 + it.my * US > 60 && it.area * US * US > 130 && (it.bx[sd > 0 ? 0 : 1] - 64) * sd * US < 52).sort((a, b) => b.area - a.area)[0]; if (!seed) continue; const G = [seed]; for (let r = 0; r < 4; r++) L.forEach((it) => { if (!G.includes(it) && G.some((q) => near(q.bx, it.bx))) G.push(it); }); const e = Math.max(4, Math.min(...G.map((it) => (it.bx[sd > 0 ? 0 : 1] - 64) * sd * US))); G.forEach((it) => { it.tail = sd * e; }); }
   /* 부위마다 앞뒤 위치와 두께 */
   const front = new Float32Array(N).fill(-1e3), bi = solids.indexOf(body);
   solids.forEach((it, k) => {
@@ -50,13 +58,15 @@ async function fromSVG(txt, shiny) {
     if (k < bi) c = big ? -13 : -3; else if (it !== body) c = big ? mean * .3 : mean * .82;
     it.emb = k > bi && fr > .8; it.fine = it.area * US * US < 700;
     for (let i = 0; i < N; i++) { const v = sq(h[i]) * (it === body ? .84 : .9); if (it.emb) { const p = front[i] > -500 ? front[i] : mean; z[i] = p + .4 + Math.min(9, v * .55); b[i] = p - 3; } else { z[i] = c + v; b[i] = c - v * .92; } }
-    it.c = c; for (let i = 0; i < N; i++) if (it.mask[i] >= .5) front[i] = Math.max(front[i], z[i]);
+    round3(it, k, bi, h, front, N, body);
+    it.c = it.c0 === undefined ? c : it.c0; for (let i = 0; i < N; i++) if (it.mask[i] >= .5) front[i] = Math.max(front[i], z[i]);
   });
   /* 그림 한 장(아틀라스)에 부위들을 펼쳐요 */
+  const wraps = (it, d) => { if (!it.fill) return !d.fill; if (it.area * US * US < 1500) return false; if (d.plate) { let t = 0, y = 0; while (y < GX - 1 && it.mask[y * GX + 64] < .5) y++; for (let k = 0; k < 6; k++) if (d.mask[(y + k) * GX + 64] >= .5) t++; if (t < 3) return false; } let l = 0, r = 0; for (let y = 0; y < GX; y++) { let a = -1, b = -1; for (let x = 0; x < GX; x++) if (it.mask[y * GX + x] >= .5) { if (a < 0) a = x; b = x; } if (a < 0) continue; for (let k = 0; k < 4; k++) { if (d.mask[y * GX + a + k] >= .5) l++; if (d.mask[y * GX + b - k] >= .5) r++; } } return l > 3 && r > 3; };
   const px = 3.6, W = 1024; let ax = 2, ay = 2, row = 0, inner = ''; const cell = (it, plain) => {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let y = 0; y < GX; y++) for (let x = 0; x < GX; x++) if (it.mask[y * GX + x] > .02) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const u = U0 + (x0 - 1.5) * US, v = U0 + (y0 - 1.5) * US, w = (x1 - x0 + 4) * US, h = (y1 - y0 + 4) * US, k = Math.min(px, (W - 4) / w), pw = Math.ceil(w * k), ph = Math.ceil(h * k); if (ax + pw + 2 > W) { ax = 2; ay += row + 3; row = 0; }
-    inner += '<svg x="' + ax + '" y="' + ay + '" width="' + pw + '" height="' + ph + '" viewBox="' + [u, v, pw / k, ph / k].join(' ') + '">' + (it.fill ? wrapped(it.el, (e) => { e.setAttribute('stroke', it.f); e.setAttribute('stroke-width', Math.max(6, it.sw * 1.8)); }) : wrapped(it.el, (e) => e.setAttribute('stroke-width', it.sw + 5))) + (plain ? '' : it.dec.map((d) => wrapped(d.el)).join('')) + '</svg>';
+    inner += '<svg x="' + ax + '" y="' + ay + '" width="' + pw + '" height="' + ph + '" viewBox="' + [u, v, pw / k, ph / k].join(' ') + '">' + (it.fill ? wrapped(it.el, (e) => { e.setAttribute('stroke', it.f); e.setAttribute('stroke-width', Math.max(6, it.sw * 1.8)); }) : wrapped(it.el, (e) => e.setAttribute('stroke-width', it.sw + 5))) + it.dec.filter((d) => !plain || wraps(it, d)).map((d) => wrapped(d.el)).join('') + '</svg>';
     const c = { x: ax - u * k, y: ay - v * k, k }; ax += pw + 3; row = Math.max(row, ph); return c; };
   solids.forEach((it) => { it.cf = cell(it); it.cb = it.dec.length && !it.emb ? cell(it, true) : it.cf; }); const H = Math.ceil((ay + row + 4) / 4) * 4;
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + W + '" height="' + H + '"><defs>' + defs + '</defs>' + inner + '</svg>'); await img.decode();
@@ -64,13 +74,39 @@ async function fromSVG(txt, shiny) {
   const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.flipY = false; tex.anisotropy = 4;
   const g = solids.map((it) => mesh(it, W, H)).filter(Boolean), geo = T.mergeGeometries(g); geo.computeBoundingBox(); const bb = geo.boundingBox, by = body.zf;
   /* 발바닥을 0에, 키를 1로 */
-  const hh = bb.max.y - bb.min.y, k = 1 / hh; geo.translate(0, -bb.min.y, 0); geo.scale(k, k, k); const mat = new T.MeshStandardMaterial({ map: tex, roughness: .68, metalness: 0 });
+  const hh = bb.max.y - bb.min.y, k = 1 / hh; geo.translate(0, -bb.min.y, 0); geo.scale(k, k, k); const mat = new T.MeshStandardMaterial({ map: tex, roughness: .62, metalness: 0, side: solids.some((q) => q.open) ? T.DoubleSide : T.FrontSide });
   return { kind: 'puff', geo, mat, out: hull(geo, 1.15 * k), wide: (bb.max.x - bb.min.x) * k };
+}
+/* 부위마다 진짜 입체 자리를 잡아요: 모자·왕관은 빙 두르고, 꼬리는 뒤로, 발은 앞으로, 날개는 비스듬히 */
+function round3(it, k, bi, h, front, N, body) {
+  const m = it.mask, w = new Float32Array(GX), mid = 64, z = it.zf, b = it.zb; let sx = 0, sy = 0, n = 0, same = 0, rows = 0, x0 = GX, x1 = 0, y0 = GX, y1 = 0, over = 0, fm = 0;
+  for (let i = 0; i < N; i++) if (m[i] >= .5) { const x = i % GX, y = (i / GX) | 0; n++; sx += x; sy += y; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); w[y] = Math.max(w[y], Math.abs(x - mid) + .6); if (m[y * GX + Math.min(GX - 1, 2 * mid - x)] >= .5) same++; if (Math.abs(x - mid) < 4 && front[i] > -500) { over++; fm = Math.max(fm, front[i]); } }
+  if (!n) return; const cx = (sx / n - mid) * US, cy = U0 + sy / n * US, a = n * US * US, inBody = it.on || 0; let mw = 0; for (let y = y0; y <= y1; y++) { rows += 2 * w[y]; mw = Math.max(mw, w[y] * US); }
+  const rev = (q, c0, need) => { let ws = w; for (let r = 0; r < 2; r++) { const o = ws.slice(); for (let y = y0 + 1; y < y1; y++) o[y] = Math.max(ws[y], (ws[y - 1] + ws[y + 1]) / 2); ws = o; } it.c0 = c0; it.emb = false; for (let i = 0; i < N; i++) { const y = (i / GX) | 0, d = (i % GX - mid) * US, W = ws[y] * US, v = Math.sqrt(Math.max(0, W * W - d * d)) * q; z[i] = c0 + v + need * Math.max(0, 1 - Math.abs(d) / (W || 1)); b[i] = c0 - v; } };
+  if (it === body) { it.bw = mw; let wy = y0; for (let y = y0; y <= y1; y++) if (w[y] >= w[wy]) wy = y; if (same / n > .9 && n / rows > .9 && wy > y0 + (y1 - y0) * .58 && w[y0 + 3] * US < mw * .75) { const zi = z.slice(), bo = b.slice(); rev(.88, 0, 0); for (let i = 0; i < N; i++) { z[i] = z[i] * .75 + zi[i] * .25; b[i] = b[i] * .75 + bo[i] * .25; } } return; } if (it.eye) { it.emb = it.fine = true; for (let i = 0; i < N; i++) { const p = front[i] > -500 ? front[i] : 0; z[i] = p + .3 + Math.min(4.2, h[i] * .5); b[i] = p - 3; } return; }
+  if (it.tail) { const sd = Math.sign(it.tail), ox = Math.abs(it.tail), back = -(body.bw || 40) * .66, c = Math.cos(1.32), q = Math.sin(1.32); it.emb = false; it.c0 = 0; for (let i = 0; i < N; i++) { z[i] = h[i]; b[i] = -h[i]; } it.tf = (x, y, zz) => { const d = x * sd - ox; return [sd * (d * c + zz * q), y + Math.max(0, d) * .12, zz * c - d * q + back]; }; return; }
+  const sym = same / n > .88 && Math.abs(cx) < 3, fill = n / rows; let need = 0; for (let y = y0; y <= y1; y++) for (let x = mid - 3; x < mid + 4; x++) { const i = y * GX + x; if (m[i] >= .5 && front[i] > -500) need = Math.max(need, front[i] - w[y] * US * .9); }
+  /* 1) 가운데에 있는 좌우 대칭 부위 → 돌려 깎은 모양 */
+  if (sym && fill > .55 && mw > 7 && it.fill && (k < bi || need < 5 || (need < 15 && inBody < .75)) && !(k > bi && inBody > .97 && mw < body.bw * .62)) {
+    const big = k < bi && mw > body.bw * 1.04 && it.area > body.area * .7; rev(big ? .55 : .92, big ? -11 : 0, need > 0 && !big ? need + .8 : 0); if (cy < 50 && !big && mw > 14) { let g = 0; for (let y = y0; y <= y1; y++) { let r = 0; for (let x = x0; x <= x1; x++) if (m[y * GX + x] >= .5 && m[y * GX + x - 1] < .5) r++; if (r > 1) g++; } if (g > (y1 - y0) * .22) { it.open = true; it.ow = w; } } return; }
+  /* 2) 몸 앞에 붙은 큰 얼굴·머리 → 공처럼 튀어나와요 */
+  if (k > bi && it.emb && a > 1100) { let mean = 0, c = 0; for (let i = 0; i < N; i++) if (m[i] >= .5 && front[i] > -500) { mean += front[i]; c++; } mean /= c || 1; it.emb = false; it.rimS = true; it.c0 = mean * .62; for (let i = 0; i < N; i++) { const v = h[i] * .8; z[i] = Math.max(it.c0 + v, front[i] > -500 ? front[i] + Math.min(3, h[i] * .4) : -99); b[i] = it.c0 - v; } return; }
+  if (it.emb) return; const side = Math.sign(cx) || 1, bd = 60 + side * (body.bw || 40);
+  /* 3) 발: 앞뒤로 길쭉하게, 조금 앞으로 */
+  if (cy > 100 && a < 1300 && a > 40 && it.fill && x1 - x0 > (y1 - y0) * .9) { it.c0 = 0; for (let i = 0; i < N; i++) { z[i] = h[i] * 1.5; b[i] = -h[i] * 1.1; } it.tf = (x, y, zz) => [x, y, zz + 9]; return; }
+  /* 4) 아래로 늘어진 다리·촉수는 앞뒤로 흩어요 */
+  if (!it.fill && cy > 88) { if (Math.abs(cx) < 6) it.tf = (x, y, zz) => [x, y, zz + (Math.abs(x) < body.bw * .82 ? 13 * Math.sin(x * .33 + 1) : 0)]; return; }
+  if (Math.abs(cx) < 9) return; const r = (U0 + (side > 0 ? x0 : x1) * US) - 60, twin = same / n > .5; /* 안쪽 끝(붙은 곳) */
+  /* 한 그림에 양쪽이 같이 있거나 몸 밖으로 나간 옆 부위를 붙은 곳에서 꺾어요 */
+  const turn = (ang, dz) => { const c = Math.cos(ang), q = Math.sin(ang), ox = Math.sign(r) === side || Math.abs(r) < 6 ? r : side * 8; return (x, y, zz) => { const d = (x - ox) * side; return d < 0 ? [x, y, zz + dz] : [ox + side * (d * c + zz * q), y, zz * c - d * q + dz]; }; };
+  if (cy < 46) { const base = 116 - (U0 + y1 * US), full = Math.min(1.15, 1 + 0); for (let i = 0; i < N; i++) { const v = Math.min(15, h[i]) * full; z[i] = v; b[i] = -v; } it.c0 = 0; it.tf = (x, y, zz) => { const u = Math.max(0, y - base); return [x, y, zz - u * .2 + (k > bi ? 2 : -2)]; }; return; }
+  if (a > 330) { it.tf = turn(.62, k > bi ? -4 : -8); return; }
+  for (let i = 0; i < N; i++) { z[i] = h[i]; b[i] = -h[i]; } it.c0 = 0; it.tf = turn(-.5, 5);
 }
 function soft(m) { let a = m; for (let k = 0; k < 2; k++) { const o = new Float32Array(a.length); for (let y = 1; y < GX - 1; y++) for (let x = 1; x < GX - 1; x++) { const i = y * GX + x; o[i] = (a[i] * 4 + (a[i - 1] + a[i + 1] + a[i - GX] + a[i + GX]) * 2 + a[i - GX - 1] + a[i - GX + 1] + a[i + GX - 1] + a[i + GX + 1]) / 16; } a = o; } return a; }
 function mesh(it, W, H) {
   const step = it.fine ? 1 : 2, P = [], NRM = [], UV = [], IX = [], key = new Map(), m = it.fine ? it.mask : soft(it.mask), at = (x, y) => m[y * GX + x] || 0, pos = [], side = it.emb ? [0] : [0, 1];
-  const vert = (s, x, y, rim) => { const k = s + ':' + x.toFixed(3) + ':' + y.toFixed(3); let i = key.get(k); if (i !== undefined) return i; const xi = Math.min(GX - 2, Math.floor(x)), yi = Math.min(GX - 2, Math.floor(y)), fx = x - xi, fy = y - yi, Z = s ? it.zb : it.zf, smp = () => (Z[yi * GX + xi] * (1 - fx) + Z[yi * GX + xi + 1] * fx) * (1 - fy) + (Z[(yi + 1) * GX + xi] * (1 - fx) + Z[(yi + 1) * GX + xi + 1] * fx) * fy, z = rim ? (it.emb ? smp() - 2.4 : it.c) : Z[yi * GX + xi]; i = P.length / 3; const u = U0 + (x + .5) * US, v = U0 + (y + .5) * US, c = s ? it.cb : it.cf; P.push(u - 60, 116 - v, z); UV.push((c.x + u * c.k) / W, (c.y + v * c.k) / H); pos.push((rim ? 'r' : s) + ':' + x.toFixed(3) + ':' + y.toFixed(3)); key.set(k, i); return i; };
+  const vert = (s, x, y, rim) => { const k = s + ':' + x.toFixed(3) + ':' + y.toFixed(3); let i = key.get(k); if (i !== undefined) return i; const xi = Math.min(GX - 2, Math.floor(x)), yi = Math.min(GX - 2, Math.floor(y)), fx = x - xi, fy = y - yi, Z = s ? it.zb : it.zf, smp = () => (Z[yi * GX + xi] * (1 - fx) + Z[yi * GX + xi + 1] * fx) * (1 - fy) + (Z[(yi + 1) * GX + xi] * (1 - fx) + Z[(yi + 1) * GX + xi + 1] * fx) * fy, z = rim ? (it.emb || it.rimS ? smp() - 2.4 : it.open && Math.abs(x - 64) < it.ow[Math.min(GX - 1, Math.round(y))] * .95 ? smp() : it.c) : Z[yi * GX + xi]; i = P.length / 3; const u = U0 + (x + .5) * US, v = U0 + (y + .5) * US, c = s ? it.cb : it.cf; { const q = it.tf ? it.tf(u - 60, 116 - v, z) : null; q ? P.push(q[0], q[1], q[2]) : P.push(u - 60, 116 - v, z); } UV.push((c.x + u * c.k) / W, (c.y + v * c.k) / H); pos.push((rim ? 'r' : s) + ':' + x.toFixed(3) + ':' + y.toFixed(3)); key.set(k, i); return i; };
   for (let y = 0; y < GX - step; y += step) for (let x = 0; x < GX - step; x += step) {
     const c = [[x, y], [x + step, y], [x + step, y + step], [x, y + step]], v = c.map((q) => at(q[0], q[1])); if (v.every((q) => q < .5)) continue; const poly = [];
     for (let k = 0; k < 4; k++) { const a = c[k], b = c[(k + 1) % 4], va = v[k], vb = v[(k + 1) % 4]; if (va >= .5) poly.push([a[0], a[1], false]); if ((va >= .5) !== (vb >= .5)) { const lo = va < vb, t0 = (.5 - (lo ? va : vb)) / Math.abs(vb - va), p = lo ? a : b, q = lo ? b : a; poly.push([p[0] + (q[0] - p[0]) * t0, p[1] + (q[1] - p[1]) * t0, true]); } }
@@ -183,7 +219,7 @@ function trainer(look, arm) {
 const cache = new Map();
 function shape(s, st, sh) {
   const k = s + st + (sh ? '*' : ''); if (cache.has(k)) return cache.get(k); let p;
-  if (BEAST[s]) p = Promise.resolve().then(() => beast(s, st, sh)); else { const w = window.KSWILD.by[s], m = !w && window.KSREP.MASC.find((x) => x.id === s); p = fromSVG(w ? window.KSWILD.svg(w, st) : window.KSREP.svg(m, st), sh); }
+  if (s === 'owl') p = fromSVG(window.KSSTORY.owl, 0); else if (BEAST[s]) p = Promise.resolve().then(() => beast(s, st, sh)); else { const w = window.KSWILD.by[s], m = !w && window.KSREP.MASC.find((x) => x.id === s); p = fromSVG(w ? window.KSWILD.svg(w, st) : window.KSREP.svg(m, st), sh); }
   cache.set(k, p); p.catch(() => cache.delete(k)); return p;
 }
 /* 키 h 미터짜리 친구 한 마리. move(시간, 속도)로 움직여요 */

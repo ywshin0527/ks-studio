@@ -54,6 +54,8 @@ TYPES.forEach((t, k) => { [[105, .3], [165, -.32], [235, .34], [300, -.2], [365,
 GATES.push({ x: SX, z: -60, t: 'secret' }); STOPS.push({ x: SX + 40, z: 30 });
 [['불꽃 소년 태오', 'fire', 6, ['hwaryang', 'lavagom']], ['물결 소녀 미루', 'water', 9, ['penggeuri', 'ppogeulge', 'bangulbi']], ['숲지기 아린', 'grass', 13, ['ipto', 'bawigom', 'kkotppul']], ['번개 기사 지오', 'elec', 18, ['gangcheol', 'neonyang', 'pokpungmae']], ['별지기 하람', 'star', 24, ['haengseongi', 'dalto', 'bamgeurim']]].forEach((n, k) => NPCS.push(Object.assign(pol(k, 130, 0), { n: n[0], t: n[1], lv: n[2], team: n[3], coins: 10 + k * 5 })));
 NPCS.push({ x: 26, z: 10, n: '챔피언 세라', t: 'star', lv: 36, team: ['noeho', 'bihwaryong', 'eunharyong'], coins: 60, champ: true });
+NPCS.push({ x: -30, z: -8, n: '라이벌 하루', t: 'star', lv: 4, team: ['dalto'], coins: 5, rival: true });
+const LAB = { x: -44, z: 0 }, ROOM = { x: 6000, z: 0, y: 500 }, PED = (i) => ({ x: ROOM.x + (i < 4 ? -1 : 1) * (2.2 + (i % 4 % 2) * 1.9), z: -2.6 + (i % 4 > 1 ? 2.9 : 0) }); // 부엉 박사 연구소: 건물과 안쪽 방
 const HOLE = pol(4, 398, .1), TRADER = { x: -26, z: 12 };
 /* ───── 기술 ───── */
 const MV = {
@@ -62,6 +64,9 @@ const MV = {
 const SUP = [{ n: '단단 방어', k: 'guard' }, { n: '기운 모으기', k: 'heal' }, { n: '용기 외치기', k: 'boost' }];
 const moves = (s) => { const t = SP[s].type; let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 997; return [{ n: '재빠른 박치기', p: 32, c: 0, t: '' }, { n: MV[t][0], p: 46, c: 1, t }, { n: MV[t][1], p: 88, c: 3, t }, Object.assign({ c: 1 }, SUP[h % 3])]; };
 const ARCH = [[100, 13, 11, 11], [88, 15, 9, 14], [116, 11, 13, 8], [95, 14, 10, 13]];
+/* 레이드 자리: 문 앞쪽 바닥 (x 옆, z 앞), 보스는 z=b */
+const AR = { x: 10, z0: 6.6, z1: 15, b: 3.4 };
+function inAtk(o, x, z) { return o.k === 'wave' || o.sh.some((s) => { if (s.r) return Math.hypot(x - s.x, z - s.z) < s.r + .25; const a = x - s.x, b = z - s.z, d = a * s.dx + b * s.dz; return d > 0 && d < s.l && Math.abs(a * s.dz - b * s.dx) < s.w + .25; }); }
 function stats(p, orb) {
   const d = SP[p.s]; let h = 0; for (const c of p.s) h += c.charCodeAt(0);
   const b = ARCH[h % 4], k = [.94, .99, 1.05, 1.12, 1.2][d.rar] * (1 + .045 * (p.lv - 1)) * [1, 1.12, 1.26][stageOf(p.s, p.lv)] * (d.evo ? 1 : 1.08), z = Math.sqrt(p.sz || 1), o = (t) => (orb && orb.k === t ? 1 + ORBV[orb.r] / 100 : 1);
@@ -69,13 +74,13 @@ function stats(p, orb) {
 }
 /* ───── 이야기 임무 (대사는 go/story.js) ───── */
 const STORY = [
-  { m: [['catch', 2], ['stop', 1]], coins: 20, orb: 0 },
-  { m: [['fire', 2], ['stop', 2]], g: 'haenimi', zone: 'fire', coins: 30, orb: 0 },
-  { m: [['water', 3], ['win', 2]], g: 'soragong', zone: 'water', coins: 40, orb: 1 },
-  { m: [['grass', 3], ['nice', 3]], g: 'nabirang', zone: 'grass', coins: 50, orb: 1 },
-  { m: [['elec', 4], ['stop', 3]], g: 'wiseongi', zone: 'elec', coins: 60, orb: 2 },
-  { m: [['star', 4], ['raid', 1]], g: 'yunibyeol', zone: 'star', coins: 70, orb: 2 },
-  { m: [['catch', 8], ['nice', 5]], g: 'kkamanghol', zone: 'star', coins: 200, orb: 3, arms: 'comet' },
+  { m: [['rival', 1], ['catch', 2], ['stop', 1]], by: 6, coins: 20, orb: 0 },
+  { m: [['meet', 1], ['fire', 2], ['stop', 2]], by: 0, g: 'haenimi', zone: 'fire', coins: 30, orb: 0 },
+  { m: [['meet', 1], ['water', 3], ['win', 2]], by: 1, g: 'soragong', zone: 'water', coins: 40, orb: 1 },
+  { m: [['meet', 1], ['grass', 3], ['nice', 3]], by: 2, g: 'nabirang', zone: 'grass', coins: 50, orb: 1 },
+  { m: [['meet', 1], ['elec', 4], ['stop', 3]], by: 3, g: 'wiseongi', zone: 'elec', coins: 60, orb: 2 },
+  { m: [['meet', 1], ['star', 4], ['raid', 1]], by: 4, g: 'yunibyeol', zone: 'star', coins: 70, orb: 2 },
+  { m: [['meet', 1], ['catch', 8], ['nice', 5]], by: 5, g: 'kkamanghol', zone: 'star', coins: 200, orb: 3, arms: 'comet' },
 ];
 const WEIGHT = [100, 42, 14, 3.6, .8], RATE = [.5, .38, .25, .14, .07];
 const SLOT = 10 * 60000;
@@ -109,7 +114,7 @@ function create(env) {
   function storyPub(g) {
     const st = g.st, d = STORY[st.ch]; if (!d) return { ch: st.ch, total: STORY.length, end: true };
     const done = st.on && d.m.every(([k, n]) => (st.c[k] || 0) >= n);
-    return { ch: st.ch, total: STORY.length, on: st.on, m: d.m.map(([k, n]) => [k, n, st.on ? st.c[k] || 0 : 0]), zone: d.zone || '', guard: done && !!d.g && !st.g, claim: done && (!d.g || st.g), coins: d.coins };
+    return { ch: st.ch, total: STORY.length, on: st.on, m: d.m.map(([k, n]) => [k, n, st.on ? st.c[k] || 0 : 0]), zone: d.zone || '', by: d.by, guard: done && !!d.g && !st.g, claim: done && (!d.g || st.g), coins: d.coins };
   }
   const count = (g, ...keys) => { const st = g.st, d = STORY[st.ch]; if (d && st.on) for (const [k, n] of d.m) if (keys.includes(k)) st.c[k] = Math.min(n, (st.c[k] || 0) + 1); };
   function me(u) {
@@ -145,7 +150,7 @@ function create(env) {
   }
   function done(b, w) { if (b.over) return; b.over = true; b.win = w; b.t = now(); b.s.forEach((s, i) => { if (s.u) reward(b, s.u, i, w === i); }); }
   function reward(b, u, i, won) {
-    const g = G(u), w = env.wallet(u), ev = [], f = b.s[1 - i], r = { ev, coins: 0 };
+    const g = G(u), w = env.wallet(u), ev = [], f = b.s[1 - i], r = { ev, coins: 0 }; if (b.kind === 'npc' && NPCS[b.npc].rival) count(g, 'rival'); // 져도 이야기는 이어져요
     if (won) {
       const lv = Math.max(...f.team.map((x) => x.lv)), base = 10 + lv * 4 * (b.kind === 'wild' ? 1 : 1.6);
       b.s[i].team.forEach((x, j) => { const p = g.pets.find((q) => q.i === x.i); if (p) gainPet(g, p, base * (j === b.s[i].cur ? 1 : .6), ev); });
@@ -185,10 +190,26 @@ function create(env) {
   function raidStart(r) {
     const b = r.boss, real = Object.keys(r.pl), lv = Math.round(real.reduce((a, k) => a + r.pl[k].team[0].lv, 0) / real.length), NM = ['도우미 콩이', '도우미 별이', '도우미 바람', '도우미 솔이'];
     for (let i = 0; Object.keys(r.pl).length < 4; i++) { const s = pick(WILD_IDS.filter((id) => SP[id].rar < 3)); r.pl['~' + i] = { bot: true, name: NM[i], team: [fighter(mk(s, Math.max(5, lv)))], cur: 0, dmg: 0, cd: now() + 1500 + i * 400, sp: 0, gd: 0, down: 0 }; }
-    const n = Object.keys(r.pl).length, f = fighter({ i: 'boss', s: b.s, lv: b.lv, sz: 1 }), eq = Math.max(1, Math.min(1.6, lv / b.lv + .55)); f.max = f.hp = Math.round(f.max * (1.7 + b.tier * .5) * n * eq); f.atk *= .8; r.f = f; r.st = 'fight'; r.at = now(); r.end = now() + 150000; r.next = now() + 4000; r.k = 0;
+    const ks = Object.keys(r.pl), n = ks.length, f = fighter({ i: 'boss', s: b.s, lv: b.lv, sz: 1 }), eq = Math.max(.8, Math.min(1.6, lv / b.lv + .45)); f.max = f.hp = Math.round(f.max * (2.9 + b.tier * .38) * (real.length + (n - real.length) * .4) * eq); r.f = f; r.st = 'fight'; r.at = now(); r.end = now() + 180000; r.next = now() + 2600; r.k = 0; r.an = 0; r.atk = []; r.life = r.lmax = 2 + real.length; r.mad = 0; r.diz = 0;
+    ks.forEach((k, i) => { const p = r.pl[k]; p.x = (i - (n - 1) / 2) * 3; p.z = 11.5; p.pt = now(); p.da = 0; });
   }
   const rsay = (r, o) => { o.n = ++r.n; r.log.push(o); if (r.log.length > 50) r.log.shift(); };
-  function raidHit(r, k, m) { const p = r.pl[k], a = p.team[p.cur], big = m === 2, ty = SP[a.s].type, e = m === 0 ? 1 : eff(ty, SP[r.f.s].type), v = Math.max(1, Math.round([34, 48, 130][m] * a.atk / r.f.def * .3 * e * (rnd() < .08 ? 1.5 : 1) * (.9 + rnd() * .2) * (a.orb && a.orb.k === ty && m ? 1 + ORBV[a.orb.r] / 100 : 1))); r.f.hp = Math.max(0, r.f.hp - v); p.dmg += v; p.sp = big ? 0 : Math.min(100, p.sp + 12); rsay(r, { a: 'hit', u: k, v, m, t: m ? ty : '', e }); if (r.f.hp <= 0) raidEnd(r, true); }
+  function raidHit(r, k, m) { const p = r.pl[k], a = p.team[p.cur], big = m === 2, ty = SP[a.s].type, e = m === 0 ? 1 : eff(ty, SP[r.f.s].type), v = Math.max(1, Math.round([34, 48, 130][m] * a.atk / r.f.def * .3 * e * (rnd() < .08 ? 1.5 : 1) * (.9 + rnd() * .2) * (a.orb && a.orb.k === ty && m ? 1 + ORBV[a.orb.r] / 100 : 1) * (p.bot ? .4 : 1) * (r.diz > now() ? 1.6 : 1))); r.f.hp = Math.max(0, r.f.hp - v); p.dmg += v; p.sp = big ? 0 : Math.min(100, p.sp + 12); rsay(r, { a: 'hit', u: k, v, m, t: m ? ty : '', e }); if (r.f.hp <= 0) raidEnd(r, true); }
+  /* 보스 공격: 바닥에 빨간 자리가 먼저 보이고(warn), at에 터져요. 자리에서 벗어나거나, 터지는 순간 대시하면 피해요 */
+  function raidPos(p, q, t) { if (q.rx === undefined) return; let x = +q.rx, z = +q.rz; if (!isFinite(x) || !isFinite(z)) return; x = Math.max(-AR.x, Math.min(AR.x, x)); z = Math.max(AR.z0, Math.min(AR.z1, z)); const dt = Math.min(3, (t - p.pt) / 1000), d = Math.hypot(x - p.x, z - p.z), lim = dt * 8.5 + 6.5; if (d > lim) { x = p.x + (x - p.x) * lim / d; z = p.z + (z - p.z) * lim / d; } p.x = x; p.z = z; p.pt = t; }
+  function raidWarn(r, t) {
+    const tier = r.boss.tier, f = r.f, ks = Object.keys(r.pl).filter((k) => !(r.pl[k].down > t)), real = ks.filter((k) => !r.pl[k].bot), mad = f.hp < f.max * .5; if (mad && !r.mad) { r.mad = 1; rsay(r, { a: 'mad' }); }
+    r.k++; const sp = (mad ? .84 : 1) * [1, 1, .95, .9, .84][tier], C = (x, z, q) => ({ x: Math.max(-AR.x, Math.min(AR.x, x)), z: Math.max(AR.z0, Math.min(AR.z1, z)), r: q }), aim = () => r.pl[pick(real.length && rnd() < .75 ? real : ks.length ? ks : Object.keys(r.pl))], ray = (x, z, w) => { const d = Math.hypot(x, z - AR.b) || 1; return { x: 0, z: AR.b, dx: x / d, dz: (z - AR.b) / d, w, l: 20 }; };
+    let k = r.k % 4 === 0 ? 'wave' : pick(tier > 1 || mad ? ['slam', 'beam', 'rain', 'rush', 'fan'] : ['slam', 'beam', 'rain', 'slam']), sh = [], w = 1500, m = 1;
+    if (k === 'wave') { w = 1900; m = 1.35; } else if (k === 'slam') { sh = (ks.length ? ks : Object.keys(r.pl)).map((u) => C(r.pl[u].x, r.pl[u].z, 2.5)); } else if (k === 'beam') { const a = aim(); sh = [ray(a.x, a.z, 1.5)]; w = 1300; m = 1.15; } else if (k === 'rush') { const a = aim(); sh = [ray(a.x, a.z, 2.3)]; w = 1450; m = 1.25; } else if (k === 'fan') { const a = aim(), g = Math.atan2(a.x, a.z - AR.b); sh = [-.62, 0, .62].map((o) => ray(Math.sin(g + o) * 9, AR.b + Math.cos(g + o) * 9, 1.15)); } else { const a = aim(); sh = [C(a.x, a.z, 2.2)]; for (let i = 0; i < 5 + tier; i++) sh.push(C(rnd() * 2 * AR.x - AR.x, AR.z0 + rnd() * (AR.z1 - AR.z0), 2)); }
+    const o = { id: ++r.an, k, sh, m, on: t + 600, at: t + 600 + w * sp, done: {} }; r.atk.push(o); if (r.atk.length > 6) r.atk.shift(); rsay(r, { a: 'warn', id: o.id, k, sh, on: o.on, at: o.at });
+    ks.forEach((u) => { const p = r.pl[u]; if (!p.bot) return; p.sv = rnd() < .62; if (p.sv && k !== 'wave') for (let i = 0; i < 24; i++) { const x = rnd() * 2 * AR.x - AR.x, z = AR.z0 + rnd() * (AR.z1 - AR.z0); if (Math.hypot(x - p.x, z - p.z) < 6 && !inAtk(o, x, z)) { p.x = x; p.z = z; break; } } });
+    const combo = (mad || tier > 2) && k !== 'wave' && r.k % 4 !== 3 && rnd() < .4; r.next = combo ? t + 750 : o.at + (k === 'wave' ? 2900 : mad ? 700 : 1150); if (k === 'wave') r.dz = o.at;
+  }
+  function raidDmg(r, o, u, dash) {
+    if (o.done[u] || r.st !== 'fight') return; o.done[u] = 1; const p = r.pl[u], f = p.team[p.cur], t = now(); if (!f || f.hp <= 0 || p.down > t) return; if (!inAtk(o, p.x, p.z)) return; if (p.bot ? p.sv : dash) { p.sp = Math.min(100, p.sp + 18); if (!p.bot) rsay(r, { a: 'dodge', u }); return; }
+    const gd = p.gd >= o.at, v = Math.max(1, Math.round(f.max * (.31 + .035 * r.boss.tier) * o.m * Math.max(.6, Math.min(1.8, r.f.atk / f.def * .95)) * (eff(SP[r.f.s].type, SP[f.s].type) > 1 ? 1.25 : 1) * (gd ? .35 : 1))); f.hp = Math.max(0, f.hp - v); let ko = 0; if (f.hp <= 0) { ko = 1; if (!p.bot) { const j = p.team.findIndex((x) => x.hp > 0); if (j >= 0) p.cur = j; else { p.down = t + 6000; r.life--; } } else p.cd = t + 7000; } rsay(r, { a: 'hurt', u, v, gd: gd ? 1 : 0, ko }); if (r.life <= 0) raidEnd(r, false);
+  }
   function raidEnd(r, win) { if (r.st === 'won' || r.st === 'lost') return; r.st = win ? 'won' : 'lost'; r.t = now(); r.res = {}; const tot = Object.values(r.pl).reduce((a, p) => a + p.dmg, 0) || 1; Object.keys(r.pl).forEach((u) => { const p = r.pl[u]; if (p.bot) return; const g = G(u), w = env.wallet(u), ev = [], tier = r.boss.tier, key = r.gate + ':' + r.boss.slot, x = { ev, coins: 0, orbs: [], share: Math.round(p.dmg / tot * 100), tries: 0 };
     if (win) { const first = !g.raid[key]; Object.keys(g.raid).forEach((k) => { if (+k.split(':')[1] < r.boss.slot - 2) delete g.raid[k]; }); g.raid[key] = 1; count(g, 'raid'); p.team.forEach((f) => { const q = g.pets.find((z) => z.i === f.i); if (q) gainPet(g, q, 30 + r.boss.lv * 6 * (first ? 1 : .3), ev); }); gainTr(g, first ? 40 * tier : 10, ev);
       if (first) { x.coins = 15 + tier * 15; x.orbs.push(giveOrb(g, tier - 1 + (rnd() < .3 ? 1 : 0))); if (rnd() < .5) x.orbs.push(giveOrb(g, tier - 1)); const pool = Object.keys(ARMS).filter((a) => !g.arms.includes(a) && ARMS[a].r <= tier && ARMS[a].r >= tier - 1); if (pool.length && rnd() < [0, .15, .12, .12, .18][tier]) { x.arms = pick(pool); g.arms.push(x.arms); } x.tries = 3; }
@@ -196,16 +217,16 @@ function create(env) {
   function raidTick(r) {
     if (r.st === 'lobby' && now() >= r.at && Object.keys(r.pl).length) { if (r.code) r.at = now() + 1e9; else raidStart(r); }
     let guard = 0; while (r.st === 'fight' && guard++ < 80) {
+      for (const o of r.atk) if (!o.end && now() >= o.at) { for (const u in r.pl) if (r.pl[u].bot) raidDmg(r, o, u); if (now() >= o.at + 800) { o.end = 1; for (const u in r.pl) raidDmg(r, o, u); } } if (r.st !== 'fight') return; // 0.8초 안에 답이 없으면 마지막 자리로 봐요
+      if (r.dz && now() >= r.dz) { r.diz = r.dz + 2900; r.dz = 0; rsay(r, { a: 'dizzy' }); }
       let t = r.next, who = ''; for (const k in r.pl) if (r.pl[k].bot && r.pl[k].cd < t) { t = r.pl[k].cd; who = k; }
       if (r.end < t && now() >= r.end) return raidEnd(r, false); if (t > now()) return;
       if (who) { const p = r.pl[who]; p.cd = t + 2300 + rnd() * 900; if (p.team[0].hp > 0) raidHit(r, who, p.sp >= 100 ? 2 : 1); else p.team[0].hp = p.team[0].max; continue; }
-      r.k++; const big = r.k % 4 === 0, ks = Object.keys(r.pl), tg = big ? ks : [pick(ks)];
-      tg.forEach((k) => { const p = r.pl[k], f = p.team[p.cur]; if (!f || f.hp <= 0) return; const v = Math.max(1, Math.round((big ? 62 : 52) * r.f.atk / f.def * .3 * eff(SP[r.f.s].type, SP[f.s].type) * (p.gd > t ? .2 : 1))); f.hp = Math.max(0, f.hp - v); if (f.hp <= 0 && !p.bot) { const j = p.team.findIndex((x) => x.hp > 0); if (j >= 0) p.cur = j; else { p.down = t + 7000; } } });
-      rsay(r, { a: big ? 'big' : 'atk', to: tg }); r.next = t + ((r.k + 1) % 4 === 0 ? 4600 : 3200);
+      raidWarn(r, Math.max(t, now() - 300));
     }
   }
   function raidView(r, u, since) { raidTick(r); const p = r.pl[u]; if (p && p.down && now() > p.down) { p.down = 0; p.team.forEach((f) => { f.hp = Math.round(f.max * .5); }); p.cur = 0; }
-    return { id: r.id, st: r.st, gate: r.gate, code: r.code, host: r.host === u, boss: Object.assign({}, r.boss, r.f ? { hp: r.f.hp, max: r.f.max } : {}), at: r.st === 'lobby' ? Math.max(0, r.at - now()) : r.end - now(), big: r.st === 'fight' && (r.k + 1) % 4 === 0 ? r.next - now() : 0, pl: Object.keys(r.pl).map((k) => { const q = r.pl[k], f = q.team[q.cur]; return { u: k, name: q.name, me: k === u, bot: !!q.bot, s: f.s, st: f.st, sh: f.sh, sz: f.sz, hp: f.hp, max: f.max, dmg: q.dmg, sp: q.sp, down: q.down ? q.down - now() : 0, left: q.team.filter((x) => x.hp > 0).length }; }), log: r.log.filter((l) => l.n > (since || 0)), res: r.res ? r.res[u] : null }; }
+    return { id: r.id, st: r.st, gate: r.gate, code: r.code, host: r.host === u, boss: Object.assign({}, r.boss, r.f ? { hp: r.f.hp, max: r.f.max } : {}), at: r.st === 'lobby' ? Math.max(0, r.at - now()) : r.end - now(), life: r.life, lmax: r.lmax, mad: r.mad, diz: r.diz > now() ? r.diz - now() : 0, pl: Object.keys(r.pl).map((k) => { const q = r.pl[k], f = q.team[q.cur]; return { u: k, name: q.name, me: k === u, bot: !!q.bot, x: q.x, z: q.z, s: f.s, st: f.st, sh: f.sh, sz: f.sz, hp: f.hp, max: f.max, dmg: q.dmg, sp: q.sp, down: q.down ? q.down - now() : 0, left: q.team.filter((x) => x.hp > 0).length }; }), log: r.log.filter((l) => l.n > (since || 0)).map((l) => (l.a === 'warn' ? Object.assign({}, l, { on: l.on - now(), at: l.at - now() }) : l)), res: r.res ? r.res[u] : null }; }
 
   /* ── 교환 · 초대 · 방 코드 ── */
   function newCode(kind, u) { let c; do c = String(int(1000, 9999)); while (codes.has(c)); codes.set(c, { kind, u, t: now() }); return c; }
@@ -227,7 +248,7 @@ function create(env) {
       l.inbox = l.inbox.filter((i) => i.till > t); const o = { near: near.slice(0, 24), inbox: l.inbox.map((i) => ({ id: i.id, kind: i.kind, n: i.n })) };
       if (queue && queue.u === u) { if (t - queue.t > 9000) { queue = null; const lv = Math.max(...g.team.map((i) => g.pets.find((p) => p.i === i).lv)); start('bot', sideOf(u, 3), { u: '', name: 'AI 훈련사 ' + pick(['별이', '구름', '노을', '파도']), arm: 'wave', cur: 0, pick: null, team: [0, 1, 2].map(() => fighter(mk(pick(WILD_IDS.filter((x) => SP[x].rar < 4)), Math.max(3, lv + int(-2, 1))))) }); } else { queue.s = t; o.queue = t - queue.t; } }
       const b = l.b && battles.get(l.b); if (b) { b.t = t; tickB(b); o.battle = view(b, u, q.bn); }
-      const r = l.r && rooms.get(l.r); if (r && r.pl[u]) { r.t = t; o.raid = raidView(r, u, q.rn); }
+      const r = l.r && rooms.get(l.r); if (r && r.pl[u]) { r.t = t; if (r.st === 'fight') raidPos(r.pl[u], q, t); o.raid = raidView(r, u, q.rn); }
       const tr = l.tr && rooms.get(l.tr); if (tr) { tr.t = t; try { o.trade = tradeView(tr, u); } catch (e) { l.tr = ''; } }
       return o;
     },
@@ -287,9 +308,10 @@ function create(env) {
     swapnpc(u, q) { const g = G(u), d = day(), want = WILD_IDS.filter((id) => SP[id].rar === 1 + (d % 2))[d * 7 % WILD_IDS.filter((id) => SP[id].rar === 1 + (d % 2)).length]; if (!q.i) return { offer: want, done: g.sw === d }; if (g.sw === d) throw bad('오늘은 벌써 교환했어요. 내일 또 와요!', 409); freeze(u); const p = own(u, q.i); canTrade(g, p); take(g, p.i); const n = mk(want, Math.max(5, p.lv), { ot: '교환 상인' }); g.pets.push(n); if (g.team.length < 3) g.team.push(n.i); dex(g, n); g.sw = d; syncMain(u); env.save(u, env.wallet(u)); return { got: n }; },
     raid(u, q) {
       const l = L(u); if (q.k === 'join') { freeze(u); const gate = +q.gate; if (!GATES[gate] || (gate === 5 && !G(u).secret)) throw bad('없는 레이드예요', 404); let r = null; if (!q.priv) for (const x of rooms.values()) if (x.boss && x.gate === gate && x.st === 'lobby' && !x.code && Object.keys(x.pl).length < 6) { r = x; break; } if (!r) r = raidNew(u, gate, !!q.priv); raidJoin(r, u); return { raid: raidView(r, u) }; }
-      const r = l.r && rooms.get(l.r); if (!r || !r.pl[u]) throw bad('레이드가 끝났어요', 404); const p = r.pl[u], t = now(); r.t = t;
+      const r = l.r && rooms.get(l.r); if (!r || !r.pl[u]) throw bad('레이드가 끝났어요', 404); const p = r.pl[u], t = now(); r.t = t; if (r.st === 'fight') { raidPos(p, q, t); if (q.da && t - p.da > 1000) p.da = t - Math.max(0, Math.min(400, +q.da || 0)); }
       if (q.k === 'leave') { raidLeave(u); return {}; } if (q.k === 'start') { if (r.host !== u) throw bad('방장만 시작할 수 있어요', 403); if (r.st === 'lobby') raidStart(r); }
       else if (q.k === 'link') { const x = r.res && r.res[u]; if (!x || !(x.tries > 0)) throw bad('더 이상 링크할 수 없어요', 409); x.tries--; const g = G(u), a = ARMS[g.arm], qq = Math.max(0, Math.min(3, +q.q || 0)), s = r.boss.s, ok = qq > 0 && rnd() < Math.max(env.luck || 0, Math.min(.9, [0, .34, .24, .15, .08][r.boss.tier] * a.link * [0, 1, 1.35, 1.8][qq])); if (ok) { x.tries = 0; x.pet = mk(s, r.boss.lv, { sh: rnd() < 1 / 20 ? 1 : 0, sz: Math.round((1 + rnd() * .35) * 100) / 100 }); g.pets.push(x.pet); if (g.team.length < 3) g.team.push(x.pet.i); dex(g, x.pet); count(g, 'catch', SP[s].type); env.save(u, env.wallet(u)); } return { ok, raid: raidView(r, u, q.rn) }; }
+      else if (q.k === 'pos') { const o = r.st === 'fight' && r.atk.find((x) => x.id === +q.id); if (o && t >= o.at - 200) raidDmg(r, o, u, p.da && o.at - p.da > -400 && o.at - p.da < 650); }
       else if (q.k === 'hit' || q.k === 'guard') { raidTick(r); if (r.st !== 'fight') return { raid: raidView(r, u, q.rn) }; if (p.down > t) throw bad('다시 일어나는 중이에요', 409); if (p.cd > t + 80) throw bad('아직이에요', 429); if (q.k === 'guard') { p.gd = t + 2200; p.cd = t + 1500; rsay(r, { a: 'guard', u }); } else { const m = q.m === 2 ? 2 : q.m === 1 ? 1 : 0; if (m === 2 && p.sp < 100) throw bad('필살기가 아직 안 모였어요', 409); p.cd = t + [650, 1100, 1300][m]; raidHit(r, u, m); } }
       return { raid: raidView(r, u, q.rn) };
     },
@@ -298,6 +320,7 @@ function create(env) {
     story(u, q) {
       const w = env.wallet(u), g = G(u), st = g.st, d = STORY[st.ch]; if (!d) throw bad('이야기를 모두 끝냈어요', 409); if (+q.ch !== st.ch) throw bad('이미 지나간 이야기예요', 409); const p = storyPub(g);
       if (q.act === 'start') { if (!st.on) { g.st = { ch: st.ch, on: true, c: {}, g: false }; env.save(u, w); } return {}; }
+      if (q.act === 'meet') { if (!st.on || +q.n !== d.by || !d.m.some((x) => x[0] === 'meet')) throw bad('지금 찾는 사람이 아니에요', 409); count(g, 'meet'); env.save(u, w); return {}; }
       if (q.act === 'guard') { if (!p.guard) throw bad('아직 수호자를 만날 수 없어요', 409); if (q.zone !== d.zone) throw bad('수호자가 있는 지역으로 가야 해요', 409); freeze(u); if (g.en < 5) g.en = 5; const top = Math.max(...g.team.map((i) => g.pets.find((x) => x.i === i).lv)), s = mk(d.g, Math.max(6, Math.min(6 + st.ch * 3, top + 1)), { sz: 1.15 }); return { battle: view(start('guard', sideOf(u), wildFoe(s), { wild: s, tries: 0 }), u) }; }
       if (q.act === 'claim') { if (!p.claim) throw bad('아직 임무가 남았어요', 409); w.coins += d.coins; const orb = giveOrb(g, d.orb), ev = []; let arms = ''; if (d.arms && !g.arms.includes(d.arms)) { g.arms.push(d.arms); arms = d.arms; } gainTr(g, 50 + 20 * st.ch, ev); g.en = Math.max(g.en, ARMS[g.arm].en); g.st = { ch: st.ch + 1, on: false, c: {}, g: false }; env.save(u, w); return { coins: d.coins, orb, arms, ev }; }
       throw bad('모르는 요청이에요');
@@ -320,5 +343,5 @@ function create(env) {
   }
   return { call, G, me, live, battles, rooms, codes, L };
 }
-return { SP, REPS, WILD_IDS, SECRET, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, NPCS, HOLE, TRADER, STORY, moves, stats, create };
+return { SP, REPS, WILD_IDS, SECRET, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
 });
