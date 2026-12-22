@@ -169,7 +169,7 @@ function talk(lines,ch,stage){
     function fill(t){return esc(t.replace(/\{u\}/g,ME.name).replace(/\{m\}/g,mn)).replace(/\n/g,"<br>")}
     function show(){
       var l=lines[i],w=l[0];nm.textContent=w==="b"?"부엉 박사":w==="m"?mn:w==="g"?(c.g?W.by[c.g].name:""):w==="h"?"라이벌 하루":w==="s"?"???":w==="t"?tn.n:"";if(sg&&sg[w]&&sg[w].n)nm.textContent=sg[w].n;nm.style.visibility=w==="n"?"hidden":"";
-      if(sg){const o=sg[w]||sg[sg.look]||null;if(o)G.cam=shot(o,w==="n"?1.5:1);if(o&&w!=="n")sfx([[w==="m"?620:w==="l"?130:300,0,.09],[w==="m"?740:w==="l"?98:360,.08,.1]],w==="l"?"sawtooth":"triangle",.05)}
+      if(sg){const o=sg[w]||sg[sg.look]||null;if(o){const f=shot(o,w==="n"?1.5:1);G.cam=(a,b)=>{if(me)me.root.visible=w!=="m";f(a,b)}}if(o&&w!=="n")sfx([[w==="m"?620:w==="l"?130:300,0,.09],[w==="m"?740:w==="l"?98:360,.08,.1]],w==="l"?"sawtooth":"triangle",.05)}
       if(sg&&(w==="n"||sg[w])){art.className="st-art";art.innerHTML=""}
       else if(w!=="n"){art.className="st-art p-"+w;art.innerHTML='<div class="'+(w==="m"&&mp.sh?"shy":"")+'">'+(w==="b"?Y.owl:w==="m"?pic(mp.s,mst):w==="h"?Y.face(HAIR[1],FIT[2][0],FIT[2][1]):w==="s"?'<span class="shd">'+W.svg(W.by.bamgeurim,0)+"</span>":w==="t"?Y.face(HAIR[tl2[0]],FIT[tl2[1]][0],FIT[tl2[1]][1]):W.svg(W.by[c.g],0))+"</div>";sfx([[w==="b"?260:w==="m"?620:480,0,.07],[w==="b"?220:w==="m"?740:560,.07,.08]],"triangle",.06)}
       else if(l[2]){art.className="st-art s-"+l[2];art.innerHTML="<div>"+Y.star(5,230)+"</div>";if(l[2]==="boom")SD.out();else if(l[2]==="join"||l[2]==="whole"&&ch)SD.win()}
@@ -179,7 +179,7 @@ function talk(lines,ch,stage){
       var plain=l[1].replace(/\{u\}/g,ME.name).replace(/\{m\}/g,mn);tx.textContent="";ty=setInterval(function(){n+=1;tx.textContent=plain.slice(0,n);if(n>=plain.length){clearInterval(ty);ty=0;tx.innerHTML=full}},28);
     }
     function next(){if(ty){clearInterval(ty);ty=0;tx.innerHTML=full;return}if(++i>=lines.length)return fin();show()}
-    function fin(){clearInterval(ty);removeEventListener("keydown",key,true);el.remove();G.talk=0;if(sg){G.cam=cam0;G.snap=1}ok()}
+    function fin(){clearInterval(ty);removeEventListener("keydown",key,true);el.remove();G.talk=0;if(sg){if(me)me.root.visible=true;G.cam=cam0;G.snap=1}ok()}
     function key(e){if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();if(!e.repeat)next()}else if(e.key==="Escape")fin()}
     addEventListener("keydown",key,true);el.onclick=function(e){if(e.target.closest(".st-skip"))fin();else next()};next();
   })}
@@ -400,5 +400,5 @@ async function boot(){
   if(LOCAL){await api("me").catch(()=>{});if(!ME)ME={name:"탐험가",mascot:""};return ready()}
   if(!ls(TK))return login();tb.innerHTML='<div class="hi" id="tw">불러오는 중…</div>';const slow=setTimeout(()=>{const e=$("tw");if(e)e.textContent="😴 서버를 깨우는 중이에요… 처음엔 최대 1분 걸려요"},2500);
   try{await api("me");ready()}catch(e){if(e.status===401){ls(TK,null);ls(SS,null);login()}else{tb.innerHTML='<div class="hi">'+(e.status===404?"🛠️ 탐험 서버를 준비하고 있어요. 조금 뒤에 다시 와 주세요!":esc(e.message))+'</div><button class="go" id="tR">다시 해 보기</button>';$("tR").onclick=boot}}clearTimeout(slow)}
-if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__go={G,K,get ME(){return ME},get B(){return B},get w3(){return w3},look,sync,mount,doAct,api,goHome,enterCave,caveDoor,evoCheck,talk,quest,leaveRoom,onBattle,story};
+if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__go={G,K,get ME(){return ME},get B(){return B},get w3(){return w3},look,sync,mount,doAct,api,goHome,enterCave,caveDoor,evoCheck,talk,quest,leaveRoom,onBattle,story,Q};
 boot();

@@ -124,3 +124,4 @@ body:has(.st) .toast{bottom:auto;top:84px}
 @media(prefers-reduced-motion:reduce){.ndot,.stm .now{animation:none}}
 @media(max-width:700px){#toast{bottom:auto!important;top:46%!important}}
 @media(max-width:700px){.hud.inr #hZone{display:none}}
+#ab{color:#fff;font-weight:700;text-underline-offset:4px;position:relative;z-index:2}
