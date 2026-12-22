@@ -1210,186 +1210,150 @@ function EV(u,o){
    '<circle class="evoAu" cx="60" cy="62" r="'+(o.ar||74)+'" fill="url(#'+u+'au)"/><ellipse cx="60" cy="116" rx="'+(o.sh||32)+'" ry="4.5" fill="#000" opacity=".28"/>'+o.body+'</svg>';
 }
 var VB2="-26 -30 172 172";
-/* ───── 불불이 → 이그니(불꽃 새끼용) → 피닉스(불사조) ───── */
+/* 진화 원칙: 같은 몸·같은 색. 그 친구의 특징이 자라고, 커지고, 눈빛이 날카로워져요 (두 발 몸통·옷·무기 없음) */
+var G3=function(id,a,b,c){return mGrad(id,[[0,a],[.5,b],[1,c]])};
+/* 눈: lv1=자신만만, lv2=사나움. 졸기·웃기 클래스는 기본형과 같아요 */
+function FF(cx,cy,s,lv,iris){
+  iris=iris||"#a78bfa";var f=lv>1;
+  var eye=(f?'<path d="M32 56L54 66Q54 76 45 76Q34 75 32 56Z" fill="#fff" stroke="#2b1d4f" stroke-width="3" stroke-linejoin="round"/><path d="M39 60.5L53 66.6Q53 75 46 75Q39.5 74 39 60.5Z" fill="'+iris+'"/><ellipse cx="47" cy="69" rx="2.7" ry="4.6" fill="#2b1d4f"/><circle cx="44" cy="66" r="1.7" fill="#fff"/>'
+    :'<path d="M36 56Q46 57 54 63Q55.5 76 46 76Q36 75 36 56Z" fill="#2b1d4f"/><ellipse cx="46.5" cy="71" rx="5" ry="3.6" fill="'+iris+'"/><circle cx="44" cy="64.5" r="2.9" fill="#fff"/><circle cx="50" cy="70" r="1.3" fill="#fff"/>');
+  var brow=f?'<path d="M29 50L55 61" stroke="#2b1d4f" stroke-width="5.4" stroke-linecap="round"/>':'<path d="M34 51L54 58" stroke="#2b1d4f" stroke-width="3.8" stroke-linecap="round"/>';
+  var fang=f?'<path d="M50 85L53 92L56 86.4ZM64 86.4L67 92L70 85Z" fill="#fff" stroke="#2b1d4f" stroke-width="1.6" stroke-linejoin="round"/>':'<path d="M63 84.6L66 89.4L68.4 83.4Z" fill="#fff" stroke="#2b1d4f" stroke-width="1.4" stroke-linejoin="round"/>';
+  return '<g transform="translate('+cx+' '+cy+') scale('+s+') translate(-60 -72)"><g class="eyes bbEn">'+MR(eye)+'</g>'+MR(brow)+
+   '<g class="bbEs" fill="none" stroke="#2b1d4f" stroke-width="4" stroke-linecap="round"><path d="M37 66Q46 74 54 67"/><path d="M66 67Q74 74 83 66"/></g>'+
+   '<g class="bbMn" stroke="none">'+fang+'<path d="'+(f?'M45 82Q60 91 75 82':'M51 83Q60 88 70 82')+'" fill="none" stroke="#2b1d4f" stroke-width="3.6" stroke-linecap="round"/></g>'+
+   '<g class="bbMh"><path d="M48 81Q60 99 72 81Z" fill="#2b1d4f" stroke="#2b1d4f" stroke-width="3" stroke-linejoin="round"/><path d="M54 90Q60 86 66 90Q60 95 54 90Z" fill="#fb7185"/></g>'+
+   '<g class="bbMo"><ellipse cx="60" cy="87" rx="5" ry="5.4" fill="#2b1d4f"/><ellipse cx="60" cy="90" rx="3" ry="2" fill="#fb7185"/></g></g>';
+}
+/* 뾰족뾰족한 둥근 몸 */
+function spk(cx,cy,n,R,r,sy,rot){var d="";for(var i=0;i<n*2;i++){var a=-Math.PI/2+(rot||0)+i*Math.PI/n,q=i%2?r:R*(i%4?.92:1);d+=(i?"L":"M")+(cx+Math.cos(a)*q).toFixed(1)+" "+(cy+Math.sin(a)*q*(sy||1)).toFixed(1)}return d+"Z"}
+/* ───── 불불이 → 이그니 → 피닉스 : 불꽃이 커지고 옆 불꽃이 날개로 ───── */
 function bulbulE1(){var u="ig"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:1,aura:"#fb923c",paths:["wf"],defs:GR(u+"b","#fcd34d","#e11d48")+GR(u+"h","#fb923c","#9f1239")+GR(u+"c","#fff7ed","#fdba74")+GR(u+"f","#fff3a0","#f97316")+GR(u+"w","#c084fc","#7e22ce")+GR(u+"hn","#fffbeb","#fcd34d"),
- body:P('M74 100C96 112 120 104 114 80C126 92 128 112 108 118C94 122 80 118 70 108Z',g("b"))+P('M114 84C104 76 108 64 118 56C120 68 128 76 114 84Z',g("f"),2.6)+
-  evoWings(u,"wf","w",.5,86,68,22)+
-  E(60,100,22,15,g("b"))+E(60,103,13,9,g("c"),2.2)+E(44,114,11,6,g("h"))+E(76,114,11,6,g("h"))+E(36,96,7,5.5,g("b"),3,-30)+E(84,96,7,5.5,g("b"),3,30)+
-  MR(P('M40 40C28 34 24 20 30 8C38 16 44 22 50 32Z',g("hn"))+P('M34 64C12 62 6 44 12 26C24 38 34 46 40 58Z',g("f"),2.8))+
-  '<g transform="translate(60 92) scale(.72) translate(-60 -112)">'+P(DROP,g("b"),4.4)+GL(42,52,6,13,24)+'</g>'+
-  P('M60 6C52 16 54 26 60 30C66 26 68 16 60 6Z',g("f"),2.6)+FC(60,67,.8)+evoSp(8,30,6,"#fde68a")+evoSp(112,22,5,"#c4b5fd")})}
+ return EV(u,{st:1,aura:"#c084fc",defs:G3(u+"b","#7dd3fc","#a78bfa","#f472b6")+G3(u+"t","#7dd3fc","#8b5cf6","#ec4899")+GR(u+"i","#ddd6fe","#fbcfe8"),
+ body:'<g class="bbTuft">'+MR('<g class="bbW w2">'+P("M26 92C-4 84 -14 54 -4 22C2 36 10 40 16 36C14 24 18 14 26 6C28 28 36 44 42 62Z",g("t"))+'</g>')+'</g>'+
+  P("M60 -14C64 6 74 12 84 2C86 22 108 42 108 74C108 100 88 114 60 114C32 114 12 100 12 74C12 42 34 22 36 2C46 12 56 6 60 -14Z",g("b"),3.8)+
+  P("M60 18C64 32 78 36 86 54C78 50 70 50 60 44C50 50 42 50 34 54C42 36 56 32 60 18Z",g("i"),0,' opacity=".55"')+
+  '<ellipse cx="60" cy="102" rx="28" ry="9" fill="#fff" opacity=".35"/>'+GL(27,62,5,13,14)+FF(60,78,1,1,"#f472b6")})}
 function bulbulE2(){var u="ph"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:2,vb:VB2,aura:"#f97316",ao:.75,ar:84,sh:36,paths:["wf"],defs:GR(u+"b","#fde68a","#e11d48")+GR(u+"h","#fb923c","#9f1239")+GR(u+"g","#fffbeb","#f59e0b")+GR(u+"w1","#fff3a0","#ec4899")+GR(u+"w2","#f472b6","#6d28d9")+GR(u+"t","#fde047","#be185d"),
- body:evoWings(u,"wf","w2",.76,86,60,-22)+evoWings(u,"wf","w1",.66,88,66,2)+evoWings(u,"wf","w2",.46,88,82,28)+
-  '<g class="bbW">'+P('M60 92C44 106 36 122 42 140C54 128 60 116 60 92Z',g("t"))+P('M60 92C76 106 84 122 78 140C66 128 60 116 60 92Z',g("t"))+P('M60 96C56 112 60 126 60 140C60 126 66 112 60 96Z',g("w1"),2.6)+'</g>'+
-  E(60,78,21,16,g("b"))+P('M32 84C34 108 50 112 60 112C70 112 86 108 88 84C78 94 70 92 60 92C50 92 42 94 32 84Z',g("b"))+
-  P('M40 80L60 100L80 80L74 72H46Z',g("g"))+evoGem(60,88,1,"#e11d48","#fff")+
-  '<g transform="translate(60 70) scale(.84) translate(-60 -112)">'+P(DROP,g("b"),4.2)+GL(42,52,6,13,24)+'</g>'+
-  P('M60 -20C46 -6 48 14 60 26C72 14 74 -6 60 -20Z',g("t"))+P('M32 0C22 10 26 24 38 30C40 18 38 8 32 0ZM88 0C98 10 94 24 82 30C80 18 82 8 88 0Z',g("t"),2.8)+
-  FC(60,46,.84)+evoHalo(-14,"#fde047","#fb923c",30)+evoOrbit([evoSp(0,0,7,"#fde047"),evoSp(0,0,5,"#f472b6"),evoSp(0,0,6,"#fff")],70)})}
-/* ───── 코인이 → 골디(황금 기사) → 아우룸(코인 황제) ───── */
+ return EV(u,{st:2,vb:VB2,aura:"#f472b6",ao:.7,ar:88,sh:42,defs:G3(u+"b","#7dd3fc","#8b5cf6","#ec4899")+G3(u+"t","#38bdf8","#6d28d9","#db2777")+GR(u+"i","#fef9c3","#f9a8d4")+G3(u+"k","#4338ca","#6d28d9","#9d174d"),
+ body:MR('<g class="bbW w2">'+P("M30 104C-10 104 -28 70 -20 28C-14 40 -8 42 -4 38C-10 18 -4 -6 10 -20C8 0 16 6 22 0C26 24 38 40 46 62Z",g("k"))+P("M34 102C4 98 -10 76 -10 48C-4 56 2 56 6 52C2 36 6 20 16 10C18 30 32 44 44 66Z",g("t"),2.8)+'</g>')+
+  P("M60 -30C66 -6 74 -4 82 -18C86 2 92 8 102 0C100 20 118 46 118 78C118 108 94 124 60 124C26 124 2 108 2 78C2 46 20 20 18 0C28 8 34 2 38 -18C46 -4 54 -6 60 -30Z",g("b"),4.2)+
+  P("M60 -4C64 14 74 16 80 6C82 22 94 28 98 46C88 38 78 42 72 36C68 42 64 44 60 50C56 44 52 42 48 36C42 42 32 38 22 46C26 28 38 22 40 6C46 16 56 14 60 -4Z",g("i"),2.6)+
+  '<ellipse cx="60" cy="112" rx="32" ry="8" fill="#fff" opacity=".28"/>'+GL(14,72,5,15,10)+FF(60,80,1.12,2,"#fb7185")})}
+/* ───── 코인이 → 골디 → 아우룸 : 테두리가 톱니·햇살로, 투입구가 코인 대포로 ───── */
+function coiniBody(u,g,cy,R,face){return P(spk(60,cy,face>1?18:14,R+(face>1?15:9),R+1,1,.1),g("r"),3.6)+'<circle cx="60" cy="'+cy+'" r="'+R+'" fill="'+g("b")+'" stroke="'+ST+'" stroke-width="3.8"/><circle cx="60" cy="'+cy+'" r="'+(R-8)+'" fill="'+g("d")+'" stroke="#fff" stroke-opacity=".85" stroke-width="3"/>'}
 function coiniE1(){var u="gd"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:1,aura:"#fcd34d",defs:GR(u+"c","#fef08a","#f59e0b")+GR(u+"a","#93c5fd","#3b82f6")+GR(u+"r","#fb7185","#9f1239")+GR(u+"s","#e5e7eb","#94a3b8")+GR(u+"p","#fecdd3","#e11d48"),
- body:P('M30 66C16 90 18 108 30 116L60 106L90 116C102 108 104 90 90 66Z',g("r"))+
-  E(46,110,12,7,g("a"))+E(74,110,12,7,g("a"))+P('M42 80H78L72 106H48Z',g("a"))+P('M50 84H70M50 92H70',"none",2)+
-  E(30,90,8,7,g("c"),3)+E(90,90,8,7,g("c"),3)+
-  '<g transform="translate(96 84) rotate(26)">'+P('M0 -40L5 -10V10H-5V-10Z',g("s"),2.6)+P('M-12 10H12',"none",5)+'<rect x="-3" y="12" width="6" height="12" rx="2" fill="#7c2d12" stroke="'+ST+'" stroke-width="2.4"/></g>'+
-  P('M12 70H36V92C36 100 24 108 24 108C24 108 12 100 12 92Z',g("c"),3)+P('M24 76V102M16 86H32',"none",2.4)+
-  P('M52 22C44 4 58 -8 72 -4C66 4 70 14 66 24Z',g("p"),2.8)+
-  E(60,52,36,36,g("c"))+E(60,52,29,29,"none",2.6)+'<circle cx="60" cy="52" r="29" fill="#fffbeb" opacity=".35"/>'+
-  P('M26 46C26 26 42 14 60 14C78 14 94 26 94 46L86 40C80 30 72 28 60 28C48 28 40 30 34 40Z',g("s"))+P('M56 14H64V30H56Z',g("p"),2.6)+
-  FC(60,58,.96)+evoSp(110,24,6,"#fff")+evoSp(8,44,5,"#fde68a")})}
+ return EV(u,{st:1,aura:"#fcd34d",defs:G3(u+"b","#7dd3fc","#a78bfa","#f472b6")+G3(u+"d","#c4b5fd","#c9a0f7","#f6a7d4")+GR(u+"r","#fef08a","#f59e0b"),
+ body:E(38,112,15,7,"#a78bfa")+E(82,112,15,7,"#a78bfa")+coiniBody(u,g,62,46,1)+
+  P("M34 20Q36 -8 60 -8Q84 -8 86 20Z",g("b"),3.6)+'<rect x="30" y="14" width="60" height="12" rx="6" fill="#120a30" stroke="#fde68a" stroke-width="3"/><rect x="38" y="18" width="44" height="4" rx="2" fill="#f472b6"/>'+GL(36,44,5,11,30)+FF(60,72,.98,1,"#fcd34d")})}
 function coiniE2(){var u="au"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:2,vb:VB2,aura:"#fbbf24",ao:.8,ar:86,sh:36,defs:GR(u+"c","#fff7b0","#d97706")+GR(u+"r","#e11d48","#4c0519")+GR(u+"m","#fffbe6","#fde68a")+GR(u+"d","#fcd34d","#b45309"),
- body:'<g class="evoOrb" style="transform-origin:60px 56px;transform-box:view-box">'+'</g>'+
-  '<circle cx="60" cy="52" r="58" fill="url(#'+u+'d)" stroke="'+ST+'" stroke-width="3.4"/><circle cx="60" cy="52" r="48" fill="none" stroke="#fffbe6" stroke-width="2.6" stroke-dasharray="3 5"/>'+
-  [0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){var a=i*Math.PI/6;return '<path d="M'+(60+Math.sin(a)*58).toFixed(1)+' '+(52-Math.cos(a)*58).toFixed(1)+'L'+(60+Math.sin(a)*72).toFixed(1)+' '+(52-Math.cos(a)*72).toFixed(1)+'" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>'}).join("")+
-  P('M26 70C8 102 8 126 26 138H94C112 126 112 102 94 70C80 78 68 80 60 80C52 80 40 78 26 70Z',g("r"),3.4)+P('M32 80C42 90 52 92 60 92C68 92 78 90 88 80L94 92C82 102 70 104 60 104C50 104 38 102 26 92Z',"#fff7ed",3)+
-  '<g fill="#1b1040" opacity=".55"><circle cx="40" cy="92" r="2"/><circle cx="52" cy="98" r="2"/><circle cx="68" cy="98" r="2"/><circle cx="80" cy="92" r="2"/></g>'+
-  E(60,52,32,32,g("c"))+E(60,52,25,25,"#fffbeb",2.4)+FC(60,56,.9)+
-  P('M24 28L28 2L44 18L60 -6L76 18L92 2L96 28L90 36H30Z',g("c"),3.4)+'<circle cx="60" cy="14" r="5" fill="#f43f5e" stroke="'+ST+'" stroke-width="2.2"/><circle cx="40" cy="26" r="3.4" fill="#38bdf8" stroke="'+ST+'" stroke-width="1.8"/><circle cx="80" cy="26" r="3.4" fill="#38bdf8" stroke="'+ST+'" stroke-width="1.8"/>'+
-  '<g transform="translate(106 92) rotate(12)"><rect x="-2.6" y="-30" width="5.2" height="64" rx="2.6" fill="#b45309" stroke="'+ST+'" stroke-width="2.6"/><circle cx="0" cy="-34" r="9" fill="url(#'+u+'c)" stroke="'+ST+'" stroke-width="3"/><path d="M0 -42V-26M-8 -34H8" stroke="'+ST+'" stroke-width="2"/></g>'+
-  evoOrbit(['<circle r="7" fill="#fde047" stroke="'+ST+'" stroke-width="2.4"/><path d="M0 -4V4" stroke="'+ST+'" stroke-width="1.6"/>',evoSp(0,0,6,"#fff"),'<circle r="6" fill="#fcd34d" stroke="'+ST+'" stroke-width="2.4"/>',evoSp(0,0,7,"#fde68a")],74)})}
-/* ───── 돌돌이 → 크리돌(수정 골렘) → 다이돌(다이아 거신) ───── */
-function crys(u,x,y,w,h,rot,k){return '<g transform="translate('+x+' '+y+') rotate('+(rot||0)+')"><path d="M0 '+(-h)+'L'+w+' '+(-h*.25)+'L'+w*.7+' 0H'+(-w*.7)+'L'+(-w)+' '+(-h*.25)+'Z" fill="url(#'+u+(k||"k")+')" stroke="'+ST+'" stroke-width="2.8" stroke-linejoin="round"/><path d="M0 '+(-h)+'L'+(-w*.3)+' 0M0 '+(-h)+'L'+w*.3+' 0" stroke="#fff" stroke-width="1.6" opacity=".6"/></g>'}
+ var can='<g transform="translate(8 30) rotate(-32)"><rect x="-15" y="-34" width="30" height="52" rx="6" fill="url(#'+u+'b)" stroke="'+ST+'" stroke-width="3.6"/><path d="M-15 -8H15M-15 2H15" stroke="'+ST+'" stroke-width="2.6"/><rect x="-19" y="-44" width="38" height="14" rx="7" fill="url(#'+u+'r)" stroke="'+ST+'" stroke-width="3.4"/><ellipse cx="0" cy="-43" rx="13" ry="4.4" fill="#120a30"/></g>';
+ return EV(u,{st:2,vb:VB2,aura:"#fbbf24",ao:.7,ar:88,sh:44,defs:G3(u+"b","#7dd3fc","#8b5cf6","#ec4899")+G3(u+"d","#c4b5fd","#b794f6","#f0abfc")+GR(u+"r","#fef08a","#ea8a04"),
+ body:MR(can)+E(30,122,20,9,"#8b5cf6",3.6)+E(90,122,20,9,"#8b5cf6",3.6)+coiniBody(u,g,68,52,2)+
+  P("M26 24L32 -4L46 8L60 -20L74 8L88 -4L94 24Q60 12 26 24Z",g("r"),3.6)+'<rect x="28" y="20" width="64" height="12" rx="6" fill="#120a30" stroke="#fde68a" stroke-width="3"/><rect x="36" y="24" width="48" height="4" rx="2" fill="#f472b6"/>'+GL(28,54,5,12,30)+FF(60,78,1.12,2,"#f59e0b")})}
+/* ───── 돌돌이 → 크리돌 → 다이돌 : 몸의 보석이 자라 등을 덮어요 ───── */
+function crys(u,x,y,w,h,rot,k){return '<g transform="translate('+x+' '+y+') rotate('+(rot||0)+')"><path d="M0 '+(-h)+'L'+w+' '+(-h*.68)+'L'+w*.8+' 6H'+(-w*.8)+'L'+(-w)+' '+(-h*.68)+'Z" fill="url(#'+u+(k||"k")+')" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/><path d="M0 '+(-h)+'L'+(-w*.25)+' '+(-h*.55)+'L'+(-w*.2)+' 4M'+(-w)+' '+(-h*.68)+'L'+(-w*.25)+' '+(-h*.55)+'L'+w+' '+(-h*.68)+'" fill="none" stroke="#fff" stroke-width="1.8" opacity=".75"/></g>'}
 function doldolE1(){var u="cg"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:1,aura:"#38bdf8",defs:GR(u+"b","#c4b5fd","#6366f1")+GR(u+"k","#e0f2fe","#0ea5e9")+GR(u+"f","#a5b4fc","#4338ca")+GR(u+"m","#fbcfe8","#ec4899"),
- body:crys(u,36,34,9,36,-18)+crys(u,84,34,9,36,18)+crys(u,60,28,11,46,0)+
-  E(28,92,15,14,g("f"),3.4)+E(92,92,15,14,g("f"),3.4)+crys(u,18,86,6,20,-30)+crys(u,102,86,6,20,30)+
-  P('M24 66Q24 40 60 38Q96 40 96 66L98 98Q96 114 78 114H42Q24 114 22 98Z',g("b"))+GL(38,72,6,14,14)+P('M42 40L52 64L26 70ZM78 40L68 64L94 70Z',"#fff",0,' opacity=".14"')+
-  E(44,114,12,6,g("f"))+E(76,114,12,6,g("f"))+
-  crys(u,40,56,6,16,-22)+crys(u,82,56,6,16,22)+
-  P('M34 54Q34 22 60 22Q86 22 86 54Z',g("m"))+'<rect x="30" y="50" width="60" height="9" rx="4.5" fill="#f9a8d4" stroke="'+ST+'" stroke-width="3"/><circle cx="60" cy="36" r="7" fill="#a5f3fc" stroke="'+ST+'" stroke-width="2.6"/><circle cx="60" cy="36" r="3" fill="#fff"/>'+
-  FC(60,84,.86)+evoSp(110,30,6,"#e0f2fe")+evoSp(8,60,5,"#a5f3fc")})}
+ return EV(u,{st:1,aura:"#a78bfa",sh:42,defs:GR(u+"b","#b9a2fb","#7352e8")+GR(u+"f","#a78bfa","#6d4fe0")+GR(u+"k","#e0f7ff","#7dd3fc")+GR(u+"p","#fbcfe8","#f472b6")+GR(u+"m","#f9a8d4","#db4f9e"),
+ body:crys(u,24,48,10,38,-34)+crys(u,96,48,10,38,34,"p")+crys(u,8,70,8,26,-56,"p")+crys(u,112,70,8,26,56)+
+  E(34,112,18,8,g("f"))+E(86,112,18,8,g("f"))+
+  P("M8 84L12 58L30 42L60 36L90 42L108 58L112 84L102 106L78 113H42L18 106Z",g("b"),3.8)+P("M30 42L40 62L12 58ZM90 42L80 62L108 58ZM18 106L34 92L8 84ZM102 106L86 92L112 84Z","#fff",0,' opacity=".15"')+
+  P("M28 46Q28 8 60 8Q92 8 92 46Z",g("m"),3.6)+crys(u,44,14,5,18,-20)+crys(u,76,14,5,18,20,"p")+'<rect x="22" y="40" width="76" height="11" rx="5.5" fill="#f9a8d4" stroke="'+ST+'" stroke-width="3.4"/><circle cx="60" cy="25" r="9" fill="#e0f7ff" stroke="'+ST+'" stroke-width="3.2"/><circle cx="60" cy="25" r="4.4" fill="#7dd3fc"/>'+FF(60,80,1,1,"#7dd3fc")+
+  E(10,96,13,12,g("f"),3.4)+E(110,96,13,12,g("f"),3.4)})}
 function doldolE2(){var u="dg"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:2,vb:VB2,aura:"#22d3ee",ao:.7,ar:86,sh:40,defs:GR(u+"b","#e0f2fe","#6366f1")+GR(u+"k","#ecfeff","#22d3ee")+GR(u+"q","#f5d0fe","#a855f7")+GR(u+"f","#c7d2fe","#4338ca")+GR(u+"a","#ffffff","#a5b4fc")+GR(u+"m","#fef9c3","#f59e0b"),
- body:crys(u,22,54,12,62,-30,"q")+crys(u,98,54,12,62,30,"q")+crys(u,38,34,11,54,-14)+crys(u,82,34,11,54,14)+
-  E(14,98,18,17,g("f"),3.4)+E(106,98,18,17,g("f"),3.4)+crys(u,4,88,7,24,-26)+crys(u,16,84,7,28,-4,"q")+crys(u,116,88,7,24,26)+crys(u,104,84,7,28,4,"q")+
-  P('M20 66Q22 34 60 32Q98 34 100 66L102 98Q100 120 80 120H40Q20 120 18 98Z',g("b"),3.6)+GL(33,66,6,14,14)+
-  P('M24 94L42 88L60 98L78 88L96 94L92 112Q88 120 78 120H42Q32 120 28 112Z',g("a"),3)+evoGem(60,107,1.3,"#f472b6","#fff")+
-  E(42,120,13,6,g("f"))+E(78,120,13,6,g("f"))+
-  P('M30 46L26 16L44 30L60 2L76 30L94 16L90 46Q60 36 30 46Z',g("m"),3.4)+evoGem(60,30,1.1,"#22d3ee","#fff")+'<circle cx="26" cy="15" r="4" fill="#67e8f9" stroke="'+ST+'" stroke-width="2.4"/><circle cx="94" cy="15" r="4" fill="#67e8f9" stroke="'+ST+'" stroke-width="2.4"/><circle cx="60" cy="0" r="4.6" fill="#f472b6" stroke="'+ST+'" stroke-width="2.4"/>'+
-  FC(60,70,.92)+evoOrbit([evoGem(0,0,1,"#67e8f9","#fff"),evoSp(0,0,6,"#fff"),evoGem(0,0,.9,"#f0abfc","#fff"),evoSp(0,0,5,"#a5f3fc")],74)})}
-/* ───── 겜돌이 → 프로봇(게임 로봇) → 아케이드 킹 ───── */
+ return EV(u,{st:2,vb:VB2,aura:"#67e8f9",ao:.6,ar:88,sh:56,defs:GR(u+"b","#a58cf7","#5936cf")+GR(u+"f","#8f74f0","#4a2bb5")+GR(u+"k","#ecfeff","#38bdf8")+GR(u+"p","#fce7f3","#ec4899")+GR(u+"m","#f472b6","#a21d6e"),
+ body:crys(u,18,46,13,58,-34)+crys(u,102,46,13,58,34)+crys(u,36,30,13,54,-14,"p")+crys(u,84,30,13,54,14,"p")+crys(u,0,70,11,36,-58,"p")+crys(u,120,70,11,36,58,"p")+
+  E(28,124,22,10,g("f"),3.6)+E(92,124,22,10,g("f"),3.6)+
+  P("M0 88L6 56L26 38L60 30L94 38L114 56L120 88L106 116L80 126H40L14 116Z",g("b"),4.2)+P("M26 38L36 62L6 56ZM94 38L84 62L114 56ZM14 116L32 98L0 88ZM106 116L88 98L120 88Z","#fff",0,' opacity=".14"')+
+  P("M22 44Q20 -2 60 -2Q100 -2 98 44L60 56Z",g("m"),4)+'<path d="M36 12L44 22M84 12L76 22" stroke="'+ST+'" stroke-width="3" stroke-linecap="round" opacity=".6"/>'+crys(u,60,8,8,34,0)+evoGem(60,30,1.8,"#a5f3fc","#fff")+
+  FF(60,84,1.12,2,"#22d3ee")+
+  P("M-20 100L-16 82L2 78L16 90L18 110L4 122L-14 118Z",g("f"),3.8)+P("M140 100L136 82L118 78L104 90L102 110L116 122L134 118Z",g("f"),3.8)+crys(u,-8,86,6,18,-24)+crys(u,128,86,6,18,24)})}
+/* ───── 겜돌이 → 패드론 → 기가패드 : 손잡이가 발톱으로, 트리거가 대포로 ───── */
+function padBits(u,x,y,s){return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M-6 -17H6V-6H17V6H6V17H-6V6H-17V-6H-6Z" fill="#3b1f86" stroke="'+ST+'" stroke-width="2.6" stroke-linejoin="round"/></g><g transform="translate('+(120-x)+' '+y+') scale('+s+')" stroke="'+ST+'" stroke-width="2.6"><circle cx="0" cy="-12" r="6" fill="#7dd3fc"/><circle cx="12" cy="0" r="6" fill="#f472b6"/><circle cx="-12" cy="0" r="6" fill="#86efac"/><circle cx="0" cy="12" r="6" fill="#fde68a"/></g>'}
 function gamdolE1(){var u="gb"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:1,aura:"#34d399",defs:GR(u+"b","#6ee7b7","#0d9488")+GR(u+"h","#a7f3d0","#14b8a6")+GR(u+"s","#ccfbf1","#5eead4")+GR(u+"d","#134e4a","#042f2e"),
- body:'<path d="M60 22V8" stroke="'+ST+'" stroke-width="3.4"/><circle cx="60" cy="6" r="5.5" fill="#f472b6" stroke="'+ST+'" stroke-width="2.6"/>'+
-  P('M26 66H8C0 66 0 84 8 84H30',g("b"))+P('M94 66H112C120 66 120 84 112 84H90',g("b"))+E(10,76,8,8,"#fde047",3)+E(110,76,8,8,"#fde047",3)+
-  P('M30 62H90Q100 62 100 74V100Q100 112 88 112H32Q20 112 20 100V74Q20 62 30 62Z',g("b"))+
-  '<rect x="34" y="72" width="52" height="30" rx="7" fill="url(#'+u+'d)" stroke="'+ST+'" stroke-width="3"/><path d="M42 87H56M49 80V94" stroke="#5eead4" stroke-width="4" stroke-linecap="round"/><circle cx="68" cy="82" r="4" fill="#f472b6"/><circle cx="78" cy="88" r="4" fill="#fde047"/><circle cx="70" cy="95" r="4" fill="#60a5fa"/>'+
-  E(40,114,13,6,g("h"))+E(80,114,13,6,g("h"))+
-  P('M20 44Q20 20 60 20Q100 20 100 44V58Q100 66 90 66H30Q20 66 20 58Z',g("h"))+'<rect x="28" y="28" width="64" height="34" rx="12" fill="url(#'+u+'s)" stroke="'+ST+'" stroke-width="3"/>'+
-  FC(60,50,.74)+'<rect x="10" y="36" width="12" height="20" rx="5" fill="#f472b6" stroke="'+ST+'" stroke-width="3"/><rect x="98" y="36" width="12" height="20" rx="5" fill="#f472b6" stroke="'+ST+'" stroke-width="3"/>'+evoSp(112,14,6,"#a7f3d0")})}
+ return EV(u,{st:1,aura:"#a78bfa",defs:G3(u+"b","#ddd6fe","#a78bfa","#f0abfc")+GR(u+"t","#a78bfa","#6d28d9")+GR(u+"n","#7dd3fc","#f472b6"),
+ body:MR(P("M12 36Q14 8 40 12L46 34Z",g("t"),3.6)+P("M4 40L-10 18L16 28Z",g("n"),3))+
+  P("M28 26H92C116 26 126 46 128 72C130 96 124 116 114 116C104 116 98 98 88 90H32C22 98 16 116 6 116C-4 116 -10 96 -8 72C-6 46 4 26 28 26Z",g("b"),3.8)+
+  MR(P("M-8 90C-6 108 0 116 6 116C12 116 16 108 20 100C10 102 0 98 -8 90Z",g("t"),3))+
+  padBits(u,14,60,.92)+'<rect x="48" y="31" width="24" height="7" rx="3.5" fill="url(#'+u+'n)" stroke="'+ST+'" stroke-width="2.4"/>'+FF(60,66,.86,1,"#86efac")+
+  MR('<circle cx="36" cy="92" r="11" fill="url(#'+u+'t)" stroke="'+ST+'" stroke-width="3.4"/><circle cx="36" cy="91" r="5.4" fill="#ddd6fe"/>')})}
 function gamdolE2(){var u="ak"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:2,vb:VB2,aura:"#a855f7",ao:.7,ar:86,sh:34,paths:["wp"],defs:GR(u+"b","#c084fc","#4c1d95")+GR(u+"h","#e879f9","#6d28d9")+GR(u+"s","#a5f3fc","#6366f1")+GR(u+"d","#1e1b4b","#020617")+GR(u+"w","#67e8f9","#a855f7")+GR(u+"g","#fde68a","#f59e0b"),
- body:evoWings(u,"wp","w",.6,88,56,-6)+
-  '<path d="M60 128C40 138 20 130 14 118" fill="none" stroke="'+ST+'" stroke-width="7" stroke-linecap="round"/><path d="M60 128C40 138 20 130 14 118" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>'+
-  P('M26 34Q26 8 60 8Q94 8 94 34V116Q94 126 84 126H36Q26 126 26 116Z',g("b"),3.6)+
-  '<rect x="34" y="16" width="52" height="46" rx="10" fill="url(#'+u+'d)" stroke="'+ST+'" stroke-width="3.4"/><rect x="38" y="20" width="44" height="38" rx="7" fill="url(#'+u+'s)"/>'+FC(60,42,.62)+
-  '<rect x="30" y="68" width="60" height="18" rx="5" fill="url(#'+u+'h)" stroke="'+ST+'" stroke-width="3"/><circle cx="42" cy="77" r="5" fill="#f472b6" stroke="'+ST+'" stroke-width="2"/><circle cx="56" cy="77" r="5" fill="#fde047" stroke="'+ST+'" stroke-width="2"/><circle cx="70" cy="77" r="5" fill="#22d3ee" stroke="'+ST+'" stroke-width="2"/><circle cx="82" cy="77" r="3.4" fill="#a3e635" stroke="'+ST+'" stroke-width="2"/>'+
-  '<rect x="46" y="92" width="28" height="24" rx="5" fill="url(#'+u+'d)" stroke="'+ST+'" stroke-width="3"/><text x="60" y="108" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="11" font-weight="900" fill="#fde047">1UP</text>'+
-  '<path d="M40 8L36 -10M80 8L84 -10" stroke="'+ST+'" stroke-width="3.6" stroke-linecap="round"/><circle cx="35" cy="-14" r="8" fill="#f43f5e" stroke="'+ST+'" stroke-width="3"/><circle cx="85" cy="-14" r="8" fill="#f43f5e" stroke="'+ST+'" stroke-width="3"/>'+
-  P('M46 -2L50 -14L56 -4L60 -18L64 -4L70 -14L74 -2Z',g("g"),2.8)+
-  evoOrbit(['<rect x="-7" y="-7" width="14" height="14" rx="2" fill="#f472b6" stroke="'+ST+'" stroke-width="2.4"/>','<rect x="-6" y="-6" width="12" height="12" rx="2" fill="#a3e635" stroke="'+ST+'" stroke-width="2.4"/>','<rect x="-7" y="-7" width="14" height="14" rx="2" fill="#38bdf8" stroke="'+ST+'" stroke-width="2.4"/>',evoSp(0,0,6,"#fff")],72)})}
-/* ───── 찌릿이 → 썬더(번개 늑대) → 라이덴(뇌제) ───── */
+ var can='<g transform="translate(20 26) rotate(-20)"><rect x="-13" y="-42" width="26" height="50" rx="5" fill="url(#'+u+'t)" stroke="'+ST+'" stroke-width="3.6"/><rect x="-17" y="-52" width="34" height="14" rx="6" fill="url(#'+u+'n)" stroke="'+ST+'" stroke-width="3.4"/><ellipse cx="0" cy="-51" rx="11" ry="4" fill="#120a30"/><path d="M-13 -20H13" stroke="'+ST+'" stroke-width="2.6"/></g>';
+ return EV(u,{st:2,vb:VB2,aura:"#8b5cf6",ao:.7,ar:88,sh:40,defs:G3(u+"b","#c4b5fd","#8b5cf6","#d946ef")+GR(u+"t","#8b5cf6","#3b1f86")+GR(u+"n","#7dd3fc","#f472b6"),
+ body:MR(can)+MR(P("M0 44L-24 14L-14 46L-26 44L-14 72Z",g("n"),3.2))+
+  P("M22 22H98C126 22 138 48 140 80C142 112 132 138 118 138C104 138 102 112 88 102H32C18 112 16 138 2 138C-12 138 -22 112 -20 80C-18 48 -6 22 22 22Z",g("b"),4.2)+
+  MR(P("M-20 96C-18 122 -10 138 2 138C10 138 14 128 18 116L6 122L4 108L-8 112L-10 98Z",g("t"),3.2)+P("M-12 62Q-8 36 16 30","none",3,' stroke="#fff" opacity=".6"'))+
+  P("M40 22L46 8L60 16L74 8L80 22L72 34H48Z",g("n"),3.2)+padBits(u,8,62,1.05)+FF(60,72,1,2,"#86efac")+
+  MR('<circle cx="32" cy="106" r="14" fill="url(#'+u+'t)" stroke="'+ST+'" stroke-width="3.8"/><circle cx="32" cy="105" r="7.4" fill="url(#'+u+'n)" stroke="'+ST+'" stroke-width="2"/>')})}
+/* ───── 찌릿이 → 썬더 → 라이덴 : 털 가시와 번개가 길어져요 ───── */
 function jjiritE1(){var u="tw"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:1,aura:"#a5b4fc",defs:GR(u+"b","#c7d2fe","#6366f1")+GR(u+"h","#ddd6fe","#7c3aed")+GR(u+"y","#fef9c3","#facc15")+GR(u+"w","#ffffff","#e0e7ff"),
- body:P('M80 98L104 86L98 74L120 70L100 54L112 38L88 52L92 80Z',g("y"),3)+
-  E(60,100,22,16,g("b"))+E(60,104,13,10,g("w"),2.2)+E(44,114,11,6,g("h"))+E(76,114,11,6,g("h"))+E(36,96,7,5.5,g("b"),3,-30)+E(84,96,7,5.5,g("b"),3,30)+
-  MR(P('M34 40L24 2L54 24Z',g("h"),3.4)+P('M36 34L30 12L46 24Z',g("y"),0))+
-  P('M22 58L6 54L18 66L4 74L22 76L14 92L34 82L44 96L54 86L60 98L66 86L76 96L86 82L106 92L98 76L116 74L102 66L114 54L98 58L98 40L84 50L76 32L66 46L60 26L54 46L44 32L36 50L22 40Z',g("y"),3)+
-  E(60,58,32,29,g("b"))+GL(42,44,6,11,24)+FC(60,64,.9)+
-  evoBolt(12,24,1,-18)+evoBolt(108,26,1,18)+evoSp(112,104,5,"#fff")})}
+ return EV(u,{st:1,aura:"#fde047",defs:G3(u+"b","#a5cbfd","#a78bfa","#d97bd0")+GR(u+"y","#fff6c2","#fbbf24"),
+ body:evoBolt(118,84,1.5,40,g("y"))+E(38,113,17,7,"#c4b5fd")+E(82,113,17,7,"#c4b5fd")+
+  MR(P("M30 40L-10 -8L12 2L6 -18L50 24Z",g("y"),3.6))+
+  P(spk(60,66,15,58,42,.9),g("b"),3.8)+evoBolt(60,8,1.35,6,g("y"))+
+  P("M34 100L42 94L48 100L54 93L60 100L66 93L72 100L78 94L86 100Q74 114 60 114Q46 114 34 100Z","#fce7f3",2.6)+GL(32,52,5,11,28)+FF(60,72,1,1,"#fde047")+
+  E(8,80,10,9,"#c4b5fd")+E(112,80,10,9,"#c4b5fd")})}
 function jjiritE2(){var u="ld"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:2,vb:VB2,aura:"#facc15",ao:.8,ar:88,sh:36,defs:GR(u+"b","#c7d2fe","#4f46e5")+GR(u+"h","#e0e7ff","#6366f1")+GR(u+"y","#fff9c4","#f59e0b")+GR(u+"c","#8b5cf6","#1e1b4b")+GR(u+"a","#fef08a","#ca8a04")+GR(u+"w","#ffffff","#e0e7ff"),
- body:P('M-10 52C-18 28 6 14 22 22C28 -2 62 -8 72 10C92 -2 122 14 114 40C136 44 134 74 112 76H4C-16 74 -16 56 -10 52Z',g("c"),3.4,' opacity=".92"')+
-  evoBolt(16,50,1.1,-24)+evoBolt(104,50,1.1,24)+
-  P('M60 112C40 122 22 120 10 132C30 128 46 134 60 124C74 134 90 128 110 132C98 120 80 122 60 112Z',g("c"),3,' opacity=".9"')+
-  P('M84 100L108 92L102 78L124 74L104 56L116 40L90 54L92 84Z',g("y"),3)+P('M36 100L12 92L18 78L-4 74L16 56L4 40L30 54L28 84Z',g("y"),3)+
-  E(60,98,28,19,g("b"))+P('M40 84L60 100L80 84L72 76H48Z',g("a"),3)+evoGem(60,88,1,"#fde047","#fff")+E(42,116,12,6,g("h"))+E(78,116,12,6,g("h"))+
-  MR(P('M34 40L18 -6L54 24Z',g("h"),3.4)+P('M36 32L26 4L48 24Z',g("y"),0))+
-  P('M22 52L4 52L16 62L2 72L22 72L16 86L36 76L46 88L60 78L74 88L84 76L104 86L98 72L118 72L104 62L116 52L98 52L100 38L84 46L76 28L66 42L60 22L54 42L44 28L36 46L20 38Z',g("y"),3)+
-  E(60,56,31,29,g("b"))+GL(42,42,6,11,24)+FC(60,62,.9)+
-  P('M42 30L38 8L51 19L60 0L69 19L82 8L78 30Q60 24 42 30Z',g("y"),3)+
-  evoOrbit([evoBolt(0,0,.7,0),evoSp(0,0,6,"#fff"),evoBolt(0,0,.6,20),evoSp(0,0,5,"#fde047")],76)})}
-/* ───── 반짝이 → 스텔라(별 마법사) → 갤럭시아(은하 여신) ───── */
+ return EV(u,{st:2,vb:VB2,aura:"#facc15",ao:.75,ar:88,sh:46,defs:G3(u+"b","#93c5fd","#8b5cf6","#c026d3")+G3(u+"m","#60a5fa","#5b21b6","#86198f")+GR(u+"y","#fff6c2","#f59e0b"),
+ body:MR(P("M20 96L-22 110L-8 94L-26 84L4 78Z",g("y"),3.4))+
+  P(spk(60,66,17,82,52,.94),g("m"),3.8)+MR(P("M34 34L-20 -24L6 -16L-2 -30L54 12Z",g("y"),4))+
+  E(32,125,22,9,"#a78bfa",3.6)+E(88,125,22,9,"#a78bfa",3.6)+
+  P(spk(60,74,15,62,47,.92,.1),g("b"),4)+P("M72 -28L38 10H54L46 42L84 2H67Z",g("y"),3.8)+
+  P("M28 110L38 102L46 110L53 101L60 110L67 101L74 110L82 102L92 110Q78 128 60 128Q42 128 28 110Z","#fce7f3",3)+FF(60,78,1.12,2,"#facc15")+
+  P("M-10 96L-8 80L6 74L16 84L16 100L2 106Z","#a78bfa",3.6)+P("M130 96L128 80L114 74L104 84L104 100L118 106Z","#a78bfa",3.6)})}
+/* ───── 반짝이 → 스텔라 → 갤럭시아 : 빛살과 혜성 꼬리가 자라요 ───── */
 function starP(cx,cy,R,r,n){n=n||5;var d="";for(var i=0;i<n*2;i++){var a=-Math.PI/2+i*Math.PI/n,rr=i%2?r:R;d+=(i?"L":"M")+(cx+Math.cos(a)*rr).toFixed(1)+" "+(cy+Math.sin(a)*rr).toFixed(1)}return d+"Z"}
-function hexP(cx,cy,r){var d="";for(var i=0;i<6;i++){var a=-Math.PI/2+i*Math.PI/3;d+=(i?"L":"M")+(cx+Math.cos(a)*r).toFixed(1)+" "+(cy+Math.sin(a)*r).toFixed(1)}return d+"Z"}
+function starRot(d,cx,cy,a){return ' transform="rotate('+a+' '+cx+' '+cy+')"'}
 function banjjakE1(){var u="st"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:1,aura:"#818cf8",defs:GR(u+"s","#fef9c3","#fbbf24")+GR(u+"r","#818cf8","#312e81")+GR(u+"m","#c7d2fe","#6366f1")+GR(u+"p","#fde68a","#f59e0b"),
- body:P('M38 80H82L98 116H22Z',g("r"),3.4)+'<g fill="#fde047" opacity=".9"><path d="M44 100l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/><path d="M76 92l1.6 3 3 1.6-3 1.6-1.6 3-1.6-3-3-1.6 3-1.6z"/><circle cx="62" cy="108" r="1.8"/></g>'+
-  P('M34 84L22 70L30 64L44 76Z',g("r"),3)+E(24,66,6,6,"#fcd34d",2.6)+P('M86 84L98 74L90 66L78 76Z',g("r"),3)+
-  '<path d="M104 52L96 112" stroke="#b45309" stroke-width="4.4" stroke-linecap="round"/><path d="M104 52L96 112" stroke="'+ST+'" stroke-width="1.4" opacity=".5"/><path d="'+starP(105,40,15,7)+'" fill="url(#'+u+'p)" stroke="'+ST+'" stroke-width="2.8" stroke-linejoin="round"/>'+
-  E(46,116,11,5.5,g("m"))+E(74,116,11,5.5,g("m"))+
-  P(starP(60,46,48,22),g("s"),3.6)+'<path d="'+starP(60,46,40,18)+'" fill="#fff" opacity=".28"/>'+FC(60,52,.88)+
-  P('M88 12C98 12 104 20 102 28C96 22 90 22 86 26C88 20 88 16 88 12Z',g("p"),2.4)+evoSp(10,24,6,"#c7d2fe")+evoSp(8,96,5,"#fde68a")+evoSp(112,92,5,"#fff")})}
+ return EV(u,{st:1,aura:"#c4b5fd",defs:G3(u+"b","#dbeafe","#b794f6","#f472b6")+GR(u+"r","#fef9c3","#fbbf24")+GR(u+"c","#a5f3fc","#8b5cf6"),
+ body:P("M34 92C14 92 -4 104 -14 120C-6 116 0 118 2 124C10 114 18 118 20 126C30 116 42 112 50 104Z",g("c"),3.2)+
+  P(starP(60,64,62,34),g("r"),3.4,starRot("",60,64,36))+E(38,112,14,7,"#f9a8d4")+E(82,112,14,7,"#f9a8d4")+
+  P(starP(60,64,74,37),g("b"),3.8)+P(starP(60,64,56,27),"#fff",0,' opacity=".22"')+GL(50,20,4,11,18)+FF(60,72,.94,1,"#fde047")+evoSp(112,14,8,"#a5f3fc")+evoSp(8,20,6,"#fff")})}
 function banjjakE2(){var u="gx"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:2,vb:VB2,aura:"#818cf8",ao:.8,ar:88,sh:34,paths:["wf"],defs:GR(u+"s","#fffbeb","#f9a8d4")+GR(u+"h","#6366f1","#1e1b4b")+GR(u+"w1","#ffffff","#c4b5fd")+GR(u+"w2","#f9a8d4","#7c3aed")+GR(u+"d","#c4b5fd","#4338ca")+GR(u+"g","#fff3a0","#f59e0b"),
- body:evoWings(u,"wf","w2",.76,84,62,-20)+evoWings(u,"wf","w1",.62,86,72,6)+
-  P('M34 70C18 92 12 116 18 134C40 126 80 126 102 134C108 116 102 92 86 70Z',g("h"),3.4)+
-  '<g fill="#fff" opacity=".85">'+[[28,108],[92,106],[24,124],[96,124],[34,94],[87,92]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.7"/>'}).join("")+'</g>'+
-  P('M44 80H76L88 126Q60 134 32 126Z',g("d"),3.2)+P('M37 110Q60 118 83 110',"none",3,' stroke="#fde047"')+
-  P(starP(60,46,52,27),g("s"),3.8)+GL(50,16,4,10,18)+FC(60,52,.96)+
-  P('M44 84L60 92L76 84L72 98L60 94L48 98Z',g("g"),2.6)+P(starP(60,92,9,4.2),g("g"),2.2)+
-  P('M40 26L37 6L50 15L60 -4L70 15L83 6L80 26Q60 18 40 26Z',g("g"),3)+'<circle cx="60" cy="12" r="3.6" fill="#f472b6" stroke="'+ST+'" stroke-width="2"/>'+
-  evoSp(4,18,7,"#fde047")+evoSp(118,16,7,"#a5f3fc")+evoOrbit([evoSp(0,0,7,"#fff"),evoSp(0,0,6,"#fde047"),evoSp(0,0,6,"#f9a8d4"),evoSp(0,0,6,"#c4b5fd")],76)})}
-/* ───── 말랑이 → 말랑트(슬라임 기사) → 말랑킹(슬라임 황제) ───── */
+ return EV(u,{st:2,vb:VB2,aura:"#a78bfa",ao:.75,ar:90,sh:40,defs:G3(u+"b","#bfdbfe","#8b5cf6","#ec4899")+GR(u+"r","#fff6c2","#f59e0b")+G3(u+"k","#38bdf8","#6d28d9","#be185d")+GR(u+"c","#a5f3fc","#7c3aed"),
+ body:MR(P("M36 104C10 102 -14 114 -24 136C-14 128 -6 130 -4 138C6 126 16 128 20 138C32 126 46 122 56 112Z",g("c"),3.2))+
+  P(starP(60,62,86,46,8),g("k"),3.6,starRot("",60,62,22.5))+P(starP(60,64,74,40),g("r"),3.4,starRot("",60,64,36))+
+  E(34,124,18,8,"#f9a8d4",3.6)+E(86,124,18,8,"#f9a8d4",3.6)+P(starP(60,68,88,45),g("b"),4.2)+P(starP(60,68,66,33),"#fff",0,' opacity=".2"')+
+  '<g transform="rotate(-14 60 100)"><path d="M-14 92C10 122 110 122 134 92" fill="none" stroke="'+ST+'" stroke-width="10" stroke-linecap="round"/><path d="M-14 92C10 122 110 122 134 92" fill="none" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/><path d="M-6 98C20 120 100 120 126 98" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8"/></g>'+
+  P(starP(60,24,12,5.4),g("r"),2.6)+FF(60,72,1.08,2,"#fbbf24")})}
+/* ───── 말랑이 → 말랑트 → 말랑킹 : 덩치와 왕관이 커지고 팔이 파도로 ───── */
 function malangE1(){var u="mk"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:1,aura:"#34d399",defs:GR(u+"b","#d1fae5","#10b981")+GR(u+"s","#f1f5f9","#94a3b8")+GR(u+"r","#fb7185","#9f1239")+GR(u+"k","#60a5fa","#1d4ed8")+GR(u+"j","#a7f3d0","#059669"),
- body:P('M14 108C8 70 28 36 60 36C92 36 112 70 106 108C102 118 18 118 14 108Z',g("b"),3.6)+
-  '<ellipse cx="60" cy="118" rx="52" ry="7" fill="url(#'+u+'j)" stroke="'+ST+'" stroke-width="3"/>'+
-  '<path d="M26 92C24 78 30 66 40 60" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/><circle cx="92" cy="98" r="4.4" fill="#fff" opacity=".45"/><circle cx="82" cy="106" r="2.6" fill="#fff" opacity=".45"/>'+
-  P('M28 62C28 40 42 28 60 28C78 28 92 40 92 62Z',g("s"),3.6)+P('M28 62H92',"none",3.4)+P('M60 28V8C74 4 80 16 70 30Z',g("r"),3)+P('M60 30V60',"none",2.6,' stroke="#94a3b8"')+
-  FC(60,86,.86)+
-  P('M2 60H30V90C30 104 16 112 16 112C16 112 2 104 2 90Z',g("k"),3.4)+P('M16 68V104M6 80H26',"none",3,' stroke="#fde047"')+'<circle cx="16" cy="80" r="4.4" fill="#86efac" stroke="'+ST+'" stroke-width="2"/>'+
-  '<g transform="translate(104 66) rotate(22)">'+P('M0 -42L6 -10V10H-6V-10Z',g("s"),2.8)+P('M-13 10H13',"none",6)+'<rect x="-3.6" y="12" width="7.2" height="14" rx="2" fill="#7c2d12" stroke="'+ST+'" stroke-width="2.6"/></g>'+
-  evoSp(112,18,6,"#fff")+evoSp(8,30,5,"#a7f3d0")})}
+ return EV(u,{st:1,aura:"#c084fc",sh:54,defs:G3(u+"b","#a5cbfd","#b794f6","#f0a6f5")+GR(u+"y","#fff3a0","#f59e0b"),
+ body:MR(P("M22 84C6 84 -10 74 -12 56C-4 60 0 58 2 52C14 54 24 62 30 74Z",g("b"),3.6))+
+  P("M4 108C-4 116 6 120 18 118C30 124 42 116 52 120C66 124 78 117 90 120C104 122 124 118 116 108C112 100 114 92 112 80C108 48 88 34 60 34C32 34 12 48 8 80C6 92 8 100 4 108Z",g("b"),3.8)+
+  '<path d="M20 92C18 72 24 58 36 50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/><g fill="#fff" opacity=".4"><circle cx="96" cy="100" r="6"/><circle cx="84" cy="108" r="3"/><circle cx="26" cy="106" r="3.4"/></g>'+
+  P("M28 38L20 4L42 18L60 -14L78 18L100 4L92 38Q60 26 28 38Z",g("y"),3.6)+'<g stroke="'+ST+'" stroke-width="2.6"><circle cx="20" cy="4" r="5.4" fill="#f9a8d4"/><circle cx="100" cy="4" r="5.4" fill="#f9a8d4"/><circle cx="60" cy="-14" r="6" fill="#7dd3fc"/></g>'+evoGem(60,18,1.1,"#ec4899","#fff")+FF(60,76,1.02,1,"#f9a8d4")})}
 function malangE2(){var u="mw"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:2,vb:VB2,aura:"#22d3ee",ao:.7,ar:88,sh:44,defs:GR(u+"b","#e0f2fe","#6366f1")+GR(u+"r","#e11d48","#4c0519")+GR(u+"g","#fff3a0","#d97706")+GR(u+"j","#a5f3fc","#3b82f6")+GR(u+"wing","#ffffff","#bae6fd"),
- body:P('M8 56C-6 90 -2 120 18 134H102C122 120 126 90 112 56C100 70 80 76 60 76C40 76 20 70 8 56Z',g("r"),3.6)+
-  P('M16 100C10 64 30 30 60 30C90 30 110 64 104 100C102 116 18 116 16 100Z',g("b"),3.6)+
-  '<ellipse cx="60" cy="122" rx="50" ry="8" fill="url(#'+u+'j)" stroke="'+ST+'" stroke-width="3"/>'+
-  '<path d="M26 92C22 76 28 62 40 54" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/><circle cx="92" cy="98" r="5" fill="#fff" opacity=".5"/><circle cx="80" cy="106" r="3" fill="#fff" opacity=".5"/>'+
-  FC(60,74,.9)+
-  P('M22 88C40 104 80 104 98 88',"none",5,' stroke="#fde047"')+P('M22 88C40 104 80 104 98 88',"none",1.6,' stroke="#fff" opacity=".7"')+evoGem(60,101,1.2,"#f43f5e","#fff")+
-  P('M30 34L34 6L48 22L60 -6L72 22L86 6L90 34Z',g("g"),3.6)+'<rect x="28" y="30" width="64" height="9" rx="4.5" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="3"/>'+
-  '<circle cx="60" cy="14" r="5.4" fill="#f43f5e" stroke="'+ST+'" stroke-width="2.4"/><circle cx="44" cy="26" r="3.4" fill="#22d3ee" stroke="'+ST+'" stroke-width="1.8"/><circle cx="76" cy="26" r="3.4" fill="#22d3ee" stroke="'+ST+'" stroke-width="1.8"/>'+
-  '<g transform="translate(112 92) rotate(10)"><rect x="-2.8" y="-34" width="5.6" height="70" rx="2.8" fill="#b45309" stroke="'+ST+'" stroke-width="2.6"/><path d="M0 -50L9 -38L0 -26L-9 -38Z" fill="#f43f5e" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/></g>'+
-  evoHalo(-14,"#fde047","#22d3ee",30)+'<g fill="#a5f3fc" stroke="#fff" stroke-width="1.4"><circle cx="8" cy="40" r="5" opacity=".8"/><circle cx="118" cy="30" r="4" opacity=".8"/><circle cx="12" cy="108" r="3.6" opacity=".8"/></g>'+evoOrbit([evoSp(0,0,6,"#fff"),evoSp(0,0,5,"#a5f3fc"),evoSp(0,0,6,"#fde047")],74)})}
-/* ───── 헥사 → 헥사 가디언(수호 기사) → 헥사 오메가(궁극의 수호자) ───── */
+ return EV(u,{st:2,vb:VB2,aura:"#a78bfa",ao:.7,ar:90,sh:66,defs:G3(u+"b","#93c5fd","#9f6ff5","#ec7be6")+G3(u+"k","#60a5fa","#6d28d9","#be3fb4")+GR(u+"y","#fff3a0","#ea8a04"),
+ body:MR(P("M26 112C-6 116 -24 94 -22 62C-20 42 -6 32 6 38C16 44 12 58 2 56C-2 70 8 80 26 78Z",g("k"),3.8)+P("M8 40C2 40 -2 36 -2 30","none",0))+
+  P("M-6 122C-22 132 -4 140 12 136C26 142 40 134 54 138C70 142 82 134 98 137C114 140 142 134 126 122C118 114 122 100 118 84C112 48 92 30 60 30C28 30 8 48 2 84C-2 100 2 114 -6 122Z",g("b"),4.2)+
+  P("M-6 122C8 112 18 126 32 120C46 112 54 126 70 119C84 112 96 126 108 118C114 114 120 116 126 122C142 134 114 140 98 137C82 134 70 142 54 138C40 134 26 142 12 136C-4 140 -22 132 -6 122Z","#fff",0,' opacity=".22"')+
+  '<path d="M14 96C12 72 20 56 34 48" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/><g fill="#fff" opacity=".4"><circle cx="104" cy="108" r="6.4"/><circle cx="92" cy="118" r="3.4"/><circle cx="20" cy="112" r="4"/></g>'+
+  P("M22 38L4 -6L32 8L42 -20L60 2L78 -20L88 8L116 -6L98 38Q60 22 22 38Z",g("y"),4)+P("M24 38Q60 22 96 38L94 46Q60 31 26 46Z",g("y"),3)+'<g stroke="'+ST+'" stroke-width="2.8"><circle cx="4" cy="-6" r="6" fill="#f9a8d4"/><circle cx="116" cy="-6" r="6" fill="#f9a8d4"/><circle cx="42" cy="-20" r="6" fill="#7dd3fc"/><circle cx="78" cy="-20" r="6" fill="#7dd3fc"/></g>'+evoGem(60,17,1.5,"#ec4899","#fff")+FF(60,82,1.14,2,"#f472b6")})}
+/* ───── 헥사 → 헥사 가디언 → 헥사 오메가 : 옆 날개와 껍질이 겹겹이 ───── */
+function hexP(cx,cy,r){var d="";for(var i=0;i<6;i++){var a=-Math.PI/2+i*Math.PI/3;d+=(i?"L":"M")+(cx+Math.cos(a)*r).toFixed(1)+" "+(cy+Math.sin(a)*r).toFixed(1)}return d+"Z"}
+function hexKS(u,y,s){return '<g transform="translate(60 '+y+') scale('+s+')">'+P(hexP(0,0,18),"#1b1040",3,' stroke="#f9a8d4"')+'<text x="0" y="6" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-style="italic" font-weight="900" font-size="16" fill="#e0d4ff">KS</text></g>'}
 function hexaE1(){var u="hg"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:1,aura:"#c084fc",defs:GR(u+"b","#e9d5ff","#a855f7")+GR(u+"h","#f5d0fe","#c026d3")+GR(u+"a","#818cf8","#3730a3")+GR(u+"f","#fff","#f0abfc")+GR(u+"g","#fde68a","#f59e0b"),
- body:P('M36 76H84L90 104H30Z',g("a"),3.4)+P(hexP(60,94,14),g("g"),2.8)+evoGem(60,94,.9,"#f472b6","#fff")+
-  P('M34 80L18 90L24 100L40 92Z',g("b"),3)+P('M86 80L102 90L96 100L80 92Z',g("b"),3)+E(20,98,7,7,g("h"),3)+E(100,98,7,7,g("h"),3)+
-  E(44,114,12,6,g("a"))+E(76,114,12,6,g("a"))+
-  P(hexP(24,78,16),g("b"),3.4)+P(hexP(96,78,16),g("b"),3.4)+
-  '<g transform="translate(108 60) rotate(10)"><rect x="-2.6" y="-34" width="5.2" height="72" rx="2.6" fill="#7c3aed" stroke="'+ST+'" stroke-width="2.6"/><path d="M0 -50L8 -34H-8Z" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="2.8" stroke-linejoin="round"/></g>'+
-  P(hexP(60,50,44),g("b"),3.8)+P(hexP(60,50,34),g("f"),2.6)+'<path d="'+hexP(60,50,34)+'" fill="none" stroke="#e879f9" stroke-width="1.4" opacity=".6"/>'+
-  P('M44 12L60 -2L76 12L72 20H48Z',g("g"),3)+FC(60,56,.9)+evoSp(6,20,6,"#e9d5ff")+evoSp(114,20,5,"#fff")})}
+ return EV(u,{st:1,aura:"#c084fc",defs:'<linearGradient id="'+u+'b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9be3fb"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>'+GR(u+"i","#e4dcff","#b69bfa")+GR(u+"w","#bae6fd","#8b5cf6"),
+ body:MR(P("M20 82L-14 96L-6 70L14 58Z",g("w"),3.2)+P("M22 66L-14 26L-10 58L8 82Z",g("w"),3.4))+P("M36 108L22 118H52L60 112L68 118H98L84 108Z",g("w"),3.2)+
+  P(hexP(60,62,56),g("b"),4)+P(hexP(60,62,43),g("i"),2.8,' stroke="#fff" stroke-opacity=".9"')+
+  P("M60 19L97 40.5L78 50L60 40L42 50L23 40.5Z","#fff",0,' opacity=".28"')+hexKS(u,6,.95)+FF(60,72,.98,1,"#7dd3fc")+evoGem(60,106,1,"#f9a8d4","#fff")})}
 function hexaE2(){var u="ho"+(++bbN),g=function(k){return "url(#"+u+k+")"};
- return EV(u,{st:2,vb:VB2,aura:"#a855f7",ao:.85,ar:90,sh:34,defs:GR(u+"b","#f0abfc","#7e22ce")+GR(u+"h","#fae8ff","#d946ef")+GR(u+"a","#6366f1","#1e1b4b")+GR(u+"f","#ffffff","#f5d0fe")+GR(u+"g","#fde68a","#f59e0b")+GR(u+"p","#e879f9","#581c87"),
- body:[[-8,34],[128,34],[-12,78],[132,78],[-4,118],[124,118]].map(function(p,i){return P(hexP(p[0],p[1],i<2?15:i<4?13:11),g("p"),3.2)}).join("")+
-  P('M60 -6L106 18V76L60 102L14 76V18Z',"none",3,' stroke="#e879f9" opacity=".55"')+
-  P('M34 80H86L96 118H24Z',g("a"),3.6)+P(hexP(60,100,20),g("g"),3.2)+'<text x="60" y="108" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="20" fill="#7e22ce">Ω</text>'+
-  P('M34 82L12 90L16 106L40 98Z',g("b"),3.2)+P('M86 82L108 90L104 106L80 98Z',g("b"),3.2)+
-  P(hexP(18,76,20),g("h"),3.6)+P(hexP(102,76,20),g("h"),3.6)+evoGem(18,76,1.1,"#22d3ee","#fff")+evoGem(102,76,1.1,"#22d3ee","#fff")+
-  E(42,124,13,6,g("a"))+E(78,124,13,6,g("a"))+
-  '<g transform="translate(116 56) rotate(8)"><rect x="-3" y="-44" width="6" height="96" rx="3" fill="#a855f7" stroke="'+ST+'" stroke-width="3"/><path d="M0 -66L11 -44H-11Z" fill="url(#'+u+'g)" stroke="'+ST+'" stroke-width="3" stroke-linejoin="round"/><path d="M-12 -40C-4 -34 4 -34 12 -40" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/></g>'+
-  P(hexP(60,46,48),g("b"),4)+P(hexP(60,46,38),g("f"),2.8)+'<path d="'+hexP(60,46,38)+'" fill="none" stroke="#d946ef" stroke-width="1.6" opacity=".6"/>'+
-  P('M40 -2L60 -18L80 -2L76 8H44Z',g("g"),3.2)+evoGem(60,-4,.9,"#f43f5e","#fff")+
-  FC(60,52,.94)+
-  evoHalo(-24,"#f5d0fe","#a855f7",34)+evoOrbit([evoSp(0,0,7,"#fff"),evoSp(0,0,6,"#f0abfc"),evoSp(0,0,6,"#a5b4fc"),evoSp(0,0,5,"#fde047")],80)})}
+ return EV(u,{st:2,vb:VB2,aura:"#a855f7",ao:.75,ar:90,sh:44,defs:'<linearGradient id="'+u+'b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67d5fb"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient>'+GR(u+"i","#ddd3ff","#a184f7")+GR(u+"w","#a5e4fd","#6d28d9")+GR(u+"k","#f0abfc","#86198f"),
+ body:MR(P("M24 100L-18 134L-14 102L8 78Z",g("k"),3.4)+P("M20 88L-25 88L-16 62L10 56Z",g("w"),3.4)+P("M22 66L-24 -14L-14 -4L-10 -28L38 30Z",g("w"),3.8)+'<path d="M-12 4L16 46M-10 74L10 72M-8 114L12 94" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>')+
+  P("M30 118L10 134H50L60 126L70 134H110L90 118Z",g("w"),3.6)+
+  P(hexP(60,66,68),g("b"),4.4)+MR(P("M1.1 66V32L18 42V90L1.1 100Z",g("k"),3)+'<path d="M7 48V84" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>')+
+  P(hexP(60,66,48),g("i"),3,' stroke="#fff" stroke-opacity=".95"')+P("M60 -14L98 10L84 30L60 18L36 30L22 10Z",g("b"),3.8)+hexKS(u,6,1.05)+FF(60,76,1.08,2,"#38bdf8")+evoGem(60,112,1.5,"#f9a8d4","#fff")})}
 var EVO_FN={bulbul:[bulbulE1,bulbulE2],coini:[coiniE1,coiniE2],doldol:[doldolE1,doldolE2],gamdol:[gamdolE1,gamdolE2],jjirit:[jjiritE1,jjiritE2],banjjak:[banjjakE1,banjjakE2],malang:[malangE1,malangE2],hexa:[hexaE1,hexaE2]};
 var EVO_INFO={
- bulbul:[["이그니","불꽃 새끼용","불꽃을 뿜는 용기 넘치는 새끼 용이에요","용으로 진화했어요! 불꽃을 뿜어요, 활활!"],["피닉스","불사조","쓰러져도 다시 타오르는 불사조예요","불사조 피닉스예요! 하늘이 내 무대예요, 활활!"]],
- coini:[["골디","황금 기사","황금 갑옷을 입은 스타더스트 기사예요","황금 기사가 됐어요! 광장을 지켜요, 짤랑!"],["아우룸","코인 황제","스타더스트 제국을 다스리는 코인 황제예요","코인 황제 아우룸이에요! 내 앞에 모여요, 짤랑!"]],
- doldol:[["크리돌","수정 골렘","온몸에 수정이 돋아난 단단한 골렘이에요","수정 골렘이 됐어요! 더 깊이 캐요, 돌돌~"],["다이돌","다이아 거신","별 광산을 짊어진 다이아몬드 거신이에요","다이아 거신 다이돌이에요! 광산은 내 왕국이에요, 돌돌~"]],
- gamdol:[["프로봇","게임 로봇","게임을 위해 태어난 프로 게이머 로봇이에요","로봇으로 변신했어요! 연산 완료, 삑!"],["아케이드 킹","레트로 게임 왕","모든 오락실을 다스리는 게임의 왕이에요","아케이드 킹이에요! 코인 하나면 충분해요, 삑!"]],
- jjirit:[["썬더","번개 늑대","번개 갈기를 휘날리는 날쌘 늑대예요","번개 늑대가 됐어요! 눈 깜짝할 새예요, 찌릿!"],["라이덴","뇌제","먹구름을 부리는 번개의 황제예요","뇌제 라이덴이에요! 하늘이 울려요, 찌릿!"]],
- banjjak:[["스텔라","별 마법사","소원 지팡이를 든 별의 마법사예요","마법사가 됐어요! 소원을 들어줄게요, 반짝!"],["갤럭시아","은하 여신","은하를 품은 별의 여신이에요","은하 여신 갤럭시아예요! 온 우주가 반짝여요, 반짝!"]],
- malang:[["말랑트","슬라임 기사","투구와 방패를 갖춘 슬라임 기사예요","기사가 됐어요! 말랑하게 지켜 줄게요, 말랑~"],["말랑킹","슬라임 황제","슬라임 왕국을 다스리는 황제예요","슬라임 황제 말랑킹이에요! 무릎은 안 꿇어도 돼요, 말랑~"]],
- hexa:[["헥사 가디언","수호 기사","육각 방패와 창을 든 수호 기사예요","수호 기사가 됐어요! 광장은 내가 지켜요, 헥!"],["헥사 오메가","궁극의 수호자","KS의 모든 힘을 모은 궁극의 수호자예요","궁극의 수호자 헥사 오메가예요! 영원히 지킬게요, 헥!"]]
+ bulbul:[["이그니","큰불꽃 요정","옆 불꽃이 쑥 자란 뜨거운 불꽃이에요","불꽃이 커졌어요! 더 뜨거워요, 활활!"],["피닉스","불꽃 날개 군주","거대한 불꽃 날개를 펼친 불꽃의 군주예요","내 불꽃은 꺼지지 않아! 활활!"]],
+ coini:[["골디","황금 톱니","테두리에 황금 톱니가 돋은 스타더스트예요","황금 톱니가 돋았어요! 짤랑!"],["아우룸","쌍둥이 코인 대포","양쪽 코인 대포로 스타더스트를 쏘는 거대 코인이에요","코인 대포 준비 끝! 짤랑!"]],
+ doldol:[["크리돌","수정 바위","몸에 박힌 보석이 쑥쑥 자란 단단한 바위예요","보석이 자랐어요! 더 단단해요, 돌돌~"],["다이돌","보석산","등에 보석산을 짊어진 거대 바위예요","내가 바로 보석산이다! 돌돌~"]],
+ gamdol:[["패드론","발톱 패드","손잡이가 발톱으로 자란 날쌘 게임패드예요","손잡이가 발톱이 됐어요! 삑!"],["기가패드","트리거 대포","트리거가 대포로 변한 최강 게임패드예요","트리거 대포 장전 완료! 삑!"]],
+ jjirit:[["썬더","번개 털뭉치","가시와 번개 귀가 길어진 번개 털뭉치예요","온몸이 찌릿찌릿해요! 찌릿!"],["라이덴","천둥 짐승","거대한 번개 갈기를 두른 천둥 짐승이에요","천둥이 울린다! 찌릿!"]],
+ banjjak:[["스텔라","혜성 별","황금 빛살과 혜성 꼬리가 생긴 별이에요","혜성 꼬리가 생겼어요! 반짝!"],["갤럭시아","은하 별","고리를 두르고 은하를 품은 거대한 별이에요","온 은하가 내 안에 있어! 반짝!"]],
+ malang:[["말랑트","물결 슬라임","덩치와 왕관이 커진 힘센 슬라임이에요","덩치가 커졌어요! 말랑~"],["말랑킹","파도 슬라임 왕","파도 같은 팔을 휘두르는 거대 슬라임 왕이에요","모두 말랑하게 덮어 주마! 말랑~"]],
+ hexa:[["헥사 가디언","날개 수호자","날개 칼날이 자란 엠블럼 수호자예요","날개가 자랐어요! 광장은 내가 지켜요, 헥!"],["헥사 오메가","궁극의 수호자","겹겹의 껍질과 여섯 날개를 가진 궁극의 수호자예요","KS의 힘은 무너지지 않는다! 헥!"]]
 };
 /*EVO-END*/
 
