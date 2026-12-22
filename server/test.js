@@ -221,6 +221,12 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.deepStrictEqual(H().sk, [0, 0, 0]); h({ k: 'skin', n: 2, v: 1 }); assert.deepStrictEqual(H().sk, [0, 0, 1]); assert.strictEqual(W.a.coins, 65); assert.throws(() => h({ k: 'skin', n: 2, v: 1 }), /지금/); assert.throws(() => h({ k: 'skin', n: '__proto__', v: 1 }), /없는/); assert.throws(() => h({ k: 'skin', n: 0, v: 9 }), /없는/);
     c.G('a').en = 1; h({ k: 'nap' }); assert.strictEqual(c.G('a').en, 20); assert.strictEqual(H().nap, 1); assert.throws(() => h({ k: 'nap' }), /내일/);
   });
+  await t('아바타: 여자·남자, 머리 모양과 장식을 고르고, 다른 사람에게도 보여요', async () => {
+    const W = {}; let n = 0; const c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 0, mascot: 'hexa' }), save() {}, now: () => 1e12, rid: () => 'v' + ++n, bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 }), me = (u) => c.call(u, 'me', {}).me.look;
+    assert.strictEqual(me('a').g, undefined); W.z = { name: 'z', coins: 0, mascot: '' }; c.call('z', 'skin', { g: 1, s: 2 }); assert.strictEqual(me('z').g, 1); assert.throws(() => c.call('z', 'look', { x: 0, z: 0 }), /먼저/); c.call('a', 'skin', { hair: 2 }); assert.strictEqual(me('a').g, undefined); c.call('a', 'skin', { g: 1, s: 3, c: 1, hair: 4, fit: 5 }); assert.deepStrictEqual(me('a'), { hair: 4, fit: 5, s: 3, c: 1, g: 1 });
+    c.call('a', 'skin', { fit: 1 }); assert.deepStrictEqual(me('a'), { hair: 4, fit: 1, s: 3, c: 1, g: 1 }); c.call('a', 'skin', { g: 9, s: 99, c: -4, hair: 'x', fit: 1e9 }); assert.deepStrictEqual(me('a'), { hair: 0, fit: 5, s: 5, c: 0, g: 1 });
+    c.call('a', 'sync', { x: 0, z: 0, y: 0, ry: 0 }); const o = c.call('b', 'sync', { x: 1, z: 1, y: 0, ry: 0 }).near.find((q) => q.u === 'a'); assert.strictEqual(o.look.s, 5); assert.strictEqual(o.look.g, 1);
+  });
   await t('다침과 치료: 배틀에서 다치고, 시간이 지나거나 집에서 나아요. 집에는 작은 친구 둘까지', async () => {
     let T = 1e12; const W = {}; let n = 0; const c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 100, mascot: 'hexa' }), save() {}, now: () => T, rid: () => 'q' + ++n, bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 }), g = c.G('a'), me = () => c.call('a', 'me', {}).me;
     const p = g.pets[0]; p.lv = 10; let v = c.call('a', 'npc', { n: 5 }).battle, k = 0; while (!v.over && k++ < 90) v = c.call('a', 'act', { k: 'move', i: 0 }).battle; assert.ok(v.over); assert.strictEqual(me().hurt[p.i], 60);

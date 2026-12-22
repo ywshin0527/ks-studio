@@ -153,5 +153,5 @@ export async function createWorld(canvas, q) {
   }
   const clear = (x, z, r) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const c of cols.get(Math.floor(x / 8) + i + ',' + (Math.floor(z / 8) + j)) || []) if (Math.hypot(x - c[0], z - c[1]) < r + c[2]) return false; return true; };
   const proj = (p, o) => { v3.copy(p).project(cam); o.x = (v3.x + 1) / 2 * W; o.y = (1 - v3.y) / 2 * H; o.on = v3.z < 1 && v3.z > -1 && Math.abs(v3.x) < 1.15 && Math.abs(v3.y) < 1.15; return o; };
-  return { caveRocks, mood, kit: { G, J, nuv, cyl, ico, box, ball2, cone, dome, shade, tint, horn, house, star: sgx, matV, matG, noise }, S, cam, R, frame, size, bump, floor, clear, wayTo, fx, proj, stops, gates, bigStar, height, gpu: !!(R.backend && R.backend.isWebGPUBackend), stopOn(i, on) { const s = stops[i]; if (s && s.st !== on) { s.st = on; s.m.geometry = on ? s.on : s.off; } } };
+  return { sun, caveRocks, mood, kit: { G, J, nuv, cyl, ico, box, ball2, cone, dome, shade, tint, horn, house, star: sgx, matV, matG, noise }, S, cam, R, frame, size, bump, floor, clear, wayTo, fx, proj, stops, gates, bigStar, height, gpu: !!(R.backend && R.backend.isWebGPUBackend), stopOn(i, on) { const s = stops[i]; if (s && s.st !== on) { s.st = on; s.m.geometry = on ? s.on : s.off; } } };
 }
