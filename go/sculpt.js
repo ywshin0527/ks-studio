@@ -59,6 +59,7 @@ function kit(st) {
     const one = (x, type, sd) => { const E = [], b = (a, c, w, h, d, z, col) => E.push(ball(a * s, c * s, z * s, w * s, h * s, d * s, col));
       if (type === 'dot') { b(0, 0, .058, .076, .034, 0, INK); b(.018, .028, .024, .026, .014, .027, '#ffffff'); b(-.017, -.03, .011, .012, .01, .029, '#ffffff'); }
       else if (type === 'big' || type === 'bright') { b(0, 0, .084, .1, .04, 0, INK); b(0, -.024, .062, .064, .03, .018, o.c); b(0, -.012, .034, .042, .02, .031, INK); b(.028, .042, .031, .033, .016, .033, '#ffffff'); b(-.03, -.036, .014, .015, .01, .04, '#ffffff'); }
+      else if (type === 'keen') { const P = [ball(0, 0, 0, .1 * s, .05 * s, .036 * s, INK), ball(0, -.004 * s, .02 * s, .08 * s, .032 * s, .026 * s, o.c), ball(-sd * .008 * s, -.004 * s, .042 * s, .013 * s, .029 * s, .008 * s, INK), ball(.03 * s, .01 * s, .044 * s, .011 * s, .009 * s, .006 * s, '#ffffff'), horn([[-sd * .12 * s, .02 * s, .03 * s], [0, .062 * s, .04 * s], [sd * .17 * s, .085 * s, -.02 * s]], .036 * s, o.brow || INK, 8)]; P.forEach((q) => { q.rotateZ(sd * .3); E.push(q); }); }
       else if (type === 'star') { b(0, 0, .086, .096, .038, 0, INK); const q = star(.068 * s, .03 * s, '#fde047'); q.translate(0, 0, .036 * s); E.push(q); }
       else if (type === 'pix') { const q = slab([[-.045, -.07], [.045, -.07], [.045, .07], [-.045, .07]], .03, INK, .006), w = slab([[-.02, 0], [.015, 0], [.015, .04], [-.02, .04]], .02, '#ffffff', .003); w.translate(0, .005, .02); E.push(sc(q, s), sc(w, s)); }
       else if (type === 'alien') { const q = ball(0, 0, 0, .1 * s, .145 * s, .05 * s, INK); q.rotateZ(sd * -.38); E.push(q); b(.03, .06, .03, .038, .016, .042, '#ffffff'); }
@@ -197,10 +198,11 @@ function crown(k, r, y, z, s, gems) { s = s || 1; const n = 5, P = []; const g =
 
 /* ═════ 마무리 ═════ */
 const strip = (L) => L.map((g) => { for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(a)) g.deleteAttribute(a); if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]); return g; });
+const KING = { binghaon: 1, simhaewang: 1, supdeung: 1 };
 function sculpt(id, st, sh) {
   const k = kit(st); S[id](k); if (st > 1) for (let i = 0; i < 3; i++) { const a = i * 2 * PI / 3 + .6; k.glow(at(star(.055, .04, i % 2 ? '#ffffff' : '#fde68a'), sin(a) * .72, .95 + i * .1, cos(a) * .5)); }
   if (k.drop) { [...k.sol, ...k.face, ...k.gl].forEach((g) => g.translate(0, -k.drop, 0)); [...k.wings, ...k.swing].forEach((w) => { w.p[1] -= k.drop; }); }
-  if (st) evolve(id, st, k);
+  if (st || KING[id]) evolve(id, st || 1, k);
   if (sh) { [...new Set([...k.sol, ...k.gl, ...k.legs.map((l) => l.g), ...k.wings.map((l) => l.g), ...k.swing.map((l) => l.g)])].forEach(shift); }
   const sol = T.mergeGeometries(strip([...k.sol, ...k.face])), gl = k.gl.length ? T.mergeGeometries(strip(k.gl)) : null; sol.computeBoundingBox(); const b = sol.boundingBox, o = .011, pt = (L) => L.map((l) => { strip([l.g]); return Object.assign(l, { out: hull(l.g, o) }); }), h = Math.max(k.hh || b.max.y, .6);
   /* 테두리 껍질은 몸에만: 얼굴에 두르면 눈이 까맣게 번져요 */

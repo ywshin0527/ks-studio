@@ -7,6 +7,22 @@
 import { T, tint, ball, horn, wing, mir } from './clay.js';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mixn = (a, b, t) => a + (b - a) * t;
 const D = {
+  /* 전설은 처음부터 다 자란 모습이에요 (체형 k: 임금님 몸) */
+  bulsaerong: ['#c2183c #ffd23f #ffb02e k Fi* Ti*'],
+  bulmoe: ['#3f2a33 #ff7a1a #ffd23f k Hb* Si* Mi*'],
+  taeyanggal: ['#d9731a #ffe08a #ffd23f k Ti* B'],
+  yongoreum: ['#0f5f9c #7df0e0 #d6ffff k Mn Tn* Wn*'],
+  binghaon: ['#1f4f9e #bfefff #e0fbff f Wc* Fc* Tn* Sc'],
+  simhaewang: ['#4b1fa3 #ffd23f #7df9ff w C* Kn* o'],
+  namubyeol: ['#5a4332 #4fae5c #d9ff6a k Kl* Sl* Tl*'],
+  supdeung: ['#5f7f4a #d9b04a #d9ff6a w Sc* Hb* Kl B'],
+  ipsaeyong: ['#1f7a48 #d9f99d #f0ffb0 k Kl* Sl Tl*'],
+  cheondungi: ['#3b2a9e #ffe14d #7df9ff k Mb* Tb* Hu'],
+  beongaegirin: ['#26348f #ffe14d #8ff3ff k Wb* Sb* B'],
+  gigyeryong: ['#59647f #22d3ee #7df9ff k Sb Hd Tb'],
+  kkamanghol: ['#1a1040 #c084fc #7df9ff k O* Ms Ts* o'],
+  cheonmaru: ['#f4f1ff #ffd23f #c9e4ff k Kf* Hu B L'],
+  eunharyong: ['#2f2180 #ff9df0 #fff2a8 k Ms* Ts* L'],
   hwaryang: ['#e8472f #ffe08a #ffb02e q Mi Ti Fi', '#a3182f #ffcf4a #ff7a1a q Mi* Wi Ti* Hd B'],
   chotto: ['#f7a8d0 #ffd76a #ffb02e t Kp Wi L Fi'],
   maekomi: ['#c81e3a #3fae5f #ff8a2e t Wd Hd Si Ti'],
@@ -115,17 +131,17 @@ function recolor(k, main, acc, beast) {
 function bend(g, f) {
   const p = g.attributes.position, n = g.attributes.normal, e = .002; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), o = f(x, y, z), a = f(x + e, y, z), b = f(x, y + e, z), c = f(x, y, z + e), u = [0, 1, 2].map((j) => a[j] - o[j]), v = [0, 1, 2].map((j) => b[j] - o[j]), w = [0, 1, 2].map((j) => c[j] - o[j]), N = [n.getX(i), n.getY(i), n.getZ(i)], cr = (A, B) => [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]], q1 = cr(v, w), q2 = cr(w, u), q3 = cr(u, v), R = [0, 1, 2].map((j) => q1[j] * N[0] + q2[j] * N[1] + q3[j] * N[2]), l = Math.hypot(...R) || 1; p.setXYZ(i, ...o); n.setXYZ(i, R[0] / l, R[1] / l, R[2] / l); }
 }
-const SHAPE = { q: [{ ls: 1.45, len: 1.12, nk: .1, hs: .84, bw: .98 }, { ls: 1.8, len: 1.25, nk: .2, hs: .76, bw: 1.12 }], b: [{ ls: 1.6, ty: 1.2, bw: 1.04, hs: .88 }, { ls: 2.1, ty: 1.5, bw: 1.22, hs: .78 }], t: [{ ls: 1.7, sx: .96, sy: 1.18 }, { ls: 2.2, sx: 1, sy: 1.34 }], w: [{ ls: 1.6, sx: 1.16, sy: 1.02 }, { ls: 1.9, sx: 1.26, sy: 1.12 }], n: [{ ls: 1.6, sx: 1.05, sy: 1.05 }, { ls: 2, sx: 1.1, sy: 1.1 }], f: [{ ls: 1.4, sx: .98, sy: 1.02, sz: 1.3 }, { ls: 1.6, sx: 1.02, sy: 1.05, sz: 1.45 }], m: [{ ls: 1.06, len: 1, nk: .04, hs: .95, bw: 1.03 }, { ls: 1.12, len: 1.05, nk: .1, hs: .92, bw: 1.1 }] };
+const SHAPE = { q: [{ ls: 1.45, len: 1.12, nk: .1, hs: .84, bw: .98 }, { ls: 1.8, len: 1.25, nk: .2, hs: .76, bw: 1.12 }], b: [{ ls: 1.6, ty: 1.2, bw: 1.04, hs: .88 }, { ls: 2.1, ty: 1.5, bw: 1.22, hs: .78 }], t: [{ ls: 1.7, sx: .96, sy: 1.18 }, { ls: 2.2, sx: 1, sy: 1.34 }], w: [{ ls: 1.6, sx: 1.16, sy: 1.02 }, { ls: 1.9, sx: 1.26, sy: 1.12 }], n: [{ ls: 1.6, sx: 1.05, sy: 1.05 }, { ls: 2, sx: 1.1, sy: 1.1 }], f: [{ ls: 1.4, sx: .98, sy: 1.02, sz: 1.3 }, { ls: 1.6, sx: 1.02, sy: 1.05, sz: 1.45 }], m: [{ ls: 1.06, len: 1, nk: .04, hs: .95, bw: 1.03 }, { ls: 1.12, len: 1.05, nk: .1, hs: .92, bw: 1.1 }], k: [{ ls: 1.2, len: 1.08, nk: .14, hs: .8, bw: 1.14 }, { ls: 1.26, len: 1.12, nk: .18, hs: .78, bw: 1.18 }] };
 function grow(k, sh, v) {
-  const s = SHAPE[sh][v], L = k.legs.length ? Math.max(...k.legs.map((l) => l.p[1])) : 0, dy = L * (s.ls - 1), H = k.H, th = sh === 'm' ? 1.03 : v ? 1.3 : 1.14; let f, b0 = 1e9, b1 = -1e9; [...new Set([k.sol[0], ...k.base])].forEach((g) => { g.computeBoundingBox(); b0 = Math.min(b0, g.boundingBox.min.y); b1 = Math.max(b1, g.boundingBox.max.y); });
+  const s = SHAPE[sh][v], L = k.legs.length ? Math.max(...k.legs.map((l) => l.p[1])) : 0, dy = L * (s.ls - 1), H = k.H, th = (sh === 'm' || sh === 'k') ? 1.03 : v ? 1.3 : 1.14; let f, b0 = 1e9, b1 = -1e9; [...new Set([k.sol[0], ...k.base])].forEach((g) => { g.computeBoundingBox(); b0 = Math.min(b0, g.boundingBox.min.y); b1 = Math.max(b1, g.boundingBox.max.y); });
   if (H && s.hs) { const r = H[3], quad = H[2] > .1, ty = s.ty || 1, neck = H[1] - r * .9, H2 = [0, quad ? H[1] + dy + s.nk : neck * ty + dy + r * .9 * s.hs, H[2] * (s.len || 1) + (quad ? s.nk * .3 : 0)]; f = (x, y, z) => { const w = quad ? sm(H[1] - r * 1.25, H[1] - r * .55, y) * sm(H[2] - r * 1.9, H[2] - r * .9, z) : sm(neck - r * .22, neck + r * .25, y), bw = s.bw * (1 + (quad ? .06 : .1 * v) * sm(neck - r * 1.4, neck - r * .4, y)), B = [x * bw, y * ty + dy, z * (s.len || 1)], A = [H2[0] + x * s.hs, H2[1] + (y - H[1]) * s.hs, H2[2] + (z - H[2]) * s.hs]; return [mixn(B[0], A[0], w), mixn(B[1], A[1], w), mixn(B[2], A[2], w)]; }; k.H = [0, H2[1], H2[2], r * s.hs]; }
   else { const sx = s.sx || s.bw || 1, sy = s.sy || s.ty || 1.05, sz = s.sz || sx; f = (x, y, z) => [x * sx, b0 + (y - b0) * sy + dy, z * sz]; if (H) k.H = [0, b0 + (H[1] - b0) * sy + dy, H[2] * sz, H[3] * sx]; }
   new Set([...k.sol, ...k.face, ...k.gl]).forEach((g) => bend(g, f)); const seat = f(...k.seat); k.seat = [0, seat[1], seat[2]];
-  new Set(k.legs.map((l) => l.g)).forEach((g) => { g.scale(th, s.ls, th); if (sh === 'm') return; g.computeBoundingBox(); const b = g.boundingBox, q = b.max.y - b.min.y; bend(g, (x, y, z) => { const t = (y - b.min.y) / q, m = t < .3 ? mixn(1.16, .84, sm(.1, .3, t)) : mixn(.84, 1.06, sm(.4, .95, t)); return [x * m, y, z * m]; }); }); k.legs.forEach((l) => { const q = f(l.p[0], b0 + .001, l.p[2]); l.p = [q[0], l.p[1] * s.ls, q[2]]; });
-  const sc = (a, m) => { new Set(a.map((l) => l.g)).forEach((g) => g.scale(m, m, m)); a.forEach((l) => { l.p = f(...l.p); }); }; sc(k.wings, sh === 'm' ? 1.1 : 1.3); k.swing.forEach((l) => { const m = sh === 'm' ? 1 : l.arm ? 1.12 + v * .12 : 1.25 + v * .15; if (l.arm) l.g.scale(s.bw || s.sx || 1, m, m); else l.g.scale(m, m, m); l.p = f(...l.p); });
+  new Set(k.legs.map((l) => l.g)).forEach((g) => { g.scale(th, s.ls, th); if ((sh === 'm' || sh === 'k')) return; g.computeBoundingBox(); const b = g.boundingBox, q = b.max.y - b.min.y; bend(g, (x, y, z) => { const t = (y - b.min.y) / q, m = t < .3 ? mixn(1.16, .84, sm(.1, .3, t)) : mixn(.84, 1.06, sm(.4, .95, t)); return [x * m, y, z * m]; }); }); k.legs.forEach((l) => { const q = f(l.p[0], b0 + .001, l.p[2]); l.p = [q[0], l.p[1] * s.ls, q[2]]; });
+  const sc = (a, m) => { new Set(a.map((l) => l.g)).forEach((g) => g.scale(m, m, m)); a.forEach((l) => { l.p = f(...l.p); }); }; sc(k.wings, sh === 'k' ? 1.4 : sh === 'm' ? 1.1 : 1.3); k.swing.forEach((l) => { const m = (sh === 'm' || sh === 'k') ? 1 : l.arm ? 1.12 + v * .12 : 1.25 + v * .15; if (l.arm) l.g.scale(s.bw || s.sx || 1, m, m); else l.g.scale(m, m, m); l.p = f(...l.p); });
 }
-export function evolve(id, st, k, beast) {
-  const d = D[id] && D[id][st - 1]; if (!d) return; const [main, acc, glow, sh, ...parts] = d.split(' '), last = !D[id][st], v = last ? 1 : 0; recolor(k, main, acc, beast); grow(k, sh, v);
+export function evolve(id, st, k, beast, own) {
+  const d = own || (D[id] && D[id][st - 1]); if (!d) return; const [main, acc, glow, sh, ...parts] = d.split(' '), last = own || !D[id][st], v = last ? 1 : 0; recolor(k, main, acc, beast); grow(k, sh, v);
   /* 달 자리 재기 */
   const V = []; [...new Set(k.H ? k.base : [k.sol[0], ...k.base])].forEach((g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i += 2) V.push([p.getX(i), p.getY(i), p.getZ(i)]); }); const top = Math.max(...V.map((p) => p[1])), bot = Math.min(...V.map((p) => p[1])), hh = top - bot, half = Math.max(...V.map((p) => Math.abs(p[0]))), ext = (ok, fn, z) => { let m = -1e9; for (const p of V) if (ok(p)) m = Math.max(m, fn(p)); return m < -1e8 ? z : m; };
   let solTop = 0; k.sol.forEach((g) => { g.computeBoundingBox(); solTop = Math.max(solTop, g.boundingBox.max.y); }); k.hh = Math.min(solTop, top + hh * .3);

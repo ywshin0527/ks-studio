@@ -3,6 +3,7 @@ import { T, hex, blob, tint, horn, ball, wing, mir, hull, inkMat, matV, matG } f
 import { sculpt } from './sculpt.js';
 import { evolve, EVOLVED } from './evolve.js';
 const PI = Math.PI;
+const LEGENDS = ['bulsaerong', 'bulmoe', 'taeyanggal', 'yongoreum', 'binghaon', 'simhaewang', 'namubyeol', 'supdeung', 'ipsaeyong', 'cheondungi', 'beongaegirin', 'gigyeryong', 'kkamanghol', 'cheonmaru', 'eunharyong'];
 const BEAST = {
   hwagalgi: { k: 'horse', a: '#7f1d1d', b: '#fca55a', m: '#ff7a1a', m2: '#ffd84d', eye: '#ffd84d', hoof: '#2b1230' },
   cheonmaru: { k: 'horse', a: '#f4f1ff', b: '#d9ccff', m: '#a5b4fc', m2: '#ffffff', eye: '#60a5fa', hoof: '#fbbf24', wing: ['#ffffff', '#b9a5ff'], horn: 0 },
@@ -20,10 +21,20 @@ const BEAST = {
   beongaegirin: { k: 'horse', a: '#2f3f9e', b: '#ffe9a8', m: '#ffe14d', m2: '#8ff3ff', eye: '#8ff3ff', hoof: '#ffd84d', horn: '#ffe14d', stars: 1 },
   gigyeryong: { k: 'drake', a: '#77839f', b: '#2a2f45', m: '#22d3ee', m2: '#f0abfc', eye: '#22d3ee', hoof: '#2a2f45', wing: ['#3a4260', '#22d3ee'], mech: 1 },
   pokpungmae: { k: 'bird', a: '#3f4f9e', b: '#fff7de', m: '#ffd84d', m2: '#fff6b0', eye: '#ffd84d', hoof: '#f59e0b', wing: ['#33408a', '#ffe26a'] },
+  /* 전설: 다 자란 임금님 몸(evolve.js의 k 체형)과 날카로운 눈 */
+  bulsaerong: { k: 'bird', a: '#c2183c', b: '#ffcf8a', m: '#ff7a1a', m2: '#ffe14d', eye: '#ffe14d', hoof: '#f59e0b', wing: ['#a3122f', '#ffc83d'] },
+  yongoreum: { k: 'drake', a: '#0f5f9c', b: '#c8fff4', m: '#2fd6d0', m2: '#e0ffff', eye: '#7dffe9', hoof: '#0a2f55', fin: 1, long: 1, ant: '#f3e3c0' },
+  namubyeol: { k: 'bear', a: '#5a4332', b: '#b9d98a', m: '#3f8f4a', m2: '#a3e635', eye: '#d9ff6a', hoof: '#33251b', ant: '#d9b77e' },
+  cheondungi: { k: 'drake', a: '#3b2a9e', b: '#ffe9a8', m: '#ffe14d', m2: '#fff6b0', eye: '#ffe14d', hoof: '#1f1660', wing: ['#2a1f7a', '#ffe14d'] },
+  kkamanghol: { k: 'wolf', a: '#1a1040', b: '#4b2f9f', m: '#ff6fd1', m2: '#7df9ff', eye: '#7df9ff', hoof: '#0c0722', stars: 1 },
+  bulmoe: { k: 'bear', a: '#3f2a33', b: '#ff8a3d', m: '#5a3a42', m2: '#ffb02e', eye: '#ffd23f', hoof: '#24161d' },
 };
+for (const s of LEGENDS) if (BEAST[s]) BEAST[s].lg = 1;
 function shinyC(b) { const o = Object.assign({}, b); for (const k in o) { const f = (c) => { const q = new T.Color(c), h = {}; q.getHSL(h); q.setHSL((h.h + .42) % 1, Math.min(1, h.s * 1.1), h.l); return '#' + q.getHexString(); }; if (typeof o[k] === 'string' && o[k][0] === '#') o[k] = f(o[k]); else if (Array.isArray(o[k])) o[k] = o[k].map(f); } return o; }
-function beast(id, st, sh) {
-  let b = BEAST[id]; if (sh) b = shinyC(b); const K = b.k, G = 1 + st * .28, body = [], solid = [], glow = [], legs = [], wings = [], A = b.a, B = b.b;
+/* 레이드 보스: 같은 친구가 별 폭주로 커진 모습. 진화 모습과는 달라서 비밀이 새지 않아요 */
+const BOSS = (b, t) => { const e = { fire: 'i', water: 'n', grass: 'l', elec: 'b', star: 's' }[t]; return `${b.a} ${b.m} ${b.m2} k Hb* S${e}* M${e} B`; };
+function beast(id, st, sh, boss) {
+  let b = BEAST[id]; const cool = b.lg || boss; if (cool && !st) st = 1; if (sh) b = shinyC(b); const K = b.k, G = 1 + st * .28, body = [], solid = [], glow = [], legs = [], wings = [], A = b.a, B = b.b;
   const S = { horse: { leg: 1.02, w: .3, len: .56, neck: [0, .62, .4], sn: .3, sr: [.15, .1], hr: .2, lr: .1 }, wolf: { leg: .72, w: .27, len: .5, neck: [0, .34, .36], sn: .27, sr: [.14, .08], hr: .23, lr: .1 }, cat: { leg: .7, w: .3, len: .58, neck: [0, .27, .38], sn: .13, sr: [.15, .12], hr: .25, lr: .125 }, bear: { leg: .62, w: .44, len: .52, neck: [0, .22, .42], sn: .2, sr: [.16, .12], hr: .3, lr: .19 }, drake: { leg: .66, w: .34, len: b.long ? .8 : .52, neck: [0, b.long ? .8 : .62, b.long ? .62 : .42], sn: .27, sr: [.17, .11], hr: .24, lr: .14 }, bird: { leg: .5, w: .36, len: .3, neck: [0, .36, .2], sn: 0, sr: [.1, .1], hr: .27, lr: .08 } }[K];
   S.hr *= 1.22; S.sr = S.sr.map((v) => v * 1.16); S.sn *= 1.06; S.lr *= K === 'bear' ? 1 : .86; const y = S.leg + S.w * .55, L = S.len, w = S.w, ch = [0, y + (K === 'bird' ? .12 : .03), L], hp = [0, y, -L], n = [ch[0], ch[1] + S.neck[1], ch[2] + S.neck[2]], hd = n;
   body.push([ch, [0, y - .03, 0], w * 1.08, w * .92, A], [[0, y - .03, 0], hp, w * .92, w, A], [[0, y - w * .42, L * .8], [0, y - w * .36, -L * .6], w * .72, w * .6, B]);
@@ -34,7 +45,9 @@ function beast(id, st, sh) {
   if (tl) for (let i = 0; i < 3; i++) body.push([tl[i], tl[i + 1], K === 'cat' ? .075 : [.26, .18, .11][i], K === 'cat' ? .07 : [.18, .11, .04][i], i === 2 && K === 'cat' ? b.m : A]);
   const sp = hex(b.stripe || '#000'), wh = hex('#ffffff'), pk = hex('#ff9df0'), paint = b.stripe ? (p, c) => { const s = Math.sin(p[2] * 15 + Math.sin(p[1] * 9) * 1.3 + Math.abs(p[0]) * 5), up = p[1] > y - w * .35 || p[2] < -L; const f = up && !(p[2] > hd[2] + .1 && p[1] < hd[1] + .05) ? Math.max(0, Math.min(1, (s - .42) / .3)) : 0; return c.map((v, i) => v + (sp[i] - v) * f); } : b.stars ? (p, c, q) => { const v = Math.sin(p[0] * 9 + 2) * Math.sin(p[1] * 8 + p[2] * 3) * .5 + .5; return q[1] > -.2 ? [0, 1, 2].map((i) => c[i] + (pk[i] - c[i]) * v * v * (b.long ? .42 : .3)) : c; } : null;
   const eye = (gx, gy, gz, s) => { const e = [ball(gx, gy, gz, .07 * s, .062 * s, .045 * s, '#1d1238', -.32), ball(gx - .004, gy - .004, gz + .03 * s, .044 * s, .044 * s, .022 * s, b.eye, -.3), ball(gx - .012, gy - .004, gz + .046 * s, .017 * s, .032 * s, .01 * s, '#1d1238')], h = ball(gx + .016 * s, gy + .022 * s, gz + .05 * s, .014 * s, .014 * s, .008 * s, '#ffffff'), br = ball(gx + .005, gy + .064 * s, gz + .012, .085 * s, .02 * s, .05 * s, A, .34); solid.push(e[0], mir(e[0]), br, mir(br)); glow.push(e[1], mir(e[1]), e[2], mir(e[2]), h, ball(-gx + .016 * s, gy + .022 * s, gz + .05 * s, .014 * s, .014 * s, .008 * s, '#ffffff')); };
-  eye(S.hr * .6, hd[1] + .05, hd[2] + S.hr * .82, K === 'bear' ? .95 : 1.2);
+  /* 전설과 보스: 가늘고 빛나는 눈, 힘 있는 눈썹뼈 */
+  const keen = (gx, gy, gz, s) => { const E = [ball(0, 0, 0, .092 * s, .046 * s, .04 * s, '#120a26'), ball(-.004 * s, -.003 * s, .02 * s, .074 * s, .031 * s, .03 * s, b.eye), ball(-.01 * s, -.003 * s, .046 * s, .012 * s, .028 * s, .008 * s, '#120a26'), ball(.018 * s, .01 * s, .048 * s, .01 * s, .008 * s, .006 * s, '#ffffff')], br = horn([[-.1 * s, .012 * s, .035 * s], [0, .05 * s, .045 * s], [.15 * s, .085 * s, -.03 * s]], .036 * s, A, 8); [...E, br].forEach((q) => { q.rotateZ(.3); q.rotateY(.5); q.translate(gx, gy, gz); }); solid.push(E[0], mir(E[0]), br, mir(br)); E.slice(1).forEach((q) => glow.push(q, mir(q))); };
+  (cool ? keen : eye)(S.hr * (cool ? .56 : .6), hd[1] + .05, hd[2] + S.hr * (cool ? .84 : .82), K === 'bear' ? .95 : 1.2);
   if (S.sn) solid.push(ball(0, sy + (K === 'horse' ? -.09 : .035), sz + S.sn + S.sr[1] * (K === 'cat' ? .93 : .76), .055, .036, .03, '#22143f'));
   const both = (g, t) => { (t || solid).push(g, mir(g)); }, ear = K === 'horse' ? .22 : K === 'wolf' ? .27 : .15, hx = S.hr * .55, hy = hd[1] + S.hr * .72;
   if (K === 'cat' || K === 'bear') { both(ball(hx * 1.25, hy + .06, hd[2] - .02, .1, .11, .05, A)); both(ball(hx * 1.25, hy + .06, hd[2] + .025, .06, .07, .03, b.b)); } else if (K !== 'drake' && K !== 'bird') { both(horn([[hx, hy - .05, hd[2] - .02], [hx * 1.2, hy + ear * .5, hd[2] - .03], [hx * 1.25, hy + ear, hd[2] - .05]], .085, A)); }
@@ -55,7 +68,7 @@ function beast(id, st, sh) {
   /* 다리 (따로 움직여요) */
   const lr = S.lr, lh = S.leg + .05, leg = (fr) => { const o = K === 'horse' ? .05 : .1, kn = [0, -lh * .5, fr ? .02 : -o], an = [0, -lh + .11, fr ? 0 : -.02]; const pr = [[[0, 0, 0], kn, lr * 1.55, lr * .95, A], [kn, an, lr * .92, lr * .72, K === 'bird' ? b.hoof : A], [[0, -lh + .075, 0], [0, -lh + .07, K === 'horse' ? .03 : .11], lr * (K === 'horse' ? .95 : 1), lr * (K === 'horse' ? .95 : .85), b.hoof]]; return blob(pr, .05, .08); };
   const lf = leg(true), lb = leg(false), lx = w * .62; if (K !== 'bird') legs.push({ g: lf, p: [lx, lh, L * .85], f: 0 }, { g: lf, p: [-lx, lh, L * .85], f: 1 }); legs.push({ g: lb, p: [lx, lh, K === 'bird' ? 0 : -L * .85], f: 1 }, { g: lb, p: [-lx, lh, K === 'bird' ? 0 : -L * .85], f: 0 });
-  const main = blob(body, b.stripe ? .045 : .056, .13, paint), E = st && { base: [main], sol: [main, ...solid], face: [], gl: glow, legs, wings, swing: [], H: [0, hd[1], hd[2], S.hr], seat: [0, y + w * .95, -.05] }; if (E) { evolve(id, st, E, 1); [E.wings, E.swing].forEach((q) => q.forEach((v) => { if (v.g.attributes.uv) v.g.deleteAttribute('uv'); })); } const sol = T.mergeGeometries((E ? E.sol : [main, ...solid]).map((g) => { g.deleteAttribute('uv'); return g; })); const gl = T.mergeGeometries(glow.map((g) => { g.deleteAttribute('uv'); return g; })); sol.computeBoundingBox(); const h = E && E.hh || sol.boundingBox.max.y, o = .014;
+  const main = blob(body, b.stripe ? .045 : .056, .13, paint), E = st && { base: [main], sol: [main, ...solid], face: [], gl: glow, legs, wings, swing: [], H: [0, hd[1], hd[2], S.hr], seat: [0, y + w * .95, -.05] }; if (E) { evolve(id, st, E, 1, boss && !b.lg ? BOSS(b, boss) : 0); [E.wings, E.swing].forEach((q) => q.forEach((v) => { if (v.g.attributes.uv) v.g.deleteAttribute('uv'); })); } const sol = T.mergeGeometries((E ? E.sol : [main, ...solid]).map((g) => { g.deleteAttribute('uv'); return g; })); const gl = T.mergeGeometries(glow.map((g) => { g.deleteAttribute('uv'); return g; })); sol.computeBoundingBox(); const h = E && E.hh || sol.boundingBox.max.y, o = .014;
   if (b.stars) { const ds = []; for (let i = 0; i < 46; i++) { const j = Math.floor((i * .6180339 % 1) * main.attributes.position.count), p = main.attributes.position, q = main.attributes.normal; if (p.getY(j) < y - .1) continue; ds.push(ball(p.getX(j) + q.getX(j) * .008, p.getY(j) + q.getY(j) * .008, p.getZ(j) + q.getZ(j) * .008, .016 + i % 3 * .008, .016 + i % 3 * .008, .016 + i % 3 * .008, i % 4 ? '#ffffff' : '#fff2a8')); } const g2 = T.mergeGeometries([gl, ...ds]); return fin(g2); } return fin(gl);
   function fin(gl) { return { kind: 'beast', h, sol, gl, out: hull(sol, o), outG: hull(gl, .01), legs: legs.map((l) => Object.assign(l, { out: hull(l.g, o) })), wings: wings.map((v) => Object.assign(v, { out: hull(v.g, o) })), swing: E ? E.swing.map((v) => Object.assign(v, { out: hull(v.g, o) })) : [], seat: E ? [0, E.seat[1] / h, E.seat[2] / h] : [0, (y + w * .95) / h, -.05 / h] }; }
 }
@@ -94,14 +107,14 @@ function halo(t, st, c) {
   const piece = (q) => { let g; if (t === 'fire') g = T.mergeGeometries([horn([[0, -.7, 0], [.12, .1, 0], [-.05, 1.2, 0]], .5, C[0], 9), horn([[0, -.5, .16], [.06, .05, .2], [0, .6, .16]], .32, C[1], 8)]); else if (t === 'water') { g = new T.OctahedronGeometry(.62, 0); g.scale(.62, 1.35, .45); g = tint(g, C[q % 2]); } else if (t === 'grass') { g = ball(0, .1, 0, .42, .95, .12, C[q % 2]); } else { const S = new T.Shape(); if (t === 'elec') [[.1, 1.1], [-.5, -.1], [-.08, -.1], [-.22, -1], [.5, .22], [.08, .22], [.42, 1.1]].forEach((p, i) => (i ? S.lineTo(p[0], p[1]) : S.moveTo(p[0], p[1]))); else for (let i = 0; i < 10; i++) { const a = PI / 2 + i * PI / 5, r = i % 2 ? .36 : .85; i ? S.lineTo(Math.cos(a) * r, Math.sin(a) * r) : S.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g = new T.ExtrudeGeometry(S, { depth: .16, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 2 }); g.translate(0, 0, -.08); g = tint(g, C[q % 2]); } g.scale(k, k, k); return g; };
   for (let i = 0; i < n; i++) { const u = i - (n - 1) / 2, a = u * (st > 1 ? .52 : .72), s = 1 - Math.abs(u) * .1, g = piece(i); g.scale(s, s, s); g.rotateZ(-a); L.push({ g, out: hull(g, .012), p: [Math.sin(a) * R, H * .56 + Math.cos(a) * R * .92, z - .06 * H], i }); } return L;
 }
-function shape(s, st, sh) {
-  const k = s + st + (sh ? '*' : ''); if (cache.has(k)) return cache.get(k); let p;
-  p = Promise.resolve().then(() => (BEAST[s] ? beast(s, st, sh) : sculpt(s, st, sh))).then((c) => { const d = window.KSGO && window.KSGO.SP[s]; if (st && d && !d.rep && !EVOLVED[s]) c.halo = halo(d.type, st, c); return c; });
+function shape(s, st, sh, boss) {
+  const k = s + st + (sh ? '*' : '') + (boss ? 'B' : ''); if (cache.has(k)) return cache.get(k); let p;
+  p = Promise.resolve().then(() => (BEAST[s] ? beast(s, st, sh, boss && ((window.KSGO && window.KSGO.SP[s]) || {}).type) : sculpt(s, st, sh))).then((c) => { const d = window.KSGO && window.KSGO.SP[s]; if (st && d && !d.rep && !EVOLVED[s]) c.halo = halo(d.type, st, c); return c; });
   cache.set(k, p); p.catch(() => cache.delete(k)); return p;
 }
 /* 키 h 미터짜리 친구 한 마리. move(시간, 속도)로 움직여요 */
-async function pet(s, st, sh, h) {
-  const c = await shape(s, st, sh), R = new T.Group(), I = new T.Group(); R.add(I); const mk = (g, m, o, par, cast) => { const a = new T.Mesh(g, m); a.castShadow = cast !== false; if (o) a.add(new T.Mesh(o, inkMat)); par.add(a); return a; }; const o = { root: R, inner: I, h, kind: c.kind, seat: null, ph: Math.random() * 9 };
+async function pet(s, st, sh, h, boss) {
+  const c = await shape(s, st, sh, boss), R = new T.Group(), I = new T.Group(); R.add(I); const mk = (g, m, o, par, cast) => { const a = new T.Mesh(g, m); a.castShadow = cast !== false; if (o) a.add(new T.Mesh(o, inkMat)); par.add(a); return a; }; const o = { root: R, inner: I, h, kind: c.kind, seat: null, ph: Math.random() * 9 };
   const k = h / c.h; I.scale.setScalar(k); const B = new T.Group(); I.add(B); mk(c.sol, matV, c.out, B); if (c.gl) mk(c.gl, matG, c.outG, B, false);
   const L = c.legs.map((l) => { const g = mk(l.g, matV, l.out, c.float ? B : I); g.position.set(...l.p); return [g, l.f]; }), WG = c.wings.map((w) => { const g = mk(w.g, matV, w.out, B); g.position.set(...w.p); return [g, w.s, w]; }), SW = (c.swing || []).map((w) => { const g = mk(w.g, matV, w.out, B); g.position.set(...w.p); return [g, w]; });
   const HL = (c.halo || []).map((w) => { const g = mk(w.g, matG, w.out, B, false); g.position.set(...w.p); return [g, w]; });

@@ -434,7 +434,7 @@ body[data-tab=admin] #admin[hidden]{display:none}
 <div class="toast" id="toast"></div>
 
 <script src="go/reps.js?v=1"></script>
-<script src="go/wild.js?v=5"></script>
+<script src="go/wild.js?v=7"></script>
 <script>
 (function(){
 "use strict";
@@ -497,6 +497,10 @@ var BUILTIN=[
  {id:"monster",name:"MONSTER FUSION",sub:"몬스터 퓨전",descr:"몬스터 퓨전 — KS STUDIO 오리지널 게임이에요. 플레이 버튼을 누르면 새 창에서 열려요.",url:"https://hyuna150525-gif.github.io/monster_fusion/download",logo:"icons/monster.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1796600006000},
  {id:"outlive100",name:"OUTLIVE100",sub:"아웃리브 100",descr:"OUTLIVE100 — 100일 동안 살아남는 생존 게임이에요. 좀비가 가득한 세상에서 은신처를 지키며 하루하루를 버텨요. 플레이 버튼을 누르면 새 창에서 열려요.",url:"https://ywshin0527.github.io/outlive100/",logo:"icons/outlive100.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1796600007000},
  {id:"escape99",name:"ESCAPE 99",sub:"이스케이프 99",descr:"ESCAPE 99 — KS STUDIO의 새 공식 게임이에요. 플레이 버튼을 누르면 새 창에서 열려요.",url:"https://ywshin0527.github.io/escape/",logo:"icons/escape99.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1796700007000},
+ {id:"abyss100",name:"ABYSS 100",sub:"심연의 100층",descr:"심연의 100층 — 세상에 나타난 거대한 구멍, 그 아래 100층까지 내려가는 도트 액션 게임이에요. 사라진 탐험가들의 흔적을 찾고, 층마다 기다리는 몬스터와 보스를 물리쳐요. 만든 친구: kmin (A/D 이동 · Space 점프 · J 공격 · K 특수 공격 · Shift 회피)",url:"https://hyuna150525-gif.github.io/abyss/",match:"https://hyuna150525-gif.github.io/abyss",logo:"icons/abyss100.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1798000007000},
+ {id:"semireal",name:"빈실사풍",sub:"SEMI-REALISTIC · 히어로 FPS",descr:"빈실사풍 — 영웅 10명 가운데 한 명을 골라 싸우는 3D 총싸움 게임이에요. 맵 5개, 4 대 4 팀 대결과 개인전이 있고, 방 번호로 친구와 같이할 수도 있어요. (WASD 이동 · 마우스 조준 · Q/E 스킬 · F 궁극기, 폰도 돼요)",url:"https://ywshin0527.github.io/semi-realistic/",match:"https://ywshin0527.github.io/semi-realistic",logo:"icons/semireal.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1798000008000},
+ {id:"samguk",name:"삼국시대 살아남기",sub:"신라 · 고구려 · 백제",descr:"삼국시대 살아남기 — 신라, 고구려, 백제 가운데 한 나라를 골라 건국 이야기 속으로 들어가요. 마을을 걷고, 사람들과 이야기하고, 선택하고, 칼싸움도 해요. (WASD 걷기 · Space 점프)",url:"https://taeminkorea.github.io/samguksidae/",match:"https://taeminkorea.github.io/samguksidae",logo:"icons/samguk.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1798000009000},
+ {id:"yangran",name:"양란",sub:"YANGRAN · 조선의 수호자",descr:"양란 — 임진왜란과 병자호란에서 조선을 지키는 3D 게임이에요. 1장 한산도 대첩에서는 거북선을 몰고, 2장 남한산성에서는 활과 신기전으로 성을 지켜요. (PC, 폰, 게임패드 모두 돼요)",url:"https://ywshin0527.github.io/yangran/",match:"https://ywshin0527.github.io/yangran",logo:"icons/yangran.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1798000010000},
  {id:"shotter",name:"SHOTTER",sub:"An FPS game with a story",descr:"An FPS game with a story.",url:"https://ywshin0527.github.io/rival-zero/",logo:"icons/shotter.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1796600003000},
  {id:"prophecy",name:"FORBIDDEN PROPHECY",sub:"A boy who can see ghosts",descr:"The story of a boy who can see ghosts.",url:"https://ywshin0527.github.io/prophecy/",logo:"icons/prophecy.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1796600002000},
  {id:"catwar",name:"THE GREAT CATWAR",sub:"Cats fight for their country",descr:"A war game where cats fight for their country.",url:"https://ywshin0527.github.io/catwar/",logo:"icons/catwar.jpg",age:0,price:0,official:true,builtin:true,owner:"ks-studio",ownerName:"KS STUDIO",plays:0,created:1796600001000}
@@ -569,7 +573,7 @@ function drawHome(){
   $("hello").textContent=S.uid?"안녕하세요, "+w.name+"!":"안녕하세요! 로그인하고 시작해요";
   $("topAdmin").hidden=!S.admin;$("admin").hidden=!S.admin;
   $("upOffL").style.display=S.admin?"flex":"none";
-  var PIN="shotter",ORD=["shotter","starlight","prophecy","catwar","military","monster","outlive100","escape99"];
+  var PIN="shotter",ORD=["shotter","starlight","prophecy","catwar","military","monster","outlive100","escape99","abyss100","semireal","samguk","yangran"];
   var off=S.games.filter(function(g){return g.official&&matches(g)}).sort(function(a,b){
     if(a.id===PIN)return -1;if(b.id===PIN)return 1;
     var pa=(a.plays||0)+likeCount(a.id)*5,pb=(b.plays||0)+likeCount(b.id)*5;if(pa!==pb)return pb-pa;
@@ -2026,11 +2030,18 @@ if(/^#g-/.test(location.hash)){var nv=performance.getEntriesByType&&performance.
 /* ───────── 시작 ───────── */
 (async function(){
   await Store.init();await who();
+  /* 친구가 먼저 올려 둔 게임이 공식 게임이 되면, 올려 둔 카드를 그대로 써요 (플레이 수와 좋아요가 안 사라져요) */
+  function mergeGames(list){
+    list=(list||[]).slice();var out=BUILTIN.map(function(b){if(!b.match)return b;
+      var best=list.filter(function(g){return String(g.url||"").toLowerCase().indexOf(b.match)===0&&!g.builtin}).sort(function(x,y){return (y.plays||0)-(x.plays||0)})[0];
+      return best?Object.assign({},best,{official:true,ownerName:"KS STUDIO",logo:best.logo||b.logo}):b});
+    return merge(out,list);
+  }
   function merge(B,list){return B.concat((list||[]).filter(function(g){return !g.builtin&&!B.some(function(b){return b.id===g.id})}))}
   Store.watchAll(function(d){
     S.meAdmin=!!(d.me&&d.me.admin);S.meEvents=!!(d.me&&d.me.events);
     if(S.uid&&!(d.me&&d.me.uid)){S.uid="";try{localStorage.removeItem(SESSION);localStorage.removeItem(TOKEN_KEY)}catch(e){}toast("로그인이 풀렸어요. 다시 로그인해 주세요")}
-    S.games=merge(BUILTIN,d.games);S.drops=merge(BUILTIN_DROPS,d.drops);S.posts=merge(BUILTIN_POSTS,d.posts);
+    S.games=mergeGames(d.games);S.drops=merge(BUILTIN_DROPS,d.drops);S.posts=merge(BUILTIN_POSTS,d.posts);
     ["likes","buys","reports","mines","comments","wallets","accounts"].forEach(function(c){S[c]=d[c]||[]});
     S.ready=true;drawHome();
   });
