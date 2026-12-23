@@ -2,6 +2,7 @@
 process.env.GO_LEGEND = '1'; // 전설 레이드가 열려 있을 때도 검사해요
 // 서버 규칙 자동 점검: STORE=memory 로 서버를 띄우고 실제 요청을 보내 봐요.  실행: node test.js
 process.env.STORE = 'memory'; process.env.PORT = '0'; process.env.ADMIN_ID = 'boss'; process.env.ADMIN_PASSWORD = 'adminpw1';
+{ const Z = require('./gocore'), mk = Z.create; Z.create = (e) => mk(Object.assign({ xmas: false, morph: 0 }, e)); } // 날짜와 우연에 흔들리지 않게
 process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0'; process.env.BATTLE_DAILY = '2'; process.env.WRITE_LIMIT = '2000'; process.env.GO_LUCK = '1'; process.env.SUB_ADMINS = 'lk_studio'; // 보조 어드민 기능 시험용
 const assert = require('assert');
 const { boot, server, C } = require('./server');
@@ -198,10 +199,10 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
   const go = (act, b, tk) => call(act === 'me' ? 'GET' : 'POST', '/api/go/' + act, act === 'me' ? null : b || {}, tk);
   const join = async (id, m) => { const tk = (await call('POST', '/api/signup', { id, pw: 'pw1234' })).j.token; await call('POST', '/api/mascot', { id: m || 'doldol' }, tk); return tk; };
   await t('탐험: 규칙집과 화면 목록이 같고, 대표만 처음에 고를 수 있고, 이상한 요청은 막음', async () => {
-    const { KSWILD } = require('../go/wild.js'); assert.deepStrictEqual(KSWILD.list.map((m) => m.id + m.type + m.rar + m.evo).sort(), K.WILD_IDS.map((id) => id + K.SP[id].type + K.SP[id].rar + K.SP[id].evo).sort());
+    const { KSWILD } = require('../go/wild.js'); assert.deepStrictEqual(KSWILD.list.map((m) => m.id + m.type + m.rar + m.evo).sort(), K.WILD_IDS.concat(K.XMAS_IDS).map((id) => id + K.SP[id].type + K.SP[id].rar + K.SP[id].evo).sort());
     const gg = (await call('POST', '/api/signup', { id: 'gogo', pw: 'pw1234' })).j.token;
     assert.strictEqual((await go('look')).s, 401); assert.strictEqual((await go('look', {}, gg)).s, 400);
-    for (const id of K.WILD_IDS) assert.strictEqual((await call('POST', '/api/mascot', { id }, gg)).s, 400, id);
+    for (const id of K.WILD_IDS.concat(K.XMAS_IDS)) assert.strictEqual((await call('POST', '/api/mascot', { id }, gg)).s, 400, id);
     await call('POST', '/api/mascot', { id: 'doldol' }, gg); const me = (await go('me', null, gg)).j.me; assert.strictEqual(me.pets.length, 1); assert.strictEqual(me.pets[0].s, 'doldol'); assert.strictEqual(me.main, me.pets[0].i);
     for (const a of ['constructor', '__proto__', 'nope']) assert.strictEqual((await go(a, {}, gg)).s, 404);
     assert.strictEqual((await go('look', { x: K.SX, z: 0 }, gg)).s, 403); // 숨은 곳은 찾아야 갈 수 있어요
@@ -376,6 +377,20 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/delete-account', { pw: 'second1' }, a)).s, 200);
     assert.strictEqual((await call('POST', '/api/login', { id: 'alice', pw: 'second1' })).s, 401);
     assert.ok(!(await call('GET', '/api/data', null, admin)).j.data.games.some((g) => g.owner === 'alice')); // 올린 게임도 같이 지워짐
+  });
+  await t('크리스마스: 기간, 선물, 가게, 고요한 밤의 종, 전설로 변신', async () => {
+    const K = require('./gocore'); let T = Date.UTC(2026, 11, 25, 3), n = 0; const W = {}, mk = (o) => K.create(Object.assign({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 0, mascot: 'hexa' }), save() {}, now: () => T, rid: () => 'x' + ++n, bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 }, o)), c = mk({ xmas: undefined }), xm = () => c.call('a', 'me', {}).me.xm;
+    assert.ok(K.xmDate(Date.UTC(2026, 11, 23, 15)) && !K.xmDate(Date.UTC(2026, 11, 23, 14, 59)) && K.xmDate(Date.UTC(2027, 0, 10, 14)) && !K.xmDate(Date.UTC(2027, 0, 10, 15)));
+    for (let d = 20000; d < 20400; d++) K.xgifts(d).forEach((p) => { const r = Math.hypot(p.x, p.z); assert.ok(r > 30 && r < 190, r); });
+    assert.strictEqual(xm().on, 1); assert.throws(() => c.call('a', 'skin', { c: 9 }) && assert.strictEqual(c.G('a').look.c, 3)); const at = Object.assign({}, K.XM.tree);
+    const r = c.call('a', 'xmas', { k: 'gift', ...at }); assert.ok(r.got.hat && r.got.orb); assert.throws(() => c.call('a', 'xmas', { k: 'gift', ...at }), /오늘 선물/); assert.throws(() => c.call('a', 'xmas', { k: 'pick', n: 0, x: 900, z: 900 }), /가까이/);
+    K.xgifts(Math.floor((T + 324e5) / 864e5)).forEach((p, i) => c.call('a', 'xmas', { k: 'pick', n: i, x: p.x, z: p.z })); assert.throws(() => c.call('a', 'xmas', { k: 'pick', n: 0, ...K.xgifts(Math.floor((T + 324e5) / 864e5))[0] }), /이미/); assert.strictEqual(xm().c, 20);
+    let seen = 0; for (let i = 0; i < 40; i++) { c.L('a').list = []; c.call('a', 'look', { x: 0, z: 90 }).list.forEach((s) => { if (K.SP[s.s].xm) { seen++; assert.ok(K.SP[s.s].rar < 4); } }); } assert.ok(seen > 20, seen);
+    const g = c.G('a'); g.pets[0].lv = 40; let b = c.call('a', 'xmas', { k: 'bell', ...at }).battle; assert.strictEqual(b.foe.team[0].s, 'seongyarok'); assert.strictEqual(xm().c, 0); assert.strictEqual(xm().bell, 1); c.call('a', 'act', { k: 'run' });
+    T += 864e5; assert.strictEqual(xm().got.length, 0); assert.strictEqual(xm().gift, 0); g.xm.c = 30; c.call('a', 'xmas', { k: 'buy', id: 'xtree', ...at }); assert.strictEqual(g.home.own.xtree, 1); assert.throws(() => c.call('a', 'home', { k: 'buy', id: 'xtree' }), /산타/); assert.throws(() => c.call('a', 'xmas', { k: 'buy', id: 'toString', ...at }), /없는/);
+    T = Date.UTC(2027, 5, 1); c.L('a').list = []; for (let i = 0; i < 30; i++) { c.L('a').list = []; c.call('a', 'look', { x: 0, z: 90 }).list.forEach((s) => assert.ok(!K.SP[s.s].xm)); } assert.throws(() => c.call('a', 'xmas', { k: 'gift', ...at }), /끝났/);
+    /* 200번에 한 번 일어나는 변신: 확률을 1로 두고 확인 */
+    const q = mk({ morph: 1, luck: 1 }); W.z = { name: 'z', coins: 0, mascot: 'hexa' }; const s = q.call('z', 'look', { x: 0, z: 90 }).list[0], ty = K.SP[s.s].type; q.call('z', 'wild', { i: s.i }); for (let i = 0; i < 9 && q.G('z').pets.length < 2; i++) q.call('z', 'act', { k: 'link', q: 3 }); const p = q.G('z').pets[1]; assert.ok(p && K.SP[p.s].rar === 4 && K.SP[p.s].type === ty, p && p.s);
   });
   await t('내보내기/불러오기, 변경 없으면 same 응답', async () => {
     const ex = await call('GET', '/api/admin/export', null, admin); assert.ok(ex.j.docs.length > 3);

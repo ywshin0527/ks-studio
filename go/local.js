@@ -6,6 +6,6 @@ var KEY="ks_go_demo1",U="me",w={name:"탐험가",coins:300,mascot:"",bond:0},K=w
 try{var s=localStorage.getItem(KEY);if(s)w=JSON.parse(s)}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(w))}catch(e){mem=w}}
 var n=0,core=K.create({wallet:function(){return w},save:save,now:Date.now,rid:function(){return Date.now().toString(36)+(++n).toString(36)+Math.random().toString(36).slice(2,6)},
-  bad:function(m,c){var e=new Error(m);e.status=c||400;return e},main:function(x,id){x.mascot=id},luck:0});
+  bad:function(m,c){var e=new Error(m);e.status=c||400;return e},main:function(x,id){x.mascot=id},luck:0,morph:window.KSMORPH,xmas:window.KSXMAS||/[?&]xmas\b/.test(location.search)?true:undefined});
 window.KSLOCAL={call:async function(act,q){return core.call(U,act,JSON.parse(JSON.stringify(q||{})))},pick:function(id){w.mascot=id;save()},reset:function(){try{localStorage.removeItem(KEY);localStorage.removeItem("ks_go_help3")}catch(e){}},core:core};
 })();

@@ -196,6 +196,21 @@ var MORE=[
 ["orora","오로라","오로라 꼬리 여우","star",3,1,"밤하늘에 오로라가 뜨면 이 친구가 지나간 거예요","사르륵."],
 ["morae","모래별","별모래 시계","star",2,0,"재미있는 시간은 천천히 흐르게 해 준대요","사각사각."],
 ["kkummeok","꿈먹이","나쁜 꿈 먹는 아기 맥","star",0,2,"나쁜 꿈은 냠냠, 좋은 꿈은 남겨 줘요","냠냠!"]];
+/* 크리스마스 친구들: 조각은 go/sculpt3.js. 크리스마스 이벤트 때만 만나요 */
+var XMAS=[
+["rudolkong","루돌콩","빨간 코 아기 사슴","star",1,2,"코가 반짝이는 게 부끄러웠지만 이제는 자랑이에요","반짝!"],
+["santaguri","산타구리","선물 자루 너구리","fire",2,1,"자루에 뭐가 들었는지 자기도 몰라요","호호!"],
+["nunmungi","눈뭉이","데굴데굴 눈사람","water",0,2,"따뜻한 코코아를 좋아하지만 식혀서 마셔요","데굴!"],
+["trikong","트리콩","꼬마 크리스마스트리","grass",0,2,"장식을 하나 달아 줄 때마다 키가 조금 커져요","반짝반짝!"],
+["jinjeokung","진저쿵","생강 쿠키 곰","fire",0,1,"우유를 보면 뛰어들고 싶어져요","바삭!"],
+["banjjakseum","반짝슴이","알전구 고슴도치","elec",0,1,"기분이 좋으면 전구 색이 차례로 바뀌어요","깜빡!"],
+["seonmulkong","선물콩","깜짝 선물 상자","star",1,1,"안에 뭐가 들었냐고 물으면 비밀이래요","짜잔!"],
+["ttallangi","딸랑이","황금 방울","elec",1,1,"웃을 때마다 딸랑딸랑 소리가 나요","딸랑!"],
+["yangmalnyang","양말냥","양말 속 아기 고양이","fire",1,1,"제일 따뜻한 양말을 골라 자요","야옹~"],
+["jipangkaen","지팡캔","줄무늬 지팡이 사탕","star",0,0,"비가 오면 녹을까 봐 우산을 챙겨요","달콤!"],
+["nunsongyeou","눈송여우","눈송이 꼬리 여우","water",3,1,"꼬리를 흔들면 그 자리에 첫눈이 내려요","사르르."],
+["poinryong","포인룡","빨간 꽃잎 아기 용","grass",2,1,"겨울에만 피는 꽃을 목에 두르고 있어요","화르륵 활짝!"],
+["seongyarok","성야록","고요한 밤을 달리는 별사슴","star",4,0,"일 년에 하룻밤, 온 세상 하늘을 한 바퀴 돌아요","……딸랑."]];
 function grad(id,a,b){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'}
 function lite(c){return "#"+[1,3,5].map(function(i){var v=parseInt(c.length===4?c[(i+1)/2]+c[(i+1)/2]:c.substr(i,2),16);return Math.round(v+(255-v)*.45).toString(16).padStart(2,"0")}).join("")}
 function svg(w,st){
@@ -213,9 +228,10 @@ var list=D.map(function(r,i){return {id:r[0],no:i+1,name:r[1],kind:r[2],type:r[3
   hi:"나는 "+r[1]+"! 만나서 반가워요, "+r[7],lines:[r[6]+". "+r[7],"같이 탐험 가요! "+r[7],"새 친구들도 만나고 싶어요. "+r[7]]}});
 COOL.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2],type:r[3],rar:r[4],trait:r[5],cp:r[6],evo:{bihwaryong:2,gangcheol:2,bamgeurim:0,cheonmaru:0,eunharyong:0}[r[0]]===undefined?1:{bihwaryong:2,gangcheol:2,bamgeurim:0,cheonmaru:0,eunharyong:0}[r[0]],cool:true,pic:true,wild:true,sp:r[0],snack:SN[r[3]],hi:"나는 "+r[1]+". "+r[6],lines:[r[5]+". "+r[6],"같이 달려 볼까요? "+r[6],"등에 타도 좋아요. "+r[6]]})});
 MORE.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2],type:r[3],rar:r[4],evo:r[5],trait:r[6],cp:r[7],pic:true,wild:true,sp:r[0],snack:SN[r[3]],hi:"나는 "+r[1]+"! 만나서 반가워요, "+r[7],lines:[r[6]+". "+r[7],"같이 탐험 가요! "+r[7],"새 친구들도 만나고 싶어요. "+r[7]]})});
+XMAS.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2],type:r[3],rar:r[4],evo:r[5],trait:r[6],cp:r[7],pic:true,wild:true,xm:true,sp:r[0],snack:SN[r[3]],hi:"나는 "+r[1]+"! 메리 크리스마스! "+r[7],lines:[r[6]+". "+r[7],"메리 크리스마스! "+r[7],"눈 오는 날 같이 놀아요! "+r[7]]})});
 var by={};list.forEach(function(w){by[w.id]=w});
 /* 진화 이름: 자라면 새 이름이 생겨요 */
-var EN={};"hwaryang:불꽃냥,화산냥왕 chotto:샹들리 maekomi:용고추 hotpang:핫도그단 lavagom:마그마곰,볼케이곰 noeulyeo:구미노을 pokjuki:불꽃대포 hwasani:대분화 haenimi:태양님 bihwaryong:불비룡,천화룡 hwagalgi:적토갈기 modakmeong:캠프멍,봉화견 hururu:곱빼기룩 seongnyang:횃불이 hongrang:홍염범 kkureung:우르릉 bangulbi:소나기비,장마대왕 mulbeomi:철썩이 deungkkeobi:산등껍 ppogeulge:거품대게 penggeuri:펭기사,황제펭 gaegulbang:개굴스타 nunkkoti:설화꽃 goraeun:하늘고래운 soragong:소라여왕 seorineuk:빙월늑 padoryong:해일룡 sudallae:조개달래,달래대왕 meokmul:먹물도사 haemarin:해마리나 ppangbok:대왕빵복 sangeomung:상어대장 dolgorae:파도고롱 binggom:빙하곰,북극왕곰 ssokssak:잎싹이,숲싹대왕 beoseotong:큰우산통 dotoli:참나무리 seoninkong:선인장군 hobaki:달빛호박 kkulbong:여왕꿀봉 ipto:단풍토,숲토대왕 kkotppul:꽃왕뿔 bawigom:태산곰 gaonppul:하늘가온 daerong:대나무선사 ttalgi:딸기퀸 bamtol:밤송장군 dalpaeng:달팽성 haebara:해바라킹 geonjeoni:충전이,발전대장 peulleogi:멀티플러긍 gureumjjing:먹구름쾅 robokong:로보쾅,메카콩왕 tibizzi:극장찌 radibung:붕붕스타 ppiyongdo:번개도치 neonyang:네온표범 wiseongi:우주정거찌 gangcheol:강철랑,강철대랑 pokpungmae:태풍매 noeho:뇌신호 deuroni:제트로니 robomeong:로보견,메카멍왕 jjiritjang:번쩍장어 chalkak:무비찰칵 beongaeyang:천둥양 dalto:달방아리,보름달왕 kkubeok:깊은꿈벅 jelligom:왕젤리곰 yuryeong:유령백작 choseungi:반달이 haengseongi:은하구 oegyekong:외계대장 ujuham:은하햄 orora:오로라퀸 kkummeok:꿈지기,꿈나라왕".split(" ").forEach(function(x){var q=x.split(":");EN[q[0]]=q[1].split(",")});
+var EN={};"hwaryang:불꽃냥,화산냥왕 chotto:샹들리 maekomi:용고추 hotpang:핫도그단 lavagom:마그마곰,볼케이곰 noeulyeo:구미노을 pokjuki:불꽃대포 hwasani:대분화 haenimi:태양님 bihwaryong:불비룡,천화룡 hwagalgi:적토갈기 modakmeong:캠프멍,봉화견 hururu:곱빼기룩 seongnyang:횃불이 hongrang:홍염범 kkureung:우르릉 bangulbi:소나기비,장마대왕 mulbeomi:철썩이 deungkkeobi:산등껍 ppogeulge:거품대게 penggeuri:펭기사,황제펭 gaegulbang:개굴스타 nunkkoti:설화꽃 goraeun:하늘고래운 soragong:소라여왕 seorineuk:빙월늑 padoryong:해일룡 sudallae:조개달래,달래대왕 meokmul:먹물도사 haemarin:해마리나 ppangbok:대왕빵복 sangeomung:상어대장 dolgorae:파도고롱 binggom:빙하곰,북극왕곰 ssokssak:잎싹이,숲싹대왕 beoseotong:큰우산통 dotoli:참나무리 seoninkong:선인장군 hobaki:달빛호박 kkulbong:여왕꿀봉 ipto:단풍토,숲토대왕 kkotppul:꽃왕뿔 bawigom:태산곰 gaonppul:하늘가온 daerong:대나무선사 ttalgi:딸기퀸 bamtol:밤송장군 dalpaeng:달팽성 haebara:해바라킹 geonjeoni:충전이,발전대장 peulleogi:멀티플러긍 gureumjjing:먹구름쾅 robokong:로보쾅,메카콩왕 tibizzi:극장찌 radibung:붕붕스타 ppiyongdo:번개도치 neonyang:네온표범 wiseongi:우주정거찌 gangcheol:강철랑,강철대랑 pokpungmae:태풍매 noeho:뇌신호 deuroni:제트로니 robomeong:로보견,메카멍왕 jjiritjang:번쩍장어 chalkak:무비찰칵 beongaeyang:천둥양 dalto:달방아리,보름달왕 kkubeok:깊은꿈벅 jelligom:왕젤리곰 yuryeong:유령백작 choseungi:반달이 haengseongi:은하구 oegyekong:외계대장 ujuham:은하햄 orora:오로라퀸 kkummeok:꿈지기,꿈나라왕 rudolkong:루돌별,썰매대장 santaguri:산타대장 nunmungi:눈신사,눈나라왕 trikong:트리숲,별트리왕 jinjeokung:쿠키대장 banjjakseum:트리슴이 seonmulkong:보물상자왕 ttallangi:대종소리 yangmalnyang:산타냥 nunsongyeou:설원여우 poinryong:홍화룡".split(" ").forEach(function(x){var q=x.split(":");EN[q[0]]=q[1].split(",")});
 function info(w,st){st=Math.min(st||0,w.evo);return st>0?{name:(EN[w.id]||[])[st-1]||(st>1?"킹 ":"슈퍼 ")+w.name,kind:(st>1?"전설로 자란 ":"훌쩍 자란 ")+w.kind,trait:w.trait,hi:(st>1?"내가 이렇게 멋져질 줄이야! ":"나 훌쩍 자랐어요! ")+w.cp}:{name:w.name,kind:w.kind,trait:w.trait,hi:w.hi}}
 /* 사진: 모두 게임 속 3D 모습 그대로 (go/img) */
 list.forEach(function(w){w.pic=true});

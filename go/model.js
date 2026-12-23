@@ -3,8 +3,9 @@ import { T, hex, blob, tint, horn, ball, wing, mir, hull, inkMat, matV, matG } f
 import { sculpt } from './sculpt.js';
 import { evolve, EVOLVED } from './evolve.js';
 const PI = Math.PI;
-const LEGENDS = ['bulsaerong', 'bulmoe', 'taeyanggal', 'yongoreum', 'binghaon', 'simhaewang', 'namubyeol', 'supdeung', 'ipsaeyong', 'cheondungi', 'beongaegirin', 'gigyeryong', 'kkamanghol', 'cheonmaru', 'eunharyong'];
+const LEGENDS = ['bulsaerong', 'bulmoe', 'taeyanggal', 'yongoreum', 'binghaon', 'simhaewang', 'namubyeol', 'supdeung', 'ipsaeyong', 'cheondungi', 'beongaegirin', 'gigyeryong', 'kkamanghol', 'cheonmaru', 'eunharyong', 'seongyarok'];
 const BEAST = {
+  seongyarok: { k: 'horse', a: '#eef4ff', b: '#cfe0ff', m: '#ffd76a', m2: '#ffffff', eye: '#7fd4ff', hoof: '#fbbf24', ant: '#ffd23f', wing: ['#ffffff', '#8fc8ff'], stars: 1 },
   hwagalgi: { k: 'horse', a: '#7f1d1d', b: '#fca55a', m: '#ff7a1a', m2: '#ffd84d', eye: '#ffd84d', hoof: '#2b1230' },
   cheonmaru: { k: 'horse', a: '#f4f1ff', b: '#d9ccff', m: '#a5b4fc', m2: '#ffffff', eye: '#60a5fa', hoof: '#fbbf24', wing: ['#ffffff', '#b9a5ff'], horn: 0 },
   gaonppul: { k: 'horse', a: '#8a5a34', b: '#f0dcb4', m: '#4fae5c', m2: '#b6f09c', eye: '#86efac', hoof: '#3b2a1c', ant: '#d9b77e', short: 1 },
@@ -75,7 +76,7 @@ function beast(id, st, sh, boss) {
 
 /* ═════ 훈련사 ═════ */
 const HAIR = ['#4a2c6d', '#7a4a2b', '#1f2a44', '#e0a13a', '#d9577f', '#c9d4ea'], FIT = [['#7c4dff', '#ffd84d'], ['#ef5350', '#ffffff'], ['#1e88e5', '#ffe082'], ['#2e9e5b', '#fff3c4'], ['#37474f', '#ff8a65'], ['#ec6fb0', '#e0f7fa']];
-/* look: hair 머리색, fit 옷색, g 치마 옷(1), s 머리 모양(0 짧은 1 양갈래 2 포니테일 3 긴 4 단발 5 동글), c 머리 장식(0 모자 1 리본 2 없음) */
+/* look: hair 머리색, fit 옷색, g 치마 옷(1), s 머리 모양(0 짧은 1 양갈래 2 포니테일 3 긴 4 단발 5 동글), c 머리 장식(0 모자 1 리본 2 없음 3 산타 모자) */
 function trainer(look, arm) {
   const girl = look.g === 1, hs = look.s || 0, hw = look.c || 0;
   const H = HAIR[look.hair || 0], F = FIT[look.fit || 0], SK = '#ffd9b8', m = (g, c) => { const k = new T.Mesh(g, matV), o = new T.Mesh(hull(g, .012), inkMat); k.castShadow = true; k.add(o); return k; };
@@ -85,6 +86,7 @@ function trainer(look, arm) {
   if (girl) for (const s of [-1, 1]) for (const q of [0, 1]) { const l = ball(0, 0, 0, .028, .008, .008, '#2b1d4f'); l.rotateZ(s * (.5 + q * .5)); l.translate(s * (.14 + q * .004), hd + .03 - q * .03, .281); ex.push(l); }
   const bow = (x, y, z, k, c) => { for (const s of [-1, 1]) { const b = ball(0, 0, 0, .1 * k, .066 * k, .045 * k, c); b.rotateZ(s * .35); b.translate(x + s * .085 * k, y + .012, z); ex.push(b); } ex.push(ball(x, y, z + .02 * k, .036 * k, .04 * k, .04 * k, '#ffffff')); };
   if (hw === 1) { const hb = new T.TorusGeometry(.335, .03, 8, 36, Math.PI); hb.scale(1.04, 1.2, 1.7); hb.rotateX(-.18); hb.translate(0, hd + .07, 0); ex.push(tint(hb, F[0])); bow(.18, hd + .39, .1, 1.45, F[0]); }
+  if (hw === 3) { const y = hd + .22, t1 = new T.TorusGeometry(.33, .075, 10, 32); t1.rotateX(Math.PI / 2 - .12); t1.translate(0, y, -.03); ex.push(tint(t1, '#ffffff'), blob([[[0, y + .02, -.03], [.03, y + .22, -.05], .32, .22, '#e02b3c'], [[.03, y + .22, -.05], [.2, y + .4, -.08], .22, .12, '#e02b3c'], [[.2, y + .4, -.08], [.4, y + .3, -.08], .12, .06, '#e02b3c']], .04, .04), ball(.43, y + .25, -.08, .095, .095, .095, '#ffffff')); }
   if (hs === 1 || hs === 2) for (const s of hs === 1 ? [-1, 1] : [0]) ex.push(ball(s * .32, hd + .09 + (s ? 0 : .12), s ? -.08 : -.34, .06, .06, .06, F[1]));
   ex.push(ball(0, hd - .115, .283, .032, .012, .01, '#a8455b')); if (!hw) { const cap = new T.SphereGeometry(.34, 20, 10, 0, 6.3, 0, 1.35); cap.translate(0, hd + .1, -.03); const br = new T.SphereGeometry(1, 16, 8); br.scale(.23, .025, .2); br.translate(0, hd + .2, .3); ex.push(tint(cap, F[0]), tint(br, F[1])); const st = new T.OctahedronGeometry(.07); st.scale(1, 1, .4); st.translate(0, hd + .3, .235); ex.push(tint(st, '#fde047')); } const pk = new T.SphereGeometry(1, 14, 10); pk.scale(.18, .2, .11); pk.translate(0, .84, -.22); B.add(m(body), m(head), m(T.mergeGeometries(ex)), m(tint(pk, F[1])));
   /* 치마 */

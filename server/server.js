@@ -175,7 +175,7 @@ function goSwap(w, id) {
   w.mascot = id;
 }
 const GO = GOC.create({ wallet, save: (u, w) => { put('wallets', u, w).catch((e) => console.error(e)); }, now, rid, bad, main: goSwap,
-  luck: process.env.GO_LUCK ? +process.env.GO_LUCK : 0, spawnMs: process.env.GO_SPAWN_MS ? +process.env.GO_SPAWN_MS : undefined });
+  luck: process.env.GO_LUCK ? +process.env.GO_LUCK : 0, spawnMs: process.env.GO_SPAWN_MS ? +process.env.GO_SPAWN_MS : undefined, morph: process.env.GO_MORPH ? +process.env.GO_MORPH : undefined });
 /* ───── 아이템 상점 (게임 안에서 쓰는 아이템) ───── */
 const ITEMS = {
   skincase:   { game: 'SHOTTER', n: '스킨 케이스',       cost: 500 },
