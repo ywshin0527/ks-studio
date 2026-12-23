@@ -41,7 +41,7 @@ function build(o){
   add("물건","💠","빛","에너지",P("링크할 때 쓰는 힘이에요. 1분에 하나씩 차고, 정거장·빛 물약·우리 집 침대로도 채워요."));
   add("물건","✦","스타더스트","별가루 돈 코인",P("배틀, 임무, 보물에서 얻어요. 상점과 우리 집에서 써요."));
   add("물건","⭐","정거장","스탑",P("돌고 있는 큰 별이에요. 가까이 가면 스타더스트와 보주를 받을 수 있어요."));
-  add("물건","🔮","보주","orb "+Object.keys(K.ORBS).map(function(k){return K.ORBS[k]}).join(" "),P("친구에게 끼워 주면 힘이 세져요. 같은 보주 세 개를 합치면 더 좋은 보주가 돼요.")+ul(Object.keys(K.ORBS).map(function(k){return "<b>"+K.ORBS[k]+"</b>"})));
+  add("물건","🔮","보주","orb "+Object.keys(K.ORBS).map(function(k){return K.ORBS[k]}).join(" "),P("친구에게 끼워 주면 힘이 세지고, 배틀과 레이드에서 <b>보주 기술</b>을 쓸 수 있어요. 불꽃·물·풀·번개·별 보주는 <b>같은 속성 친구만</b> 달 수 있어요.")+P("배틀에서는 두 턴이 지나면 쓸 수 있고, 쓴 다음에는 빛을 다시 모아야 해요. 같은 보주 세 개를 합치면 등급이 오르고 기술도 바뀌어요!")+Object.keys(K.ORBSK).map(function(k){return P("<b>"+K.ORBS[k]+"</b>")+ul([0,1,2,3,4].map(function(r){var o={k:k,r:r};return K.RAR[r]+" · <b>"+K.orbMove(o).n+"</b> — "+K.orbSay(o)}))}).join(""));
   add("물건","🦾","암즈","팔찌 링크 장치",P("손목에 차는 링크 장치예요. 좋을수록 링크가 잘 되고, 빛과 팀 자리도 늘어나요.")+ul(Object.keys(K.ARMS).map(function(k){var a=K.ARMS[k];return rr(a.r)+" <b>"+a.n+"</b> · 빛 "+a.en+" · 팀 "+a.slot+"명"})));
   Object.keys(K.SHOP).forEach(function(k){var s=K.SHOP[k];add("물건",s[2],s[0],"상점",P(esc(s[3]))+P("상점에서 ✦"+s[1]))});
   add("놀이","❤️","친밀도","하트 쓰다듬기 간식",P("우리 집에서 쓰다듬고 간식을 주면 하트가 차요. 친하면 급소를 잘 맞히고, 쓰러질 공격을 버티기도 해요."));

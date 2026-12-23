@@ -268,6 +268,23 @@ const MV = {
 const SUP = [{ n: '단단 방어', k: 'guard' }, { n: '기운 모으기', k: 'heal' }, { n: '용기 외치기', k: 'boost' }, { n: '토닥토닥', k: 'cure' }, { n: '크게 숨쉬기', k: 'breath', c: 0 }];
 const SOFT = { burn: 1, sleep: 1, zap: 1, ice: 1, seed: 1, dizzy: 1 }, SP2 = { sleep: 56, ice: 66, heal: 64, drain: 70, wall: 70, quick: 74, up: 70, down: 74, multi: 92, crit: 78, pierce: 86 };
 const moves = (s) => { const t = SP[s].type, k = SK[s]; let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 997; const m = MV[t][h % 3]; return [{ n: '재빠른 박치기', p: 32, c: 0, t: '' }, { n: m[0], p: m[1], c: 1, t, e: m[2] || '', q: m[3] || 0 }, { n: k.n, p: SP2[k.e] || 72, c: 3, t, e: k.e, q: 1, sg: 1 }, Object.assign({ c: 1 }, SUP[(h >> 2) % 5])]; };
+/* ───── 보주 기술: 등급마다 이름이 달라요. 속성 보주는 같은 속성 친구만 달 수 있어요 ─────
+   배틀에서 두 턴이 지나면 쓸 수 있고, 쓰고 나면 세 턴을 다시 모아요. [이름, 효과, 두 번째 효과] */
+const ORBSK = {
+  fire: [['불씨 톡톡', 'burn'], ['모닥불 춤', 'up'], ['불꽃 회오리', 'burn'], ['용암 분수', 'pierce'], ['불꽃놀이', 'multi', 'burn']],
+  water: [['물방울 퐁퐁', 'down'], ['소나기 커튼', 'heal'], ['얼음 종소리', 'ice'], ['파도타기', 'dizzy'], ['바다의 노래', 'heal', 'sleep']],
+  grass: [['새싹 콕콕', 'seed'], ['꽃잎 바람', 'drain'], ['덩굴 그네', 'down'], ['숲의 숨결', 'heal'], ['꽃 축제', 'drain', 'seed']],
+  elec: [['정전기 찌릿', 'zap'], ['번개 달리기', 'quick'], ['찌릿 그물', 'zap'], ['천둥 북소리', 'crit'], ['번개 콘서트', 'multi', 'zap']],
+  star: [['별가루 솔솔', 'dizzy'], ['유성 한 조각', 'crit'], ['달빛 자장가', 'sleep'], ['은하수 폭포', 'down'], ['별빛 광선', 'pierce', 'dizzy']],
+  atk: [['으쌰 기합'], ['힘껏 응원'], ['용기의 북'], ['사자의 외침'], ['영웅의 함성']],
+  def: [['조약돌 방패'], ['나무 방패'], ['강철 방패'], ['수정 방패'], ['별빛 성벽']],
+  hp: [['따뜻한 손길'], ['꿀차 한 잔'], ['회복의 샘'], ['생명의 꽃'], ['기적의 숨결']],
+  spd: [['산들바람', 'quick'], ['종이비행기', 'quick'], ['회오리 춤', 'quick'], ['제비 날갯짓', 'quick'], ['폭풍 질주', 'quick']],
+};
+const OP = [48, 60, 74, 90, 108], OPS = [40, 48, 58, 70, 84], OQ = [.6, .7, .8, 1, 1], ORBCD = 3;
+const orbFit = (s, k) => !TYPES.includes(k) || SP[s].type === k;
+const orbMove = (o) => { const a = o && ORBSK[o.k] && ORBSK[o.k][o.r]; if (!a) return null; const ty = TYPES.includes(o.k), m = { n: a[0], c: 0, t: ty ? o.k : '', o: { k: o.k, r: o.r } }; return ty || o.k === 'spd' ? Object.assign(m, { p: (ty ? OP : OPS)[o.r], e: a[1], q: ty ? OQ[o.r] : 1, e2: a[2] || '' }) : Object.assign(m, { k: 'o' + o.k }); };
+const orbSay = (o) => { const m = orbMove(o); return !m ? '' : m.p ? '위력 ' + m.p + ' · ' + (m.q < 1 && SOFT[m.e] ? '가끔 ' : '') + SFX[m.e] + (m.e2 ? ' · ' + SFX[m.e2] : '') : m.k === 'ohp' ? '체력 ' + (24 + 6 * o.r) + '% 회복 · 나쁜 상태 없애기' : m.k === 'odef' ? '피해를 크게 막고 체력 ' + (6 + 3 * o.r) + '% 회복' : '공격 크게 ↑ · 기운 +' + (o.r > 2 ? 2 : 1); };
 /* ───── 전설의 동굴: 지역마다 하나. 방 다섯을 지나 끝까지 가면 전설이 깨어나요 ───── */
 const CAVES = {}; TYPES.forEach((t, k) => { CAVES[t] = Object.assign(pol(k, 212, -.16), { t, X: 8000 + k * 600, m: k % 2 ? -1 : 1 }); });
 /* 방 가운데 [x, z, 반지름]. 앞방에서 뒷방으로 길이 이어져요 */
@@ -385,7 +402,7 @@ function create(env) {
   function caveView(r, u) { return { id: r.id, c: r.c, st: r.st, gems: r.gems, seq: r.st === 1 ? r.seq : null, code: r.code, by: r.by || '', done: r.pl[u].done, lg: r.pl[u].lg, rest: G(u).cvd[r.c] === day() ? 1 : 0, pl: Object.keys(r.pl).filter((k) => k !== u).map((k) => { const q = r.pl[k], v = L2(k); return { u: k, n: v.name || k, x: q.x, z: q.z, ry: q.ry, look: v.look, arm: v.arm, pet: v.pet, tl: v.tl }; }) }; }
   const L2 = (u) => live.get(u) || {};
   /* ── 배틀 ── */
-  function fighter(p, orb) { const s = stats(p, orb), t = SK[p.s].t; return { i: p.i, s: p.s, lv: p.lv, st: stageOf(p.s, p.lv), sz: p.sz, sh: p.sh, hp: s.hp, max: s.hp, atk: s.atk, def: s.def, spd: s.spd * (t === 'swift' ? 1.25 : 1), en: t === 'spark' ? 2 : 1, up: 1, dn: 1, gd: false, tr: t, fr: heartOf(p), fx: null, orb: orb ? { k: orb.k, r: orb.r } : null }; }
+  function fighter(p, orb) { const s = stats(p, orb), t = SK[p.s].t; return { i: p.i, s: p.s, lv: p.lv, st: stageOf(p.s, p.lv), sz: p.sz, sh: p.sh, hp: s.hp, max: s.hp, atk: s.atk, def: s.def, spd: s.spd * (t === 'swift' ? 1.25 : 1), en: t === 'spark' ? 2 : 1, up: 1, dn: 1, gd: false, tr: t, fr: heartOf(p), fx: null, orb: orb ? { k: orb.k, r: orb.r } : null, oc: 2 }; }
   /* 다침: 배틀이 끝나면 다친 만큼 남아요 (가장 많이 다쳐도 60%). 30분이면 저절로 낫고, 집에서는 바로 치료해요. 사람끼리 배틀·레이드·전설은 모두 건강하게 시작해요 */
   const REST = 30 * 60000, FAIR = { pvp: 1, bot: 1, legend: 1 }, hurtOf = (p) => (p.w ? Math.max(0, p.w - .6 * (now() - p.wt) / REST) : 0), heal = (p) => { delete p.w; delete p.wt; };
   function wound(b) { if (FAIR[b.kind] || b.wd) return; b.wd = 1; b.s.forEach((s) => { if (!s.u) return; const g = G(s.u); s.team.forEach((x) => { const p = g.pets.find((q) => q.i === x.i); if (!p) return; const v = Math.min(.6, 1 - x.hp / x.max); if (v > .03) { p.w = Math.round(v * 100) / 100; p.wt = now(); } else heal(p); }); }); }
@@ -395,45 +412,48 @@ function create(env) {
   const cur = (s) => s.team[s.cur], LK = { wild: 1, guard: 1, legend: 1 };
   /* 마을 시합 규칙: 8번 빨리 감기, 9번 달빛 거울 */
   const mvOf = (b, s) => { const L = moves(s); if (b.ru === 8) L.forEach((m) => { if (m.sg) m.c--; }); return L; }, effB = (b, a, d) => { const e = eff(a, d); return b.ru === 9 ? (e > 1 ? .62 : e < 1 ? 1.6 : 1) : e; };
+  /* 보주 기술은 9번. 속성이 안 맞으면 쓸 수 없어요 */
+  const orbOf = (a) => (a.orb && orbFit(a.s, a.orb.k) ? orbMove(a.orb) : null), mvAt = (b, a, k) => (k === 9 ? orbOf(a) : mvOf(b, a.s)[k]);
   function view(b, u, since) {
     const i = b.s[0].u === u ? 0 : 1, m = b.s[i], f = b.s[1 - i], pub = (x, mine) => ({ i: x.i, s: x.s, lv: x.lv, st: x.st, sz: x.sz, sh: x.sh, hp: x.hp, max: x.max, en: mine ? x.en : undefined, orb: x.orb, tr: x.tr, fx: x.fx ? x.fx.k : '' });
     let need = 'move'; if (b.over) need = ''; else if (m.pick) need = 'wait'; else if (cur(m).hp <= 0) need = 'swap'; else if (cur(f).hp <= 0) need = 'wait';
-    return { id: b.id, kind: b.kind, side: i, turn: b.turn, need, ru: b.ru === undefined ? -1 : b.ru, me: { cur: m.cur, arm: m.arm, team: m.team.map((x) => pub(x, true)), moves: mvOf(b, cur(m).s) }, foe: { name: f.name, arm: f.arm, look: f.look, cur: f.cur, team: f.team.map((x, j) => (j === f.cur || x.hp <= 0 || x.seen ? pub(x) : { hidden: 1, hp: 1 })) }, log: b.log.filter((l) => l.n > (since || 0)), over: b.over, win: b.over ? (b.win === i ? 1 : b.win === 2 ? 2 : 0) : null, res: b.ev[u] || null, left: b.kind === 'pvp' && !b.over ? Math.max(0, 45000 - (now() - b.tt)) : 0, link: LK[b.kind] ? 1 : 0 };
+    return { id: b.id, kind: b.kind, side: i, turn: b.turn, need, ru: b.ru === undefined ? -1 : b.ru, me: { cur: m.cur, arm: m.arm, team: m.team.map((x) => pub(x, true)), moves: mvOf(b, cur(m).s), orb: orbOf(cur(m)) ? Object.assign(orbOf(cur(m)), { cd: cur(m).oc }) : null }, foe: { name: f.name, arm: f.arm, look: f.look, cur: f.cur, team: f.team.map((x, j) => (j === f.cur || x.hp <= 0 || x.seen ? pub(x) : { hidden: 1, hp: 1 })) }, log: b.log.filter((l) => l.n > (since || 0)), over: b.over, win: b.over ? (b.win === i ? 1 : b.win === 2 ? 2 : 0) : null, res: b.ev[u] || null, left: b.kind === 'pvp' && !b.over ? Math.max(0, 45000 - (now() - b.tt)) : 0, link: LK[b.kind] ? 1 : 0 };
   }
-  function ai(b, i) { const f = cur(b.s[i]), e = cur(b.s[1 - i]), mv = mvOf(b, f.s); let best = 0, bs = -1; mv.forEach((m, k) => { if (m.c > f.en) return; let v = m.p ? m.p * (m.t ? effB(b, m.t, e.s && SP[e.s].type) : 1) : m.k === 'heal' ? (f.hp < f.max * .4 && !f.hl ? 90 : 0) : m.k === 'guard' ? 18 : m.k === 'cure' ? (f.fx ? 60 : 6) : m.k === 'breath' ? (f.en < 2 ? 24 : 0) : f.up < 1.3 ? 38 : 0; if (m.p && SOFT[m.e] && !e.fx && e.tr !== 'pure') v += 26 * m.q; v *= .6 + rnd() * .8; if (v > bs) { bs = v; best = k; } }); return { k: 'move', i: best }; }
+  function ai(b, i) { const f = cur(b.s[i]), e = cur(b.s[1 - i]), mv = mvOf(b, f.s); let best = 0, bs = -1; mv.forEach((m, k) => { if (m.c > f.en) return; let v = m.p ? m.p * (m.t ? effB(b, m.t, e.s && SP[e.s].type) : 1) : m.k === 'heal' ? (f.hp < f.max * .4 && !f.hl ? 90 : 0) : m.k === 'guard' ? 18 : m.k === 'cure' ? (f.fx ? 60 : 6) : m.k === 'breath' ? (f.en < 2 ? 24 : 0) : f.up < 1.3 ? 38 : 0; if (m.p && SOFT[m.e] && !e.fx && e.tr !== 'pure') v += 26 * m.q; v *= .6 + rnd() * .8; if (v > bs) { bs = v; best = k; } }); const om = f.oc > 0 ? null : orbOf(f); if (om) { let v = om.p ? om.p * (om.t ? effB(b, om.t, e.s && SP[e.s].type) : 1) * 1.15 : om.k === 'ohp' ? (f.hp < f.max * .5 ? 110 : f.fx ? 50 : 0) : om.k === 'odef' ? (f.hp < f.max * .7 ? 45 : 15) : f.up < 1.4 ? 60 : 0; v *= .6 + rnd() * .8; if (v > bs) best = 9; } return { k: 'move', i: best }; }
   /* 나쁜 상태 걸기: 맑은 마음은 안 걸리고, 이미 걸려 있으면 겹치지 않아요 */
   function curse(b, i, k) { const d = cur(b.s[i]); if (d.hp <= 0 || d.fx) return; if (b.ru === 7) return say(b, { a: 'rule', s: i, k: 7 }); if (d.tr === 'pure') return say(b, { a: 'tr', s: i, k: 'pure' }); if (d.res && (k === 'sleep' || k === 'ice') && d.res >= 2) return; d.fx = { k, n: FX[k].t + (k === 'sleep' ? int(0, 1) : 0) }; if (k === 'sleep' || k === 'ice') d.res = (d.res || 0) + 1; say(b, { a: 'st', s: i, k }); }
   function mend(b, i, v, why) { const f = cur(b.s[i]); if (f.hp <= 0 || f.hp >= f.max) return; v = Math.round(v * Math.max(0, 1 - Math.max(0, b.turn - 40) / 40)); if (v < 1) return; /* 40턴이 넘으면 지쳐요 */ f.hp = Math.min(f.max, f.hp + v); say(b, { a: 'mend', s: i, k: why, hp: f.hp }); }
   /* 나올 때 특기 */
   function enter(b, i) { const f = cur(b.s[i]), o = cur(b.s[1 - i]); if (f.tr === 'cute' && !f.cu && o && o.hp > 0) { f.cu = 1; o.up = Math.max(.6, o.up - .15); say(b, { a: 'tr', s: i, k: 'cute' }); } }
   function hit(b, i, k) {
-    const a = cur(b.s[i]), d = cur(b.s[1 - i]), m = mvOf(b, a.s)[k];
+    const a = cur(b.s[i]), d = cur(b.s[1 - i]), m = mvAt(b, a, k);
     if (a.fx) { const f = a.fx; if (f.k === 'sleep' || f.k === 'ice') { say(b, { a: 'skip', s: i, k: f.k }); if (--f.n <= 0) { a.fx = null; a.wake = f.k; } return; } if (f.k === 'zap' && rnd() < .28) return say(b, { a: 'skip', s: i, k: 'zap' }); if (f.k === 'dizzy' && m.p && rnd() < .36) { a.en = Math.max(0, a.en - m.c); return say(b, { a: 'miss', s: i, m: m.n, t: m.t, k, dz: 1 }); } }
-    a.en = Math.max(0, a.en - m.c);
+    a.en = Math.max(0, a.en - m.c); if (k === 9) a.oc = ORBCD + 1;
     if (!m.p) {
-      if (m.k === 'heal') { const h = Math.round(a.max * .32 * .6 ** (a.hl = (a.hl || 0) + 1) / .6); a.hp = Math.min(a.max, a.hp + h); say(b, { a: 'heal', s: i, m: m.n, v: h, hp: a.hp }); }
+      if (k === 9) { const r = m.o.r, up = (q) => { const h = Math.round(a.max * q); a.hp = Math.min(a.max, a.hp + h); return h; }; if (m.k === 'ohp') { a.fx = null; const v = up((.24 + .06 * r) * Math.max(0, 1 - Math.max(0, b.turn - 40) / 40)); say(b, { a: 'heal', s: i, m: m.n, v, hp: a.hp, cure: 1, o: m.o }); } else if (m.k === 'odef') { a.gd = true; a.wl = 1; say(b, { a: 'guard', s: i, m: m.n, o: m.o }); mend(b, i, a.max * (.06 + .03 * r), 'heal'); } else { a.up = Math.min(1.7, a.up + .22 + .05 * r); a.en = Math.min(5, a.en + (r > 2 ? 2 : 1)); say(b, { a: 'boost', s: i, m: m.n, o: m.o }); } }
+      else if (m.k === 'heal') { const h = Math.round(a.max * .32 * .6 ** (a.hl = (a.hl || 0) + 1) / .6); a.hp = Math.min(a.max, a.hp + h); say(b, { a: 'heal', s: i, m: m.n, v: h, hp: a.hp }); }
       else if (m.k === 'cure') { a.fx = null; const h = Math.round(a.max * .2 * .7 ** (a.hl = (a.hl || 0) + 1) / .7); a.hp = Math.min(a.max, a.hp + h); say(b, { a: 'heal', s: i, m: m.n, v: h, hp: a.hp, cure: 1 }); }
       else if (m.k === 'breath') { a.en = Math.min(5, a.en + 1); say(b, { a: 'boost', s: i, m: m.n, en: 1 }); }
       else if (m.k === 'guard') { a.gd = true; say(b, { a: 'guard', s: i, m: m.n }); } else { a.up = Math.min(1.6, a.up + .25); say(b, { a: 'boost', s: i, m: m.n }); } return;
     }
     const sg = k === 2, x = m.e && rnd() < m.q ? m.e : '';
-    if ((sg && rnd() < .08) || (d.tr === 'swift' && !d.fx && rnd() < .1)) return say(b, { a: 'miss', s: i, m: m.n, t: m.t, k });
+    if ((sg && rnd() < .08) || (d.tr === 'swift' && !d.fx && rnd() < .1)) return say(b, { a: 'miss', s: i, m: m.n, t: m.t, k, o: m.o });
     let e = m.t ? effB(b, m.t, SP[d.s].type) : 1; if (e > 1 && a.tr === 'keen') e = 1.95; if (e < 1 && x === 'pierce') e = 1;
     const cr = rnd() < (x === 'crit' ? .55 : a.tr === 'lucky' ? .24 : .07 + a.fr * .015) ? 1.5 : 1, ob = a.orb && a.orb.k === m.t ? 1 + ORBV[a.orb.r] / 100 : 1, n = x === 'multi' ? int(2, 4) : 1;
     const pw = x === 'multi' ? m.p * (.24 + n * .22) : m.p, sh = d.tr === 'shell' && !d.sl ? .5 : 1;
     let v = Math.max(1, Math.round(pw * a.atk * a.up * (a.tr === 'rage' && a.hp <= a.max / 2 ? 1.3 : 1) * (a.fx && a.fx.k === 'burn' ? .85 : 1) / (d.def * d.dn) * .52 * (1 + Math.max(0, b.turn - 40) * .04) * e * cr * ob * (d.gd && x !== 'pierce' ? .35 : 1) * sh * (b.ru === 1 ? (b.turn % 2 ? .75 : 1.35) : 1) * (b.ru === 5 ? Math.pow(.94, Math.min(6, d.hot || 0)) : 1) * (.88 + rnd() * .12))); if (b.ru === 5) d.hot = (d.hot || 0) + 1;
     let tough = ''; if (v >= d.hp && d.hp > 1) { if (d.tr === 'tough' && !d.tg) { d.tg = 1; tough = 'tough'; } else if (!d.tf && rnd() < d.fr * .04) { d.tf = 1; tough = 'heart'; } } if (tough) v = d.hp - 1; if (sh < 1) d.sl = 1;
-    d.hp = Math.max(0, d.hp - v); say(b, { a: 'hit', s: i, m: m.n, t: m.t, k, v, e, cr: cr > 1, hp: d.hp, ko: d.hp <= 0, h: n, x: sg ? m.e : '' });
+    d.hp = Math.max(0, d.hp - v); say(b, { a: 'hit', s: i, m: m.n, t: m.t, k, v, e, cr: cr > 1, hp: d.hp, ko: d.hp <= 0, h: n, x: sg ? m.e : '', o: m.o });
     if (tough) say(b, { a: 'tr', s: 1 - i, k: tough }); if (sh < 1) say(b, { a: 'tr', s: 1 - i, k: 'shell' });
     if (d.fx && d.fx.k === 'sleep' && d.hp > 0 && rnd() < .4) { d.fx = null; say(b, { a: 'end', s: 1 - i, k: 'sleep' }); }
-    if (x === 'drain') mend(b, i, v / 2, 'drain'); else if (x === 'heal') mend(b, i, a.max * .2, 'heal'); else if (x === 'up') { a.up = Math.min(1.6, a.up + .2); say(b, { a: 'up', s: i }); } else if (x === 'down' && d.hp > 0) { d.dn = Math.max(.6, d.dn * .82); say(b, { a: 'down', s: 1 - i }); } else if (x === 'wall') { a.wl = 1; } else if (SOFT[x] && d.hp > 0) curse(b, 1 - i, x);
+    if (x === 'drain') mend(b, i, v / 2, 'drain'); else if (x === 'heal') mend(b, i, a.max * .2, 'heal'); else if (x === 'up') { a.up = Math.min(1.6, a.up + .2); say(b, { a: 'up', s: i }); } else if (x === 'down' && d.hp > 0) { d.dn = Math.max(.6, d.dn * .82); say(b, { a: 'down', s: 1 - i }); } else if (x === 'wall') { a.wl = 1; } else if (SOFT[x] && d.hp > 0) curse(b, 1 - i, x); if (m.e2 && d.hp > 0) curse(b, 1 - i, m.e2);
     if (d.hp <= 0) { if (a.tr === 'yum') mend(b, i, a.max * .25, 'yum'); } else if (a.tr === 'touch' && !x && rnd() < .25) curse(b, 1 - i, { fire: 'burn', water: 'ice', grass: 'seed', elec: 'zap', star: 'dizzy' }[SP[a.s].type]);
     if (d.tr === 'thorn' && a.hp > 1) { const w = Math.min(a.hp - 1, Math.max(1, Math.round(v * .18))); a.hp -= w; say(b, { a: 'tick', s: i, k: 'thorn', v: w, hp: a.hp }); }
     if (d.boss && !d.mad && d.hp > 0 && d.hp < d.max * .5) { d.mad = 1; d.fx = null; d.up = Math.min(1.6, d.up + .2); d.en = Math.min(5, d.en + 2); say(b, { a: 'mad', s: 1 - i }); }
   }
   /* 턴 끝: 기운 +1, 화상·씨앗·회복 */
   function endTurn(b) {
-    b.s.forEach((s, i) => { const f = cur(s); if (f.hp <= 0) return; f.en = Math.min(5, f.en + 1); if (f.wake) { say(b, { a: 'end', s: i, k: f.wake }); f.wake = ''; }
+    b.s.forEach((s, i) => { const f = cur(s); if (f.hp <= 0) return; f.en = Math.min(5, f.en + 1); if (f.oc > 0) f.oc--; if (f.wake) { say(b, { a: 'end', s: i, k: f.wake }); f.wake = ''; }
       if (f.fx && (f.fx.k === 'burn' || f.fx.k === 'seed')) { const v = Math.max(1, Math.round(f.max * (f.boss ? .03 : .06))); f.hp = Math.max(0, f.hp - v); say(b, { a: 'tick', s: i, k: f.fx.k, v, hp: f.hp, ko: f.hp <= 0 }); if (f.fx.k === 'seed') mend(b, 1 - i, v, 'seed'); }
       if (f.fx && f.fx.k !== 'sleep' && f.fx.k !== 'ice' && --f.fx.n <= 0) { say(b, { a: 'end', s: i, k: f.fx.k }); f.fx = null; } if (f.tr === 'regen') mend(b, i, f.max * (f.boss ? .02 : .05), 'regen'); });
     /* 마을 시합 규칙이 주는 일. 이걸로 쓰러지지는 않아요 */
@@ -461,7 +481,7 @@ function create(env) {
   function resolve(b) {
     const p = b.s.map((s) => s.pick); b.s.forEach((s) => { s.pick = null; const f = cur(s); f.gd = !!f.wl; f.wl = 0; }); b.tt = now(); b.turn++;
     for (const i of [0, 1]) if (p[i].k === 'swap') { const ch = cur(b.s[i]).tr === 'cheer'; b.s[i].cur = p[i].i; cur(b.s[i]).seen = true; say(b, { a: 'swap', s: i, i: p[i].i }); if (ch) mend(b, i, cur(b.s[i]).max * .2, 'cheer'); enter(b, i); }
-    const mvv = b.s.map((s, i) => (p[i].k === 'move' ? mvOf(b, cur(s).s)[p[i].i] : {})), sp = (i) => cur(b.s[i]).spd * (cur(b.s[i]).fx && cur(b.s[i]).fx.k === 'zap' ? .5 : 1) * (mvv[i].e === 'quick' ? 7 : 1) * (p[i].k === 'move' && p[i].i === 0 ? 1.5 : p[i].k === 'move' && p[i].i === 3 ? 9 : 1) * (.95 + rnd() * .1);
+    const mvv = b.s.map((s, i) => (p[i].k === 'move' ? mvAt(b, cur(s), p[i].i) : {})), sp = (i) => cur(b.s[i]).spd * (cur(b.s[i]).fx && cur(b.s[i]).fx.k === 'zap' ? .5 : 1) * (mvv[i].e === 'quick' ? 7 : 1) * (p[i].k === 'move' && p[i].i === 0 ? 1.5 : p[i].k === 'move' && (p[i].i === 3 || p[i].i === 9 && !mvv[i].p) ? 9 : 1) * (.95 + rnd() * .1);
     const ord = (b.ru === 3 ? sp(0) <= sp(1) : sp(0) >= sp(1)) ? [0, 1] : [1, 0];
     for (const i of ord) if (p[i].k === 'move' && cur(b.s[i]).hp > 0 && cur(b.s[1 - i]).hp > 0) hit(b, i, p[i].i);
     endTurn(b); after(b);
@@ -489,7 +509,13 @@ function create(env) {
     ks.forEach((k, i) => { const p = r.pl[k]; p.x = (i - (n - 1) / 2) * Math.min(3, 18 / (n - 1)); p.z = 11.5; p.pt = now(); p.da = 0; });
   }
   const rsay = (r, o) => { o.n = ++r.n; r.log.push(o); if (r.log.length > (r.big ? 140 : 50)) r.log.shift(); };
-  function raidHit(r, k, m) { const p = r.pl[k], a = p.team[p.cur], big = m === 2, ty = SP[a.s].type, e = m === 0 ? 1 : eff(ty, SP[r.f.s].type), v = Math.max(1, Math.round([34, 48, 130][m] * a.atk / r.f.def * .3 * e * (rnd() < .08 ? 1.5 : 1) * (.9 + rnd() * .2) * (a.orb && a.orb.k === ty && m ? 1 + ORBV[a.orb.r] / 100 : 1) * (p.bot ? .4 : 1) * (r.diz > now() ? 1.6 : 1))); r.f.hp = Math.max(0, r.f.hp - v); p.dmg += v; p.sp = big ? 0 : Math.min(100, p.sp + 12); rsay(r, { a: 'hit', u: k, v, m, t: m ? ty : '', e }); if (r.f.hp <= 0) return raidEnd(r, true); if (big) { const x = SK[a.s].e, t = now(); if (x === 'sleep' || x === 'ice' || x === 'zap' || x === 'dizzy') { r.next = Math.max(r.next, t) + 1400; r.diz = Math.max(r.diz, t + 1800); rsay(r, { a: 'dizzy', x }); } else if (x === 'heal' || x === 'drain' || x === 'seed') { a.hp = Math.min(a.max, a.hp + Math.round(a.max * .3)); rsay(r, { a: 'heal', u: k }); } else if (x === 'wall' || x === 'up') p.gd = t + 5000; } }
+  function raidHit(r, k, m) { const p = r.pl[k], a = p.team[p.cur], big = m === 2, ty = SP[a.s].type, e = m === 0 ? 1 : eff(ty, SP[r.f.s].type), v = Math.max(1, Math.round([34, 48, 130][m] * a.atk / r.f.def * .3 * e * (rnd() < .08 ? 1.5 : 1) * (.9 + rnd() * .2) * (a.orb && a.orb.k === ty && m ? 1 + ORBV[a.orb.r] / 100 : 1) * (p.pw && p.pw.t > now() ? p.pw.v : 1) * (p.bot ? .4 : 1) * (r.diz > now() ? 1.6 : 1))); r.f.hp = Math.max(0, r.f.hp - v); p.dmg += v; p.sp = big ? 0 : Math.min(100, p.sp + 12); rsay(r, { a: 'hit', u: k, v, m, t: m ? ty : '', e }); if (r.f.hp <= 0) return raidEnd(r, true); if (big) { const x = SK[a.s].e, t = now(); if (x === 'sleep' || x === 'ice' || x === 'zap' || x === 'dizzy') { r.next = Math.max(r.next, t) + 1400; r.diz = Math.max(r.diz, t + 1800); rsay(r, { a: 'dizzy', x }); } else if (x === 'heal' || x === 'drain' || x === 'seed') { a.hp = Math.min(a.max, a.hp + Math.round(a.max * .3)); rsay(r, { a: 'heal', u: k }); } else if (x === 'wall' || x === 'up') p.gd = t + 5000; } }
+  /* 레이드에서 보주 기술: 14초마다 한 번. 생명 보주는 모두를 회복시켜요 */
+  function raidOrb(r, u) {
+    const p = r.pl[u], a = p.team[p.cur], m = orbOf(a), t = now(); p.oc = t + 14000; const o = m.o, L = { a: 'orb', u, k: o.k, r: o.r, m: m.n };
+    if (m.p) { const e = m.t ? eff(m.t, SP[r.f.s].type) : 1, v = Math.max(1, Math.round((50 + m.p * .75) * a.atk / r.f.def * .3 * e * (.9 + rnd() * .2) * (m.t ? 1 + ORBV[o.r] / 100 : 1) * (p.pw && p.pw.t > t ? p.pw.v : 1) * (r.diz > t ? 1.6 : 1))); r.f.hp = Math.max(0, r.f.hp - v); p.dmg += v; p.sp = Math.min(100, p.sp + 15); rsay(r, Object.assign(L, { v, e })); if (m.e === 'heal' || m.e === 'drain') a.hp = Math.min(a.max, a.hp + Math.round(a.max * .15)); if (r.f.hp <= 0) return raidEnd(r, true); if (o.r > 2 && [m.e, m.e2].some((x) => ['sleep', 'ice', 'zap', 'dizzy'].includes(x))) { r.next = Math.max(r.next, t) + 1200; r.diz = Math.max(r.diz, t + 1600); rsay(r, { a: 'dizzy', x: m.e }); } return; }
+    if (o.k === 'hp') Object.keys(r.pl).forEach((k) => { const q = r.pl[k], f = q.team[q.cur]; if (f.hp > 0) f.hp = Math.min(f.max, f.hp + Math.round(f.max * (.14 + .04 * o.r))); }); else if (o.k === 'def') p.gd = t + 4000 + o.r * 800; else p.pw = { t: t + 8000, v: 1.2 + .06 * o.r }; rsay(r, L);
+  }
   /* 보스 공격: 바닥에 빨간 자리가 먼저 보이고(warn), at에 터져요. 자리에서 벗어나거나, 터지는 순간 대시하면 피해요 */
   function raidPos(p, q, t) { if (q.rx === undefined) return; let x = +q.rx, z = +q.rz; if (!isFinite(x) || !isFinite(z)) return; x = Math.max(-AR.x, Math.min(AR.x, x)); z = Math.max(AR.z0, Math.min(AR.z1, z)); const dt = Math.min(3, (t - p.pt) / 1000), d = Math.hypot(x - p.x, z - p.z), lim = dt * 8.5 + 6.5; if (d > lim) { x = p.x + (x - p.x) * lim / d; z = p.z + (z - p.z) * lim / d; } p.x = x; p.z = z; p.pt = t; }
   function raidWarn(r, t) {
@@ -521,7 +547,7 @@ function create(env) {
     }
   }
   function raidView(r, u, since) { raidTick(r); const p = r.pl[u]; if (p && p.down && now() > p.down) { p.down = 0; p.team.forEach((f) => { f.hp = Math.round(f.max * .5); }); p.cur = 0; }
-    return { id: r.id, st: r.st, gate: r.gate, code: r.code, cap: r.cap, host: r.host === u, boss: Object.assign({}, r.boss, r.f ? { hp: r.f.hp, max: r.f.max } : {}), at: r.st === 'lobby' ? Math.max(0, r.at - now()) : r.end - now(), life: r.life, lmax: r.lmax, mad: r.mad, diz: r.diz > now() ? r.diz - now() : 0, pl: Object.keys(r.pl).map((k) => { const q = r.pl[k], f = q.team[q.cur]; return { u: k, name: q.name, me: k === u, bot: !!q.bot, x: q.x, z: q.z, s: f.s, st: f.st, sh: f.sh, sz: f.sz, hp: f.hp, max: f.max, dmg: q.dmg, sp: q.sp, down: q.down ? q.down - now() : 0, left: q.team.filter((x) => x.hp > 0).length }; }), log: r.log.filter((l) => l.n > (since || 0)).map((l) => (l.a === 'warn' ? Object.assign({}, l, { on: l.on - now(), at: l.at - now() }) : l)), res: r.res ? r.res[u] : null }; }
+    return { id: r.id, st: r.st, gate: r.gate, code: r.code, cap: r.cap, host: r.host === u, boss: Object.assign({}, r.boss, r.f ? { hp: r.f.hp, max: r.f.max } : {}), at: r.st === 'lobby' ? Math.max(0, r.at - now()) : r.end - now(), life: r.life, lmax: r.lmax, mad: r.mad, diz: r.diz > now() ? r.diz - now() : 0, pl: Object.keys(r.pl).map((k) => { const q = r.pl[k], f = q.team[q.cur]; return { u: k, name: q.name, me: k === u, bot: !!q.bot, x: q.x, z: q.z, s: f.s, st: f.st, sh: f.sh, sz: f.sz, hp: f.hp, max: f.max, dmg: q.dmg, sp: q.sp, ob: k === u && f.oc !== undefined && orbOf(f) ? { k: f.orb.k, r: f.orb.r, n: orbOf(f).n, cd: Math.max(0, (q.oc || 0) - now()) } : undefined, down: q.down ? q.down - now() : 0, left: q.team.filter((x) => x.hp > 0).length }; }), log: r.log.filter((l) => l.n > (since || 0)).map((l) => (l.a === 'warn' ? Object.assign({}, l, { on: l.on - now(), at: l.at - now() }) : l)), res: r.res ? r.res[u] : null }; }
 
   /* ── 교환 · 초대 · 방 코드 ── */
   function newCode(kind, u) { let c; do c = String(int(1000, 9999)); while (codes.has(c)); codes.set(c, { kind, u, t: now() }); return c; }
@@ -597,7 +623,7 @@ function create(env) {
       if (q.k === 'swap') { const j = +q.i; if (!s.team[j] || s.team[j].hp <= 0 || j === s.cur) throw bad('그 친구는 나올 수 없어요'); if (c.hp <= 0) { s.cur = j; b.tt = now(); say(b, { a: 'swap', s: i, i: j }); enter(b, i); return { battle: view(b, u, q.bn) }; } s.pick = { k: 'swap', i: j }; }
       else if (c.hp <= 0) throw bad('다음 친구를 먼저 불러 주세요', 409);
       else if (q.k === 'link') { if (!LK[b.kind]) throw bad(b.kind === 'cave' ? '동굴 지킴이는 이겨야 길을 열어 줘요' : '훈련사의 케스몬과는 링크할 수 없어요', 409); return link(b, u, i, Math.max(0, Math.min(3, Math.floor(+q.q || 0))), q.bn); }
-      else { const k = Math.floor(+q.i), m = mvOf(b, c.s)[k]; if (!m) throw bad('없는 기술이에요'); if (m.c > c.en) throw bad('기운이 모자라요'); s.pick = { k: 'move', i: k }; }
+      else { const k = Math.floor(+q.i), m = mvAt(b, c, k); if (!m) throw bad('없는 기술이에요'); if (k === 9 && c.oc > 0) throw bad('보주가 아직 빛을 모으고 있어요 (' + c.oc + '턴)', 409); if (m.c > c.en) throw bad('기운이 모자라요'); s.pick = { k: 'move', i: k }; }
       if (cur(f).hp <= 0) { s.pick = null; throw bad('상대가 다음 친구를 부르는 중이에요', 409); }
       if (!f.u) f.pick = ai(b, 1 - i); if (f.pick) resolve(b); return { battle: view(b, u, q.bn) };
     },
@@ -605,7 +631,7 @@ function create(env) {
     team(u, q) { freeze(u); const g = G(u), n = ARMS[g.arm].slot, t = Array.isArray(q.team) ? q.team.map(String).filter((x, i, a) => a.indexOf(x) === i && g.pets.some((p) => p.i === x)).slice(0, n) : []; if (!t.length) throw bad('팀에는 한 명 이상 있어야 해요'); g.team = t; if (!t.includes(g.main)) g.main = t[0]; syncMain(u); env.save(u, env.wallet(u)); return {}; },
     main(u, q) { freeze(u); const g = G(u), p = own(u, q.i); g.main = p.i; if (!g.team.includes(p.i)) g.team = [p.i].concat(g.team).slice(0, ARMS[g.arm].slot); syncMain(u); env.save(u, env.wallet(u)); return {}; },
     free(u, q) { freeze(u); const g = G(u), p = own(u, q.i), w = env.wallet(u); if (SP[p.s].rep) throw bad('대표 케스몬은 놓아줄 수 없어요', 409); if (g.pets.length < 2) throw bad('마지막 친구예요', 409); take(g, p.i); w.coins += 1 + SP[p.s].rar; syncMain(u); env.save(u, w); return { coins: 1 + SP[p.s].rar }; },
-    orb(u, q) { freeze(u); const g = G(u), o = g.orbs.find((x) => x.i === q.o); if (!o) throw bad('없는 보주예요', 404); if (q.i) { own(u, q.i); g.orbs.forEach((x) => { if (x.on === q.i) x.on = ''; }); o.on = q.i; } else o.on = ''; env.save(u, env.wallet(u)); return {}; },
+    orb(u, q) { freeze(u); const g = G(u), o = g.orbs.find((x) => x.i === q.o); if (!o) throw bad('없는 보주예요', 404); if (q.i) { const p = own(u, q.i); if (!orbFit(p.s, o.k)) throw bad(ORBS[o.k] + '는 같은 속성 친구만 달 수 있어요', 409); g.orbs.forEach((x) => { if (x.on === q.i) x.on = ''; }); o.on = q.i; } else o.on = ''; env.save(u, env.wallet(u)); return {}; },
     merge(u, q) { const g = G(u), r = Math.floor(+q.r), a = g.orbs.filter((o) => !o.on && o.k === q.k && o.r === r).slice(0, 3); if (r >= 4 || a.length < 3) throw bad('같은 보주가 3개 있어야 합칠 수 있어요', 409); g.orbs = g.orbs.filter((o) => !a.includes(o)); const orb = giveOrb(g, r + 1, q.k); env.save(u, env.wallet(u)); return { orb }; },
     arms(u, q) { freeze(u); const g = G(u), w = env.wallet(u), a = ARMS[q.id]; if (!a) throw bad('없는 암즈예요', 404); if (!g.arms.includes(q.id)) { if (!a.cost) throw bad('레이드나 이야기에서만 얻을 수 있어요', 409); if (lvOf(g)[0] < a.tl) throw bad('트레이너 레벨 ' + a.tl + '부터 살 수 있어요', 409); if (w.coins < a.cost) throw bad('스타더스트가 모자라요', 409); w.coins -= a.cost; g.arms.push(q.id); } g.arm = q.id; g.team = g.team.slice(0, a.slot); if (!g.team.includes(g.main)) g.main = g.team[0]; env.save(u, w); return {}; },
     skin(u, q) { const g = G(u), n = (k, m) => Math.max(0, Math.min(m, Math.floor(+(q[k] === undefined ? g.look[k] : q[k]) || 0))); const l = { hair: n('hair', 5), fit: n('fit', 5), s: n('s', 5), c: n('c', 2) }; if (q.g !== undefined || g.look.g !== undefined) l.g = n('g', 1); g.look = l; env.save(u, env.wallet(u)); return {}; },
@@ -631,7 +657,7 @@ function create(env) {
       if (q.k === 'leave') { raidLeave(u); return {}; } if (q.k === 'start') { if (r.host !== u) throw bad('방장만 시작할 수 있어요', 403); if (r.st === 'lobby') raidStart(r); }
       else if (q.k === 'link') { const x = r.res && r.res[u]; if (!x || !(x.tries > 0)) throw bad('더 이상 링크할 수 없어요', 409); x.tries--; const g = G(u), a = ARMS[g.arm], qq = Math.max(0, Math.min(3, +q.q || 0)), s = r.boss.s, ok = qq > 0 && rnd() < Math.max(env.luck || 0, Math.min(.9, [0, .29, .2, .13, .06][r.boss.tier] * a.link * [0, 1, 1.35, 1.8][qq])); if (ok) { x.tries = 0; x.pet = mk(s, r.boss.lv, { sh: rnd() < 1 / 20 ? 1 : 0, sz: Math.round((1 + rnd() * .35) * 100) / 100 }); g.pets.push(x.pet); if (g.team.length < 3) g.team.push(x.pet.i); dex(g, x.pet); count(g, 'catch', SP[s].type); env.save(u, env.wallet(u)); } return { ok, raid: raidView(r, u, q.rn) }; }
       else if (q.k === 'pos') { const o = r.st === 'fight' && r.atk.find((x) => x.id === +q.id); if (o && t >= o.at - 200) raidDmg(r, o, u, p.da && o.at - p.da > -400 && o.at - p.da < 650); }
-      else if (q.k === 'hit' || q.k === 'guard') { raidTick(r); if (r.st !== 'fight') return { raid: raidView(r, u, q.rn) }; if (p.down > t) throw bad('다시 일어나는 중이에요', 409); if (p.cd > t + 80) throw bad('아직이에요', 429); if (q.k === 'guard') { p.gd = t + 2200; p.cd = t + 1500; rsay(r, { a: 'guard', u }); } else { const m = q.m === 2 ? 2 : q.m === 1 ? 1 : 0; if (m === 2 && p.sp < 100) throw bad('필살기가 아직 안 모였어요', 409); p.cd = t + [650, 1100, 1300][m]; raidHit(r, u, m); } }
+      else if (q.k === 'hit' || q.k === 'guard') { raidTick(r); if (r.st !== 'fight') return { raid: raidView(r, u, q.rn) }; if (p.down > t) throw bad('다시 일어나는 중이에요', 409); if (p.cd > t + 80) throw bad('아직이에요', 429); if (q.k === 'guard') { p.gd = t + 2200; p.cd = t + 1500; rsay(r, { a: 'guard', u }); } else if (q.m === 3) { if (!orbOf(p.team[p.cur])) throw bad('보주를 단 친구만 쓸 수 있어요', 409); if (p.oc > t + 80) throw bad('보주가 아직 빛을 모으고 있어요', 429); p.cd = t + 1100; raidOrb(r, u); } else { const m = q.m === 2 ? 2 : q.m === 1 ? 1 : 0; if (m === 2 && p.sp < 100) throw bad('필살기가 아직 안 모였어요', 409); p.cd = t + [650, 1100, 1300][m]; raidHit(r, u, m); } }
       return { raid: raidView(r, u, q.rn) };
     },
     /* 전설의 동굴: 빛돌 → 소리 돌 → 지킴이 → 불기둥 길 → 전설 */
@@ -698,7 +724,7 @@ function create(env) {
       if (q.act === 'start') { if (!st.on) { g.st = { ch: st.ch, on: true, c: {}, g: false }; env.save(u, w); } return {}; }
       if (q.act === 'meet') { if (!st.on || +q.n !== d.by || !d.m.some((x) => x[0] === 'meet')) throw bad('지금 찾는 사람이 아니에요', 409); count(g, 'meet'); env.save(u, w); return {}; }
       if (q.act === 'guard') { if (!p.guard) throw bad('아직 수호자를 만날 수 없어요', 409); if (q.zone !== d.zone) throw bad('수호자가 있는 지역으로 가야 해요', 409); freeze(u); if (g.en < 5) g.en = 5; const top = Math.max(...g.team.map((i) => g.pets.find((x) => x.i === i).lv)), s = mk(d.g, Math.max(6, Math.min(6 + st.ch * 3, top + 1)), { sz: 1.15 }); return { battle: view(start('guard', sideOf(u), wildFoe(s), { wild: s, tries: 0 }), u) }; }
-      if (q.act === 'claim') { if (!p.claim) throw bad('아직 임무가 남았어요', 409); w.coins += d.coins; const orb = giveOrb(g, d.orb), ev = []; let arms = ''; if (d.arms && !g.arms.includes(d.arms)) { g.arms.push(d.arms); arms = d.arms; } gainTr(g, 50 + 20 * st.ch, ev); g.en = Math.max(g.en, ARMS[g.arm].en); g.st = { ch: st.ch + 1, on: false, c: {}, g: false }; env.save(u, w); return { coins: d.coins, orb, arms, ev }; }
+      if (q.act === 'claim') { if (!p.claim) throw bad('아직 임무가 남았어요', 409); w.coins += d.coins; const tm = g.team.map((i) => g.pets.find((x) => x.i === i)).filter(Boolean), mp = st.ch % 6 === 0 || d.arms || !tm.length ? g.pets.find((x) => x.i === g.main) || g.pets[0] : tm[st.ch % tm.length], orb = giveOrb(g, d.orb, mp ? SP[mp.s].type : ''), ev = []; let arms = ''; if (d.arms && !g.arms.includes(d.arms)) { g.arms.push(d.arms); arms = d.arms; } gainTr(g, 50 + 20 * st.ch, ev); g.en = Math.max(g.en, ARMS[g.arm].en); g.st = { ch: st.ch + 1, on: false, c: {}, g: false }; env.save(u, w); return { coins: d.coins, orb, arms, ev }; }
       throw bad('모르는 요청이에요');
     },
   };
@@ -725,5 +751,5 @@ function create(env) {
   }
   return { call, G, me, live, battles, rooms, codes, L };
 }
-return { BLD, SPOT, MED, CASES, caseOf, TOWNS, FOLK, BADGE, RULE, inTown, townAt, roadDa, npcLv, PONDS, RACE, RINGS, digs, DAILY, STAMP, BADGES, LV, SHOP, SP, REPS, WILD_IDS, SECRET, FX, SFX, SK, TRAIT, CAVES, croom, cgems, CGUARD, legendsOf, HOME, FURN, SKIN, FOOD, heartOf, rivalAt, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, swimOf, SEA, ISLES, seaAt, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, LOBBY, LEGEND, RAIDT, legendOn, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
+return { BLD, SPOT, MED, CASES, caseOf, TOWNS, FOLK, BADGE, RULE, inTown, townAt, roadDa, npcLv, PONDS, RACE, RINGS, digs, DAILY, STAMP, BADGES, LV, SHOP, SP, REPS, WILD_IDS, SECRET, FX, SFX, SK, TRAIT, CAVES, croom, cgems, CGUARD, legendsOf, HOME, FURN, SKIN, FOOD, heartOf, rivalAt, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, swimOf, SEA, ISLES, seaAt, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, ORBSK, orbFit, orbMove, orbSay, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, LOBBY, LEGEND, RAIDT, legendOn, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
 });
