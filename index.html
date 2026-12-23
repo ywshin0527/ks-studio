@@ -38,6 +38,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
 .tag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
 .age{position:absolute;right:6px;top:6px;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:800;color:#fff}
 .aall{background:var(--good)}.a12{background:#e8a400}.a15{background:#e5484d}
+.ucard[data-id=starlight] .thumb::before{content:"👑 대표";position:absolute;left:6px;top:6px;z-index:1;border-radius:7px;padding:2px 7px;font-size:12px;line-height:1.4;font-weight:900;background:#ffd02c;color:#23104f}
 .uc-by{color:var(--muted);font-size:12px;margin-top:2px}
 .uc-act{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin-top:2px}
 .uc-act button{background:none;border:1px solid var(--border);color:var(--text);border-radius:999px;padding:0 10px}.uc-act button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -242,13 +243,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .ntc{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 20px;margin:0 0 22px;padding:30px 34px;border-radius:28px;border:2px solid #fde68a;color:#fff;text-decoration:none;background:radial-gradient(circle at 12% 18%,#fff 0 2px,#0000 3px),radial-gradient(circle at 38% 78%,#fffc 0 3px,#0000 4px),radial-gradient(circle at 58% 14%,#fffc 0 2px,#0000 3px),radial-gradient(circle at 70% 86%,#fff 0 2px,#0000 3px),linear-gradient(120deg,#9f1239,#5b1a5e 52%,#14532d);box-shadow:0 10px 50px #e11d4855}
 .ntc[hidden]{display:none}.ntc small{display:inline-block;background:#fde68a;color:#5a1024;font-weight:900;font-size:15px;padding:4px 14px;border-radius:99px}.ntc h2{margin:12px 0 0;font-size:clamp(27px,4.6vw,50px);line-height:1.22;font-weight:900;word-break:keep-all}.ntc h2 em{font-style:normal;color:#fde047}.ntc p{margin:10px 0 0;font-size:17px;font-weight:700;word-break:keep-all}.ntc img{width:clamp(110px,17vw,210px);height:auto;filter:drop-shadow(0 0 22px #fde04788)}
 @media(max-width:640px){.ntc{padding:22px 18px;gap:4px 6px}.ntc img{width:104px}.ntc p{font-size:15px}}
-.flag{position:relative;overflow:hidden;display:grid;grid-template-columns:250px 1fr;align-items:center;gap:34px;margin:14px 0 12px;padding:28px;border-radius:36px;color:#fff;text-decoration:none;background:linear-gradient(115deg,#2b1a8f,#5a2fd6 55%,#19a5cc);box-shadow:0 18px 50px #5a2fd655;transition:transform .2s}
-.flag:hover{transform:translateY(-3px)}.flag:focus-visible{outline:4px solid #ffd02c;outline-offset:3px}.flag .lg{width:100%;border-radius:28px;display:block;box-shadow:0 10px 28px #12083d88}
-.flag small{display:inline-block;background:#ffd02c;color:#23104f;font-weight:900;font-size:15px;padding:5px 14px;border-radius:99px}.flag h2{margin:12px 0 6px;font-size:clamp(28px,4.4vw,48px);line-height:1.12;font-weight:900;word-break:keep-all}.flag p{margin:0;font-size:17px;line-height:1.55;color:#efeaff;word-break:keep-all;max-width:30em}
-.flag .pl{display:inline-block;margin-top:18px;background:#fff;color:#2b1a8f;font-weight:900;font-size:18px;padding:13px 28px;border-radius:99px}.flag .ks{position:absolute;right:20px;bottom:14px;width:150px;pointer-events:none}
-@media(max-width:900px){.flag .ks{width:104px}}
-@media(max-width:640px){.flag{grid-template-columns:112px 1fr;gap:16px;padding:18px;border-radius:28px}.flag .lg{border-radius:18px}.flag small{font-size:13px;padding:4px 11px}.flag h2{font-size:25px;margin:8px 0 0}.flag p{grid-column:1/-1;font-size:15px}.flag .tx{display:contents}.flag .pl{grid-column:1/-1;margin:0;text-align:center}.flag .ks{display:none}}
-body:not([data-tab=home]) .ntc,body:not([data-tab=home]) .flag,body:not([data-tab=home]) .hero,body:not([data-tab=home]) .botm{display:none}
+body:not([data-tab=home]) .ntc,body:not([data-tab=home]) .hero,body:not([data-tab=home]) .botm{display:none}
 .botm{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:14px 18px;border-radius:24px;border:1px solid #fbbf2466;background:linear-gradient(120deg,#3b2a0a,#2a1450 60%,#150b33);box-shadow:0 0 40px #fbbf2422;cursor:pointer;text-decoration:none;color:inherit}
 .botm[hidden]{display:none}.botm .bi{width:96px;height:96px;border-radius:18px;overflow:hidden;flex:none;position:relative}.botm .bi .thumb{width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0}
 .botm small{color:#fcd34d;font-weight:800;letter-spacing:.08em;font-size:12px}.botm h3{margin:2px 0 4px;font-size:22px}.botm p{margin:0;color:var(--muted);font-size:13px}
@@ -377,7 +372,6 @@ body[data-tab=admin] #admin[hidden]{display:none}
   <div id="home-only">
     <a class="ntc" id="ntc" href="go/"><div><small>📢 공지</small><h2>12월 24일 <em>크리스마스 이브</em> 기념<br><em>9시</em>에 전설 레이드 오픈!</h2><p>🎄 STARLIGHT GO · 최대 10명이 함께 전설에 도전해요</p></div><img src="go/img/kkamanghol-0.webp" alt=""></a><script>(function(){var n=document.getElementById("ntc"),t=Date.now();if(t>=Date.UTC(2026,11,25,15))n.hidden=true;else if(t>=Date.UTC(2026,11,24,12))n.querySelector("h2").innerHTML="<em>크리스마스 이브</em> 기념<br>전설 레이드가 <em>열렸어요!</em>"})()</script>
     <section class="hero"><small>✦ KS STUDIO STAR LOUNGE ✦</small><h1 id="hello">안녕하세요!</h1><p>우리가 만든 게임과 친구들이 만든 게임이 반짝반짝 모이는 별빛 광장이에요.</p></section>
-    <a class="flag" id="flag" href="go/"><img class="lg" src="icons/starlight.jpg?v=2" alt=""><div class="tx"><div><small>👑 KS STUDIO 대표 게임</small><h2>STARLIGHT GO</h2></div><p>3D 별빛 세상을 탐험하며 케스몬을 만나요. 배틀하고, 교환하고, 친구들과 전설 레이드에 도전해요!</p><span class="pl">▶ 지금 플레이</span></div><img class="ks" src="go/img/goraeun-0.webp" alt=""></a>
     <a class="botm" id="botm" hidden></a>
     <section class="row" id="official">
       <div class="row-h"><h2><em>STUDIO PICKS</em>KS STUDIO 오리지널</h2><span class="row-sub">우리가 직접 만든 게임이에요</span></div>
