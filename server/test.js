@@ -27,6 +27,12 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     const d = (await call('GET', '/api/data', null, a)).j.data; assert.strictEqual(d.wallets.length, 1); assert.strictEqual(d.wallets[0].coins, 100);
     assert.strictEqual(d.accounts.length, 0); assert.ok(!JSON.stringify(d).includes('hash'));
   });
+  await t('크리스마스 선물 메모: 한 사람당 3장, 60자, 내 것만 떼기', async () => {
+    const put = (k, tok) => call('POST', '/api/doc', { col: 'comments', id: 'gm' + k, data: { p: 'xmas-gift', text: '장난감'.repeat(40) } }, tok);
+    for (const k of [1, 2, 3]) assert.strictEqual((await put(k, a)).s, 200); assert.strictEqual((await put(4, a)).s, 409); assert.strictEqual((await put(5, b)).s, 200);
+    const L = (await call('GET', '/api/data', null, b)).j.data.comments.filter((c) => c.p === 'xmas-gift'); assert.strictEqual(L.length, 4); assert.ok(L.every((c) => c.text.length <= 60));
+    assert.strictEqual((await call('DELETE', '/api/doc/comments/gm1', null, b)).s, 403); assert.strictEqual((await call('DELETE', '/api/doc/comments/gm1', null, a)).s, 200);
+  });
   await t('잘못된 토큰은 로그인 취급 안 함', async () => { assert.strictEqual((await call('POST', '/api/doc', { col: 'posts', data: { title: 'x' } }, a + 'x')).s, 401); });
   let gid;
   await t('게임 올리기: 허용 호스트만, 공식 체크는 어드민만', async () => {
@@ -237,6 +243,14 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     const add = (s, i) => g.pets.push({ i, s, lv: 5, xp: 0, sz: 1, sh: 0, e: 0, f: 0 }); add('hwaryang', 'x1'); add('sutkong', 'x2'); add('wandu' in K.SP ? 'wandu' : 'ssokssak', 'x3'); add('goraeun', 'big'); assert.strictEqual(me().home.in.length, 2); c.call('a', 'home', { k: 'bring', i: ['x3'] }); assert.deepStrictEqual(me().home.in, ['x3']);
     assert.throws(() => c.call('a', 'home', { k: 'bring', i: ['x1', 'x2', 'x3'] }), /두 명/); assert.throws(() => c.call('a', 'home', { k: 'bring', i: ['big'] }), /작은/); c.call('a', 'home', { k: 'bring', i: [] }); assert.deepStrictEqual(me().home.in, []);
   });
+  await t('GO 보주 기술: 같은 속성만 장착, 턴 모으기, 45가지 이름, 이야기 선물은 내 친구 속성', async () => {
+    const W = {}; let n = 0; const c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 0, mascot: 'bulbul' }), save() {}, now: () => 1e12, rid: () => 'o' + ++n, bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 }), g = c.G('a'), p = g.pets[0];
+    const names = Object.keys(K.ORBSK).flatMap((k) => [0, 1, 2, 3, 4].map((r) => { const o = { k, r }; assert.ok(K.orbSay(o), k + r); return K.orbMove(o).n; })); assert.strictEqual(new Set(names).size, 45); assert.strictEqual(K.orbMove({ k: 'fire', r: 4 }).n, '불꽃놀이'); assert.strictEqual(K.orbMove({ k: 'star', r: 4 }).n, '별빛 광선');
+    g.orbs.push({ i: 'w', k: 'water', r: 4, on: '' }, { i: 'f', k: 'fire', r: 4, on: '' }); assert.throws(() => c.call('a', 'orb', { o: 'w', i: p.i }), /같은 속성/); c.call('a', 'orb', { o: 'f', i: p.i }); p.lv = 30;
+    let b = c.call('a', 'npc', { n: 5 }).battle; const B = c.battles.get(b.id), top = () => B.s.forEach((s) => s.team.forEach((x) => { x.hp = x.max; x.fx = null; })), act = (i) => { top(); return c.call('a', 'act', { k: 'move', i }).battle; };
+    assert.strictEqual(b.me.orb.n, '불꽃놀이'); assert.throws(() => act(9), /모으고/); act(0); act(0); b = act(9); assert.ok(b.log.some((l) => l.k === 9 && l.o && l.o.k === 'fire' && l.o.r === 4)); assert.ok(b.me.orb.cd > 0); assert.throws(() => act(9), /모으고/);
+    const d = c.G('b'); d.st = { ch: 0, on: true, c: { rival: 1, catch: 2, stop: 1 }, g: false }; const j = c.call('b', 'story', { act: 'claim', ch: 0 }); assert.strictEqual(j.orb.k, 'fire'); assert.ok(K.orbFit(d.pets[0].s, j.orb.k));
+  });
   await t('GO 마을: 상처약 사기·쓰기, 긴급 사건 단서와 추리', async () => {
     let T = Date.UTC(2026, 5, 1, 3), v = -1, dd = 0; const day = () => Math.floor((T + 9 * 36e5) / 864e5), W = { a: { mascot: 'bulbul', coins: 100, name: 'a' } }, c = K.create({ now: () => T, wallet: (u) => W[u], save() {}, rid: () => 'z' + Math.random(), bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 }), go = (x) => { const p = K.inTown(x, 0, 12); return c.call('a', 'sync', { x: p.x, z: p.z, y: 0, ry: 0, m: '' }); }; c.call('a', 'me', {}); const g = c.G('a');
     assert.throws(() => c.call('a', 'town', { k: 'buy', id: 'salve' }), /편의점/); while (v < 0 || v > 4) { T += 864e5; v = [0, 1, 2, 3, 4].findIndex((x) => K.caseOf(day(), x) >= 0); if (dd++ > 20) break; } assert.ok(v >= 0); go(v);
@@ -272,7 +286,7 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     await go('wild', { i: l[1].i }, tk); assert.strictEqual((await go('act', { k: 'link', q: 0 }, tk)).j.battle.over, false); r = (await go('act', { k: 'run' }, tk)).j; assert.strictEqual(r.battle.win, 2);
     C.wallets.hunter.go.pets.forEach((p) => { p.lv = 40; }); let b = (await go('npc', { n: 29 }, tk)).j.battle, k = 0; assert.strictEqual((await go('act', { k: 'link', q: 3 }, tk)).s, 409);
     while (!b.over && k++ < 60) { const x = await go('act', b.need === 'swap' ? { k: 'swap', i: b.me.team.findIndex((f) => f.hp > 0) } : { k: 'move', i: 0 }, tk); assert.strictEqual(x.s, 200); b = x.j.battle; r = x.j; } assert.strictEqual(b.win, 1); assert.ok(b.res.orb && b.res.coins === 10); assert.ok(r.me.npc.includes('29'));
-    const o = b.res.orb, p = r.me.pets[1]; assert.strictEqual((await go('orb', { o: o.i, i: p.i }, tk)).j.me.orbs.find((q) => q.i === o.i).on, p.i); assert.strictEqual((await go('merge', { k: o.k, r: o.r }, tk)).s, 409);
+    const o = b.res.orb, p = r.me.pets[1]; o.k = C.wallets.hunter.go.orbs.find((q) => q.i === o.i).k = 'hp'; assert.strictEqual((await go('orb', { o: o.i, i: p.i }, tk)).j.me.orbs.find((q) => q.i === o.i).on, p.i); assert.strictEqual((await go('merge', { k: o.k, r: o.r }, tk)).s, 409);
     const g = C.wallets.hunter.go; for (let i = 0; i < 3; i++) g.orbs.push({ i: 'm' + i, k: 'hp', r: 1, on: '' }); assert.strictEqual((await go('merge', { k: 'hp', r: 1 }, tk)).j.orb.r, 2);
     assert.strictEqual((await go('swapnpc', { i: r.me.pets[0].i }, tk)).s, 409); // 대표는 교환 불가
     const sw = (await go('swapnpc', { i: p.i }, tk)).j; assert.ok(!sw.me.pets.some((q) => q.i === p.i)); assert.ok(sw.me.pets.some((q) => q.i === sw.got.i)); assert.strictEqual(sw.me.orbs.find((q) => q.i === o.i).on, ''); // 보주는 돌아와요

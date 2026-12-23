@@ -239,7 +239,8 @@ async function createDoc(u, col, id, d) {
   }
   if (col === 'comments') {
     if (!C.posts[d.p] && !isBuiltinPost(d.p)) throw bad('없는 글이에요');
-    const text = str(d.text, 200); if (!text) throw bad('내용이 없어요');
+    const memo = d.p === 'xmas-gift', text = str(d.text, memo ? 60 : 200).trim(); if (!text) throw bad('내용이 없어요');
+    if (memo && Object.values(C.comments).filter((c) => c.p === 'xmas-gift' && c.u === u).length >= 3) throw bad('메모는 한 사람당 3장까지 붙일 수 있어요', 409);
     return put('comments', id, { p: String(d.p), u, name: wallet(u).name, text, created: now() });
   }
   if (col === 'mines') {
@@ -258,7 +259,7 @@ async function createDoc(u, col, id, d) {
   throw bad('지원하지 않는 요청이에요', 404);
 }
 function isBuiltinGame(id) { return ['shotter', 'prophecy', 'catwar', 'military', 'monster', 'outlive100', 'escape99', 'starlight', 'abyss100', 'semireal', 'samguk', 'yangran'].indexOf(id) >= 0; }
-function isBuiltinPost(id) { return id === 'launch-notice'; }
+function isBuiltinPost(id) { return id === 'launch-notice' || id === 'xmas-gift'; }
 
 async function createGame(u, id, d) {
   const admin = isAdmin(u);
