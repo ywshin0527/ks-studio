@@ -298,6 +298,10 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await go('raid', { k: 'hit', m: 2 }, a)).s, 409); GO.rooms.get(r.id).f.hp = 1; const w = (await go('raid', { k: 'hit', m: 1 }, a)).j; assert.strictEqual(w.raid.st, 'won'); const x = w.raid.res; assert.ok(x.coins >= 30 && x.orbs.length); assert.ok((await go('sync', {}, b)).j.raid.res.coins >= 30);
     const n = C.wallets.ra.go.pets.length, l = (await go('raid', { k: 'link', q: 2 }, a)).j; assert.ok(l.ok); assert.strictEqual(l.me.pets.length, n + 1); assert.strictEqual((await go('raid', { k: 'link', q: 2 }, a)).s, 409);
     await go('raid', { k: 'join', gate: 0, priv: 1 }, a); await go('raid', { k: 'start' }, a); GO.rooms.get(GO.L('ra').r).f.hp = 1; const again = (await go('raid', { k: 'hit', m: 1 }, a)).j.raid.res; assert.strictEqual(again.coins, 0); assert.strictEqual(again.orbs.length, 0);
+    { const B = K.LOBBY, us = []; for (let i = 0; i < 11; i++) us.push(await join('lr' + i)); const v = (await go('raid', { k: 'join', gate: B }, us[0])).j.raid; assert.strictEqual(v.cap, 10); assert.strictEqual(K.SP[v.boss.s].rar, 4);
+      for (let i = 1; i < 10; i++) assert.strictEqual((await go('raid', { k: 'join', gate: B }, us[i])).j.raid.pl.length, i + 1);
+      assert.strictEqual((await go('sync', {}, us[10])).j.ev.n, 10); assert.strictEqual((await go('raid', { k: 'join', gate: B }, us[10])).j.raid.pl.length, 1); // 11번째는 새 방
+      const f = (await go('raid', { k: 'start' }, us[0])).j.raid; assert.strictEqual(f.pl.length, 10); assert.ok(f.at > 590000 && f.pl.every((p) => Math.abs(p.x) <= 10)); assert.ok(f.boss.lv <= 40); }
   });
   await t('탐험: 레이드 보스 공격 피하기 (자리에서 벗어나기, 대시, 하트가 다 떨어지면 짐)', async () => {
     const a = await join('rc'); GO.G('rc').pets[0].lv = 30; await go('raid', { k: 'join', gate: 0, priv: 1 }, a); await go('raid', { k: 'start' }, a);

@@ -40,13 +40,20 @@ function pgStore(url) {
   try { ssl = /\./.test(new URL(url).hostname) ? { rejectUnauthorized: false } : false; } catch (e) {}
   if (process.env.PGSSL === 'on') ssl = { rejectUnauthorized: false };
   if (process.env.PGSSL === 'off') ssl = false;
-  const pool = new Pool({ connectionString: url, ssl, max: 4 });
+  const pool = new Pool({ connectionString: url, ssl, max: 4, connectionTimeoutMillis: 15000, keepAlive: true });
+  pool.on('error', (e) => console.warn('[db] 쉬던 연결이 끊겼어요 (다시 이어요): ' + e.message)); // 이게 없으면 서버가 통째로 꺼져요
   return {
     kind: 'postgres',
     async load() {
-      await pool.query('CREATE TABLE IF NOT EXISTS docs (col text NOT NULL, id text NOT NULL, data jsonb NOT NULL, PRIMARY KEY (col, id))');
-      const r = await pool.query('SELECT col, id, data FROM docs');
-      return r.rows;
+      for (let i = 1; ; i++) { // DB가 깨어나는 중이면 멈추지 말고 다시 시도해요
+        try {
+          await pool.query('CREATE TABLE IF NOT EXISTS docs (col text NOT NULL, id text NOT NULL, data jsonb NOT NULL, PRIMARY KEY (col, id))');
+          return (await pool.query('SELECT col, id, data FROM docs')).rows;
+        } catch (e) {
+          console.warn('[db] 연결 실패 ' + i + '번째: ' + (e.code || '') + ' ' + e.message); if (i >= 20) throw e;
+          await new Promise((r) => setTimeout(r, 3000));
+        }
+      }
     },
     async put(col, id, data) {
       await pool.query(
