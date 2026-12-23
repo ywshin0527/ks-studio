@@ -2,7 +2,7 @@
    잡기, 배틀, 교환, 레이드, 보주, 암즈, 레벨은 전부 여기서 정해요. */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.KSGO = make(); })(typeof self !== 'undefined' ? self : this, function () {
 'use strict';
-/* ───── 마스코트 표. id:희귀도:진화 횟수(0~2):키(m):타기(g 땅, f 하늘, s 바다) ───── */
+/* ───── 케스몬 표. id:희귀도:진화 횟수(0~2):키(m):타기(g 땅, f 하늘, s 바다) ───── */
 const SP = {}, REPS = { bulbul: 'fire', coini: 'star', doldol: 'grass', gamdol: 'elec', jjirit: 'elec', banjjak: 'star', malang: 'water', hexa: 'grass' };
 const add = (type, row, cool) => row.trim().split(/\s+/).forEach((x) => { const [id, rar, evo, h, ride] = x.split(':'); SP[id] = { id, type, rar: +rar, evo: +evo, h: +h, ride: ride || '', cool: !!cool }; });
 add('fire', 'hwaryang:0:2:.8 sutkong:0:0:.5 chotto:0:1:.7 maekomi:0:1:.7 toasti:0:0:.7 hotpang:1:1:.8 lavagom:1:2:1.5 noeulyeo:2:1:1.2 pokjuki:2:1:.9 hwasani:2:1:1.8 haenimi:3:1:1.6 bulsaerong:4:0:2.8:f');
@@ -26,7 +26,7 @@ const RAR = ['일반', '고급', '희귀', '영웅', '전설'], RCOL = ['#94a3b8
 const TYPES = ['fire', 'water', 'grass', 'elec', 'star'];
 const ADV = { fire: ['grass'], grass: ['water', 'elec'], water: ['fire'], elec: ['water'], star: ['star'] };
 const eff = (a, d) => (ADV[a].includes(d) ? 1.6 : a !== d && ADV[d].includes(a) ? 0.62 : 1);
-const LV = 50; // 사람도 마스코트도 50이 만렙
+const LV = 50; // 사람도 케스몬도 50이 만렙
 /* 스타더스트 상점: [이름, 값, 그림, 설명] */
 const SHOP = {
   potion: ['빛 물약', 12, '🧪', '빛을 가득 채워요'],
@@ -46,7 +46,7 @@ const swimOf = (p) => SP[p.s].type === 'water' && !!SP[p.s].ride && hOf(p) >= 1.
 const SEA = 820, ISLES = [{ n: '야자 섬', x: 150, z: 590, r: 34 }, { n: '노을 섬', x: 545, z: -290, r: 30 }, { n: '별모래 섬', x: -560, z: -210, r: 32 }];
 const seaAt = (x, z) => x < 1500 && Math.hypot(x, z) > R1 + 24;
 const petNeed = (lv) => 14 + 7 * lv, tlNeed = (l) => 60 + 45 * (l - 1);
-/* ───── 암즈: 손목에 차고 마스코트를 소환·링크해요 ───── */
+/* ───── 암즈: 손목에 차고 케스몬을 소환·링크해요 ───── */
 const ARMS = {
   dawn: { n: '새벽 암즈', r: 0, link: 1, en: 20, slot: 3, col: ['#cbd5e1', '#8b5cf6'] },
   sprout: { n: '새싹 암즈', r: 1, link: 1.2, en: 26, slot: 3, type: 'grass', col: ['#86efac', '#15803d'], cost: 150, tl: 3 },
@@ -57,7 +57,7 @@ const ARMS = {
   scale: { n: '용비늘 암즈', r: 3, link: 1.8, en: 40, slot: 5, type: 'fire', col: ['#fca5a5', '#1f2937'] },
   bigstar: { n: '큰별 암즈', r: 4, link: 2.3, en: 50, slot: 6, type: 'star', col: ['#fde047', '#db2777'] },
 };
-/* ───── 보주: 마스코트에게 하나씩 달아 줘요 ───── */
+/* ───── 보주: 케스몬에게 하나씩 달아 줘요 ───── */
 const ORBS = { atk: '힘의 보주', def: '수호 보주', hp: '생명 보주', spd: '바람 보주', fire: '불꽃 보주', water: '물결 보주', grass: '새싹 보주', elec: '번개 보주', star: '별빛 보주', xp: '배움 보주' };
 const ORBV = [6, 10, 15, 21, 30], OKEYS = Object.keys(ORBS);
 const orbText = (o) => (o.k === 'xp' ? '경험치 +' + ORBV[o.r] * 2 : { atk: '공격', def: '방어', hp: '체력', spd: '속도' }[o.k] ? { atk: '공격', def: '방어', hp: '체력', spd: '속도' }[o.k] + ' +' + ORBV[o.r] : '이 속성 기술 +' + ORBV[o.r]) + '%';
@@ -90,7 +90,7 @@ const BADGES = {
   love: ['단짝', '💞', '친밀도 하트 5개', (m) => m.pets.some((p) => p.f >= 100)], win: ['배틀 챔피언', '🏆', '배틀 50번 이기기', (m) => m.win >= 50], fish: ['낚시왕', '🎣', '30번 낚기', (m) => m.fun.t.fish >= 30], dig: ['보물 사냥꾼', '💰', '보물 30개', (m) => m.fun.t.dig >= 30], race: ['별똥별 발', '💫', '별고리 45초 안에', (m) => m.fun.t.best > 0 && m.fun.t.best <= 45], hero: ['별빛 영웅', '🌟', '큰별 되돌리기', (m) => m.story.end || m.story.ch > 6], end: ['전설의 탐험가', '✨', '이야기 끝까지', (m) => m.story.end],
 };
 const HOLE = pol(4, 398, .1), TRADER = { x: -26, z: 12 };
-/* ───── 기술: 마스코트마다 자기만의 필살기와 특기가 있어요 ───── */
+/* ───── 기술: 케스몬마다 자기만의 필살기와 특기가 있어요 ───── */
 /* 상태: 한 번에 하나만 걸려요. n = 이어지는 턴 */
 const FX = {
   burn: { n: '화상', i: '🔥', t: 3, d: '턴마다 체력이 줄고 공격이 약해져요' }, sleep: { n: '쿨쿨', i: '💤', t: 2, d: '잠들어서 움직이지 못해요' },
@@ -469,7 +469,7 @@ function create(env) {
   function newCode(kind, u) { let c; do c = String(int(1000, 9999)); while (codes.has(c)); codes.set(c, { kind, u, t: now() }); return c; }
   function tradeNew(a, b) { const r = { id: rid(), t: now(), kind: 'trade', p: [a, b], of: ['', ''], ok: [false, false], st: 'open' }; rooms.set(r.id, r); L(a).tr = L(b).tr = r.id; return r; }
   function tradeView(r, u) { const i = r.p.indexOf(u), pet = (k) => { if (!r.of[k]) return null; const p = r.st === 'done' ? r.got[1 - k] : G(r.p[k]).pets.find((q) => q.i === r.of[k]); return p || null; }; return { id: r.id, st: r.st, foe: env.wallet(r.p[1 - i]).name || r.p[1 - i], mine: pet(i), theirs: pet(1 - i), ok: r.ok[i], fok: r.ok[1 - i] }; }
-  const canTrade = (g, p) => { if (SP[p.s].rep) throw bad('대표 마스코트는 평생 친구라서 교환할 수 없어요', 409); if (g.pets.length < 2) throw bad('마지막 친구는 교환할 수 없어요', 409); };
+  const canTrade = (g, p) => { if (SP[p.s].rep) throw bad('대표 케스몬은 평생 친구라서 교환할 수 없어요', 409); if (g.pets.length < 2) throw bad('마지막 친구는 교환할 수 없어요', 409); };
   function take(g, i) { const k = g.pets.findIndex((p) => p.i === i), p = g.pets.splice(k, 1)[0]; g.orbs.forEach((o) => { if (o.on === i) o.on = ''; }); g.team = g.team.filter((x) => x !== i); if (!g.team.length) g.team = [g.pets[0].i]; if (g.main === i) g.main = g.team[0]; return p; }
   const pvp = (a, b) => { [a, b].forEach((u) => freeze(u)); return start('pvp', sideOf(a, 3), sideOf(b, 3)); };
   const syncMain = (u) => { const w = env.wallet(u), g = G(u), p = g.pets.find((q) => q.i === g.main); if (p && p.s !== w.mascot) env.main(w, p.s); };
@@ -523,7 +523,7 @@ function create(env) {
       if (q.k === 'run') { if (LK[b.kind] || b.kind === 'cave') { b.over = true; wound(b); b.win = 2; b.ev[u] = { ev: [], coins: 0 }; say(b, { a: 'run', s: i }); } else done(b, 1 - i); return { battle: view(b, u, q.bn) }; }
       if (q.k === 'swap') { const j = +q.i; if (!s.team[j] || s.team[j].hp <= 0 || j === s.cur) throw bad('그 친구는 나올 수 없어요'); if (c.hp <= 0) { s.cur = j; b.tt = now(); say(b, { a: 'swap', s: i, i: j }); enter(b, i); return { battle: view(b, u, q.bn) }; } s.pick = { k: 'swap', i: j }; }
       else if (c.hp <= 0) throw bad('다음 친구를 먼저 불러 주세요', 409);
-      else if (q.k === 'link') { if (!LK[b.kind]) throw bad(b.kind === 'cave' ? '동굴 지킴이는 이겨야 길을 열어 줘요' : '훈련사의 마스코트와는 링크할 수 없어요', 409); return link(b, u, i, Math.max(0, Math.min(3, Math.floor(+q.q || 0))), q.bn); }
+      else if (q.k === 'link') { if (!LK[b.kind]) throw bad(b.kind === 'cave' ? '동굴 지킴이는 이겨야 길을 열어 줘요' : '훈련사의 케스몬과는 링크할 수 없어요', 409); return link(b, u, i, Math.max(0, Math.min(3, Math.floor(+q.q || 0))), q.bn); }
       else { const k = Math.floor(+q.i), m = moves(c.s)[k]; if (!m) throw bad('없는 기술이에요'); if (m.c > c.en) throw bad('기운이 모자라요'); s.pick = { k: 'move', i: k }; }
       if (cur(f).hp <= 0) { s.pick = null; throw bad('상대가 다음 친구를 부르는 중이에요', 409); }
       if (!f.u) f.pick = ai(b, 1 - i); if (f.pick) resolve(b); return { battle: view(b, u, q.bn) };
@@ -531,7 +531,7 @@ function create(env) {
     /* 내 친구들 */
     team(u, q) { freeze(u); const g = G(u), n = ARMS[g.arm].slot, t = Array.isArray(q.team) ? q.team.map(String).filter((x, i, a) => a.indexOf(x) === i && g.pets.some((p) => p.i === x)).slice(0, n) : []; if (!t.length) throw bad('팀에는 한 명 이상 있어야 해요'); g.team = t; if (!t.includes(g.main)) g.main = t[0]; syncMain(u); env.save(u, env.wallet(u)); return {}; },
     main(u, q) { freeze(u); const g = G(u), p = own(u, q.i); g.main = p.i; if (!g.team.includes(p.i)) g.team = [p.i].concat(g.team).slice(0, ARMS[g.arm].slot); syncMain(u); env.save(u, env.wallet(u)); return {}; },
-    free(u, q) { freeze(u); const g = G(u), p = own(u, q.i), w = env.wallet(u); if (SP[p.s].rep) throw bad('대표 마스코트는 놓아줄 수 없어요', 409); if (g.pets.length < 2) throw bad('마지막 친구예요', 409); take(g, p.i); w.coins += 1 + SP[p.s].rar; syncMain(u); env.save(u, w); return { coins: 1 + SP[p.s].rar }; },
+    free(u, q) { freeze(u); const g = G(u), p = own(u, q.i), w = env.wallet(u); if (SP[p.s].rep) throw bad('대표 케스몬은 놓아줄 수 없어요', 409); if (g.pets.length < 2) throw bad('마지막 친구예요', 409); take(g, p.i); w.coins += 1 + SP[p.s].rar; syncMain(u); env.save(u, w); return { coins: 1 + SP[p.s].rar }; },
     orb(u, q) { freeze(u); const g = G(u), o = g.orbs.find((x) => x.i === q.o); if (!o) throw bad('없는 보주예요', 404); if (q.i) { own(u, q.i); g.orbs.forEach((x) => { if (x.on === q.i) x.on = ''; }); o.on = q.i; } else o.on = ''; env.save(u, env.wallet(u)); return {}; },
     merge(u, q) { const g = G(u), r = Math.floor(+q.r), a = g.orbs.filter((o) => !o.on && o.k === q.k && o.r === r).slice(0, 3); if (r >= 4 || a.length < 3) throw bad('같은 보주가 3개 있어야 합칠 수 있어요', 409); g.orbs = g.orbs.filter((o) => !a.includes(o)); const orb = giveOrb(g, r + 1, q.k); env.save(u, env.wallet(u)); return { orb }; },
     arms(u, q) { freeze(u); const g = G(u), w = env.wallet(u), a = ARMS[q.id]; if (!a) throw bad('없는 암즈예요', 404); if (!g.arms.includes(q.id)) { if (!a.cost) throw bad('레이드나 이야기에서만 얻을 수 있어요', 409); if (lvOf(g)[0] < a.tl) throw bad('트레이너 레벨 ' + a.tl + '부터 살 수 있어요', 409); if (w.coins < a.cost) throw bad('스타더스트가 모자라요', 409); w.coins -= a.cost; g.arms.push(q.id); } g.arm = q.id; g.team = g.team.slice(0, a.slot); if (!g.team.includes(g.main)) g.main = g.team[0]; env.save(u, w); return {}; },
@@ -646,7 +646,7 @@ function create(env) {
   }
   function call(u, act, q) {
     if (!Object.prototype.hasOwnProperty.call(A, act)) throw bad('없는 주소예요', 404); const w = env.wallet(u); q = q || {};
-    if (act !== 'me' && act !== 'skin' && !SP[w.mascot]) throw bad('마스코트를 먼저 골라 주세요'); const r = A[act](u, q);
+    if (act !== 'me' && act !== 'skin' && !SP[w.mascot]) throw bad('케스몬을 먼저 골라 주세요'); const r = A[act](u, q);
     if (act === 'sync') { const l = L(u); if (r.battle && r.battle.over && l.bo !== r.battle.id) { l.bo = r.battle.id; r.me = me(u); } else if (r.raid && r.raid.res && l.ro !== r.raid.id) { l.ro = r.raid.id; r.me = me(u); } else if (r.trade && r.trade.st === 'done' && l.to !== r.trade.id) { l.to = r.trade.id; r.me = me(u); } } else r.me = me(u);
     return r;
   }

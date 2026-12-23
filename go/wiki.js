@@ -11,7 +11,7 @@ var link=function(q,t){return '<button class="wl" data-q="'+esc(q)+'">'+esc(t||q
 /* 항목: {n 이름, i 그림글자, c 종류, k 같이 찾는 말, h 내용} */
 function build(o){
   var L=[],add=function(c,i,n,k,h){L.push({c:c,i:i,n:n,k:k||"",h:typeof h==="function"?h:function(){return h}})},ul=function(a){return "<ul><li>"+a.join("</li><li>")+"</li></ul>"},P=function(s){return "<p>"+s+"</p>"};
-  R.MASC.forEach(function(m){var d=K.SP[m.id];L.push({c:"친구",id:m.id,met:1,n:m.name,k:"대표 마스코트 "+TY[d.type][1]+" "+(m.kind||""),h:function(){return P(ty(d.type)+" <b>대표 마스코트</b>"+(m.kind?" · "+esc(m.kind):""))+P(esc(m.trait||""))+P("특기 <b>"+esc(K.SK[m.id].n)+"</b> · 성격 <b>"+K.TRAIT[K.SK[m.id].t][0]+"</b> ("+K.TRAIT[K.SK[m.id].t][1]+")")+P("대표 마스코트 8마리는 모험을 시작할 때 부엉 박사 연구소에서 <b>딱 한 번</b> 고를 수 있어요.")}})});
+  R.MASC.forEach(function(m){var d=K.SP[m.id];L.push({c:"친구",id:m.id,met:1,n:m.name,k:"대표 케스몬 "+TY[d.type][1]+" "+(m.kind||""),h:function(){return P(ty(d.type)+" <b>대표 케스몬</b>"+(m.kind?" · "+esc(m.kind):""))+P(esc(m.trait||""))+P("특기 <b>"+esc(K.SK[m.id].n)+"</b> · 성격 <b>"+K.TRAIT[K.SK[m.id].t][0]+"</b> ("+K.TRAIT[K.SK[m.id].t][1]+")")+P("대표 케스몬 8마리는 모험을 시작할 때 부엉 박사 연구소에서 <b>딱 한 번</b> 고를 수 있어요.")}})});
   W.list.forEach(function(m){var d=K.SP[m.id],met=o.dex&&o.dex[m.id],leg=d.rar===4;L.push({c:"친구",id:m.id,met:!!met,n:m.name,k:m.kind+" "+TY[d.type][1]+" "+K.RAR[d.rar]+(d.ride==="s"||d.type==="water"&&d.ride?" 바다":"")+(d.ride?" 타기 탈것":""),h:function(){var s=K.SK[m.id],r=d.ride,sw=d.type==="water"&&r;
     var where=leg?"깊은 동굴 끝에 산다는 소문이 있어요. "+link(Y.CAVE[d.type].n):(sw||m.id==="penggeuri"?"먼바다와 ":"")+ZN[d.type]+"에서 만날 수 있어요";
     if(!met)return P(ty(d.type)+" "+rr(d.rar))+P("<b>아직 만나지 못한 친구예요.</b>")+P("📍 "+where)+P("만나서 친구가 되면 이 페이지가 채워져요!");
@@ -37,7 +37,7 @@ function build(o){
   add("놀이","🌠","별똥별","",P("가끔 하늘에서 떨어져요. 빛기둥이 사라지기 전에 달려가서 주워요."));
   add("놀이","🔄","교환","바꾸기 친구",P("‘같이 놀기’에서 다른 사람과 친구를 바꿀 수 있어요. 둘 다 좋다고 해야 바뀌어요."));
   add("놀이","👋","다른 사람","멀티 같이 놀기 온라인",P("같은 세상에서 노는 사람이 가까이 오면 화면에 보여요. 다가가서 인사하고, 배틀하고, 교환해 보세요."));
-  add("놀이","🚶","걷기와 위치","GPS 진짜 위치",P("STARLIGHT GO는 화면 속 별빛 세상을 걷는 게임이에요. <b>진짜 위치(GPS)는 쓰지 않아서</b> 집에서도 안전하게 놀 수 있어요."));
+  add("놀이","🚶","걷기와 위치","GPS 진짜 위치",P("보통은 화면의 조이스틱으로 걸어요. 폰에서 ⚙️ 설정의 <b>진짜로 걷기</b>를 켜면, 밖에서 걸은 만큼 게임에서도 같이 걸어요. 처음에는 꺼져 있어요.")+P("진짜 위치는 <b>내 기기 안에서만</b> 쓰고 서버로 보내지 않아요. 다른 사람에게는 게임 속 위치만 보여요. 걸을 때는 앞을 보고, 어린이는 꼭 어른과 함께해요."));
   add("물건","💠","빛","에너지",P("링크할 때 쓰는 힘이에요. 1분에 하나씩 차고, 정거장·빛 물약·우리 집 침대로도 채워요."));
   add("물건","✦","스타더스트","별가루 돈 코인",P("배틀, 임무, 보물에서 얻어요. 상점과 우리 집에서 써요."));
   add("물건","⭐","정거장","스탑",P("돌고 있는 큰 별이에요. 가까이 가면 스타더스트와 보주를 받을 수 있어요."));
@@ -49,7 +49,8 @@ function build(o){
   add("놀이","🩹","다침과 치료","회복 병원 치료소 아파",P("배틀에서 맞은 만큼 친구가 다친 채로 남아요. <b>우리 집 치료소</b>에 가면 모두 바로 나아요. 침대에서 자도 나아요.")+P("30분 동안 쉬면 저절로 나아요. 사람끼리 하는 배틀, 레이드, 전설과의 배틀은 늘 건강하게 시작해요."));
   add("놀이","✨","색다른 친구","이로치 샤이니",P("아주 가끔 색이 다른 친구가 나와요. 무지개 향을 쓰면 5배 잘 만나요!"));
   add("놀이","💯","레벨","만렙 50",P("사람도 친구들도 최고 레벨은 <b>50</b>이에요."));
-  add("놀이","📖","도감","모으기",P("야생 마스코트는 모두 <b>"+W.list.length+"종</b>이에요. 만난 친구는 도감과 별빛백과에 채워져요."));
+  add("놀이","⭐","케스몬","마스코트 몬스터 이름 뜻 KS STUDIO",P("별빛 세상에 사는 친구들을 모두 <b>케스몬</b>이라고 불러요. KS STUDIO의 KS와 몬스터를 합친 이름이에요.")+P("대표 케스몬 8마리와 야생 케스몬 "+W.list.length+"종이 있어요."));
+  add("놀이","📖","도감","모으기",P("야생 케스몬은 모두 <b>"+W.list.length+"종</b>이에요. 만난 친구는 도감과 별빛백과에 채워져요."));
   add("인물","🦉","부엉 박사","박사님",P("별빛 광장 연구소의 박사님. 첫 친구를 소개해 주고, 이야기 내내 도와줘요."));
   K.NPCS.forEach(function(n){add("인물",n.champ?"🏆":n.rival?"⚡":"🧢",n.n,"훈련사",P(n.rival?"나와 같은 날 모험을 시작한 라이벌! 내가 자라면 하루도 같이 강해져요.":n.champ?"광장에서 기다리는 챔피언이에요. 준비가 되면 도전해 보세요.":ZN[n.t]+"에서 만날 수 있는 훈련사예요. "+ty(n.t)+" 친구를 좋아해요."))});
   L.forEach(function(e){e.a=nrm(e.n);e.b=nrm(e.n+e.k);e.o=cho(e.a)});return L;
