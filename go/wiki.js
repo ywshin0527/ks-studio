@@ -52,7 +52,11 @@ function build(o){
   add("놀이","⭐","케스몬","마스코트 몬스터 이름 뜻 KS STUDIO",P("별빛 세상에 사는 친구들을 모두 <b>케스몬</b>이라고 불러요. KS STUDIO의 KS와 몬스터를 합친 이름이에요.")+P("대표 케스몬 8마리와 야생 케스몬 "+W.list.length+"종이 있어요."));
   add("놀이","📖","도감","모으기",P("야생 케스몬은 모두 <b>"+W.list.length+"종</b>이에요. 만난 친구는 도감과 별빛백과에 채워져요."));
   add("인물","🦉","부엉 박사","박사님",P("별빛 광장 연구소의 박사님. 첫 친구를 소개해 주고, 이야기 내내 도와줘요."));
-  K.NPCS.forEach(function(n){add("인물",n.champ?"🏆":n.rival?"⚡":"🧢",n.n,"훈련사",P(n.rival?"나와 같은 날 모험을 시작한 라이벌! 내가 자라면 하루도 같이 강해져요.":n.champ?"광장에서 기다리는 챔피언이에요. 준비가 되면 도전해 보세요.":ZN[n.t]+"에서 만날 수 있는 훈련사예요. "+ty(n.t)+" 친구를 좋아해요."))});
+  K.NPCS.forEach(function(n){if(n.folk!==undefined||n.gang!==undefined||n.boss||n.top||n.ap!==undefined)return;var L=n.lead,B=L!==undefined&&K.BADGE[L];add("인물",B?"🏮":n.champ?"🏆":n.rival?"⚡":"🧢",n.n,B?"마을 대장":"훈련사",P(B?K.TOWNS[L].n+"의 대장이에요. 시합에서 이기면 "+B[1]+" "+B[0]+"를 받아요.":n.rival?"나와 같은 날 모험을 시작한 라이벌! 내가 자라면 하루도 같이 강해져요.":n.champ?"광장에서 기다리는 챔피언이에요. 준비가 되면 도전해 보세요.":ZN[n.t]+"에서 만날 수 있는 훈련사예요. "+ty(n.t)+" 친구를 좋아해요.")+(B?P("마을 규칙 · "+K.RULE[L][0]+": "+K.RULE[L][1]):""))});
+  K.TOWNS.forEach(function(w,v){if(v>9)return;add("장소","🏘️",w.n,"마을",P(Y.TOWN[v].d+"이에요.")+P("분수와 별등, 시합장, 편의점, 치료소가 있고 건물 여덟 곳에 들어가 조사할 수 있어요."))});
+  add("놀이","🏮","여행 등불","빛씨 모으기",P("마을 대장을 이기면 받는 빛씨를 넣는 등불이에요. 가까운 마을 다섯 곳을 먼저 이기면 먼 마을 대장에게도 도전할 수 있어요."));
+  add("놀이","🚨","긴급 사건","마을에서 조사하기",P("마을에 🚨 표시가 뜨면 분수 옆 사건판으로 가요. 건물에서 단서 세 개를 찾고, 추리하고, 배틀로 이기면 해결! 상처약 2개와 보주를 받아요."));
+  add("놀이","🩹","상처약","편의점 물건",P("마을 편의점에서 스타더스트로 사요. 다친 케스몬에게 가방에서 꺼내 써요."));
   L.forEach(function(e){e.a=nrm(e.n);e.b=nrm(e.n+e.k);e.o=cho(e.a)});return L;
 }
 function find(L,q){q=nrm(q);if(!q)return[];var c=/^[ㄱ-ㅎ]+$/.test(q);return L.map(function(e){var s=c?(e.o.indexOf(q)===0?2:e.o.indexOf(q)>0?1:0):e.a===q?5:e.a.indexOf(q)===0?4:e.a.indexOf(q)>0?3:e.b.indexOf(q)>=0?2:0;return[s,e]}).filter(function(x){return x[0]}).sort(function(a,b){return b[0]-a[0]}).map(function(x){return x[1]})}
