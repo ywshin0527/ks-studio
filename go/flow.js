@@ -1,12 +1,13 @@
 /* 이야기가 저절로 흘러가게 하는 곳.
    지금 할 일은 언제나 딱 하나(명령) · 걸어가면 길에서 사건이 벌어지고 · 임무를 끝내면 바로 다음 장면 · 장을 마치면 부엉 박사가 날아와 물건을 건네요 */
 import { T } from './model.js';
+import { CLUE } from './way.js';
 const K = window.KSGO, Y = window.KSSTORY, V3 = (x, y, z) => new T.Vector3(x, y, z);
 const TN = { fire: '🔥 불꽃', water: '💧 물', grass: '🌿 풀', elec: '⚡ 번개', star: '⭐ 별' }, CQ = { cfire: 'fire', cwater: 'water', cgrass: 'grass', celec: 'elec', cstar: 'star' };
 const LAMP = '<svg viewBox="0 0 100 110" aria-hidden="true"><path d="M30 24Q50-6 70 24" fill="none" stroke="#fde047" stroke-width="5"/><g stroke="#3b2478" stroke-width="4" stroke-linejoin="round"><path d="M28 24H72L80 38H20Z" fill="#7c5cff"/><path d="M24 38H76V86H24Z" fill="#fff3c4"/><path d="M18 86H82L74 100H26Z" fill="#7c5cff"/><path d="M42 38V86M58 38V86" stroke-width="3"/></g><path d="M50 46Q64 62 50 80Q36 62 50 46Z" fill="#fb923c"/><path d="M50 58Q57 67 50 76Q43 67 50 58Z" fill="#fef08a"/></svg>';
 export function createFlow(Q, H) {
   const { G, X, api, esc, jo, SD, wait, reduce, label, addPet } = Q, ME = () => Q.ME(), w3 = Q.w3(), F = { owl: null };
-  let quiet = 0, hold = 0, d0 = 0, key = '', shown = '', box = null, boxT = 0, stick = '', auto = '', running = 0;
+  let find = { v: -1, t: 0, n: 0 }, quiet = 0, hold = 0, d0 = 0, key = '', shown = '', box = null, boxT = 0, stick = '', auto = '', running = 0;
   const D = (x, z) => Math.hypot(x - G.x, z - G.z), at = (i) => ({ x: K.NPCS[i].x, z: K.NPCS[i].z, t: K.NPCS[i].n, i }), lead = (k, v) => K.NPCS.findIndex((n) => n[k] === v);
   /* 어디까지 봤는지 (이 기기에 적어요) */
   const read = () => { let o = null; try { o = JSON.parse(localStorage.getItem('ks_go_fl')); } catch (e) { /* 새로 시작 */ } const s = ME().story; if (!o || o.u !== ME().uid || o.ch !== s.ch) o = { u: ME().uid, ch: s.ch, m: s.on ? s.m.map((q) => (q[2] >= q[1] ? 1 : 0)) : [], w: 0, a: 0, g: 0, n: 1 }; return o; };
@@ -16,7 +17,12 @@ export function createFlow(Q, H) {
   function task() { const s = ME().story; if (!s || s.end || !s.on) return null; if (s.claim) return { k: 'owl' }; if (s.guard) return { k: 'guard' }; const i = s.m.findIndex((q) => q[2] < q[1]); return i < 0 ? null : { k: s.m[i][0], a: s.m[i][2], n: s.m[i][1], i }; }
   F.task = task;
   const nextLead = () => { const v = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].find((x) => !ME().bg.includes(x)); return v === undefined ? -1 : lead('lead', v); };
+  /* 아직 못 찾은 마을로 가야 할 때: 빛기둥 없이 단서만 보고 직접 찾아요 */
+  const goV = (t) => { const s = ME().story, v = t && (t.k === 'badge' ? (nextLead() < 0 ? -1 : K.NPCS[nextLead()].lead) : ['go', 'meet', 'lead', 'gang', 'boss', 'top'].includes(t.k) ? (t.k === 'meet' ? (K.NPCS[s.by].lead !== undefined ? K.NPCS[s.by].lead : -1) : s.v) : -1); return v >= 0 && G.way && !G.way.known(v) ? v : -1; };
+  F.hunt = () => goV(task());
+  F.tip = () => { if (!G.way || G.room) return ''; const v = G.way.at(); return v < 0 ? '' : '별돌 ' + G.way.n(v) + '/' + K.needS(v) + ' · ' + G.way.tip(v); };
   F.cmd = () => {
+    { const t = task(), v = goV(t); if (v >= 0) { const n = K.TOWNS[v].n; if (G.way.open(v)) { if (Math.hypot(K.TOWNS[v].x - G.x, K.TOWNS[v].z - G.z) < 170) return { t: '🎉 길이 열렸다! ' + ro(n) + ' 들어가자!', h: '안에서 누가 기다리고 있을까요?', a: 0, n: 1 }; } else if (G.way.at() === v) return { t: '🧱 길이 막혔다! 숨은 별돌을 찾아라!', h: '가까워지면 뜨거워요. 수풀과 바위 사이를 살펴봐요', a: G.way.n(v), n: K.needS(v) }; return { t: '🔍 ' + n + (n.endsWith('골') || n.endsWith('을') ? '을' : '를') + ' 찾아라!', h: '단서: ' + CLUE[v].slice(0, find.v === v ? find.n + 1 : 1).join(' · '), a: 0, n: 1 }; } }
     const t = task(), s = ME().story; if (!t) return null; const k = t.k, L = '다가가서 배틀하고, 약해지면 ✨ 링크!', c = (a, b) => ({ t: a, h: b, a: t.a, n: t.n });
     if (k === 'owl') return c('🦉 부엉 박사에게 다가가자!', '무언가 줄 것이 있대요');
     if (k === 'guard') return c('✨ 수호자에게 다가가자!', '무슨 일인지 이야기를 들어 줘요');
@@ -32,7 +38,8 @@ export function createFlow(Q, H) {
   /* 가까운 것 중 하나를 정해 두고, 사라질 때까지 계속 가리켜요 */
   const near = (L) => { const a = L.find((o) => o.id === stick); if (a) return a; let b = null; for (const o of L) if (!b || D(o.x, o.z) < D(b.x, b.z)) b = o; stick = b ? b.id : ''; return b; };
   F.goal = () => {
-    const t = task(), s = ME().story; if (!t) return null; const k = t.k;
+    const t = task(), s = ME().story; if (!t) return null; const k = t.k, hv = goV(t);
+    if (hv >= 0) return G.way.open(hv) && Math.hypot(K.TOWNS[hv].x - G.x, K.TOWNS[hv].z - G.z) < 170 ? { x: K.TOWNS[hv].x, z: K.TOWNS[hv].z, t: K.TOWNS[hv].n } : null;
     if (k === 'owl') return F.owl ? { x: F.owl.x, z: F.owl.z, t: '부엉 박사' } : null;
     if (k === 'guard') return G.gd ? { x: G.gd.x, z: G.gd.z, t: '수호자' } : null;
     if (k === 'meet' || k === 'rival') return at(s.by);
@@ -41,7 +48,7 @@ export function createFlow(Q, H) {
     if (k === 'go') return { x: K.TOWNS[s.v].x, z: K.TOWNS[s.v].z, t: K.TOWNS[s.v].n };
     if (CQ[k]) { const c = K.CAVES[CQ[k]]; return { x: c.x, z: c.z, t: Y.CAVE[CQ[k]].n }; }
     if (k === 'legend') return near(K.TYPES.filter((x, i) => ME().cvo[i] === 2).map((x) => ({ id: x, x: K.CAVES[x].x, z: K.CAVES[x].z, t: Y.CAVE[x].n })));
-    if (k === 'stop') return near(K.STOPS.map((p, i) => ({ id: 's' + i, x: p.x, z: p.z, t: '별똥 정거장', i })).filter((p) => p.x < 1500 && !(ME().stops[p.i] > 0)));
+    if (k === 'stop') return near(K.STOPS.map((p, i) => ({ id: 's' + i, x: p.x, z: p.z, t: '별똥 정거장', i })).filter((p) => p.x < 1500 && !(ME().stops[p.i] > 0) && !(K.townAt(p.x, p.z, 60) >= 0 && G.way && !G.way.known(K.townAt(p.x, p.z, 60)))));
     if (k === 'raid') return near(K.GATES.map((p, i) => ({ id: 'g' + i, x: p.x, z: p.z, t: '레이드 문', i })).filter((p) => p.x < 1500 && p.i !== K.LOBBY && G.gates && G.gates[p.i]));
     if (TN[k] || k === 'catch' || k === 'nice' || k === 'win') { const L = Object.keys(G.ents).map((i) => G.ents[i]).filter((e) => e.o && (!TN[k] || K.SP[e.s.s].type === k)).map((e) => ({ id: 'e' + e.s.i, x: e.x, z: e.z, t: '야생 케스몬' })); if (L.length) return near(L); if (TN[k] && K.zoneAt(G.x, G.z) !== k) { const c = K.CAVES[k]; return { x: c.x * .8, z: c.z * .8, t: TN[k] + ' 케스몬이 사는 곳' }; } }
     return null;
@@ -89,13 +96,14 @@ export function createFlow(Q, H) {
       if (s.claim) { if (F.owl) { if (!F.owl.t1 && D(F.owl.x, F.owl.z) < 3.8 && G.y - w3.floor(G.x, G.z) < 4) { running = 0; await F.give(); } else if (shown !== 'owl') { shown = 'owl'; F.pop(); } return; }
         await run(async () => { const A = cut(ch)[0]; if (!o.a) { o.a = 1; write(o); if (A.length) await Q.talk(A, ch); } await owlCome(ch); }); return; }
       /* 새 명령 */
-      const t = task(), k = ch + ':' + t.k + (t.k === 'badge' ? t.a : ''); if (k !== key) { key = k; d0 = 0; auto = ''; } if (shown !== k) { shown = k; F.pop(); Q.quest(); }
-      const g = F.goal(); if (!g) return; const d = D(g.x, g.z); d0 = Math.max(d0, d);
+      const t = task(), hv = goV(t), k = ch + ':' + t.k + (t.k === 'badge' ? t.a : '') + (hv < 0 ? '' : ':' + (G.way.open(hv) ? 'o' : G.way.at() === hv ? 'w' + G.way.n(hv) : 'f'));
+      if (hv >= 0) { if (find.v !== hv) find = { v: hv, t: 0, n: 0 }; if (G.way.at() !== hv) find.t += .2; const m = find.t > 130 ? 2 : find.t > 55 ? 1 : 0; if (m !== find.n) { find.n = m; X.toast('💡 새 단서! ' + CLUE[hv][m], 5200); SD.stop(); Q.quest(); } } if (k !== key) { key = k; d0 = 0; auto = ''; } if (shown !== k) { shown = k; F.pop(); Q.quest(); }
+      const g = F.goal() || (hv >= 0 ? { x: K.TOWNS[hv].x, z: K.TOWNS[hv].z } : null); if (!g) return; const d = D(g.x, g.z); d0 = Math.max(d0, d);
       /* 길에서 벌어지는 일 */
       if (t.k === 'guard' && c.mid && !o.g && (d < 70 || d < d0 * .55)) { o.g = 1; write(o); await run(() => scene(c.mid, ch)); return; }
       if (fl.way && o.w < fl.way.length && d0 > 80 && ['meet', 'rival', 'go', 'legend', 'lead', 'boss'].concat(Object.keys(CQ)).includes(t.k) && d < d0 * (1 - (o.w + 1) / (fl.way.length + 1)) && d > 12) { const L = fl.way[o.w++]; write(o); await run(() => scene(L, ch)); return; }
       /* 가까이 가면 저절로 말을 걸어요 (한 번 하고 나면 멀어졌다가 다시 올 때) */
-      if (auto && d > 11) auto = ''; const r = t.k === 'guard' ? 6.5 : 3.2; if (!auto && me && !G.mount && d < r) { auto = k; if (t.k === 'guard') H.guard(); else if ((t.k === 'meet' || t.k === 'rival') && G.npc[s.by].o) H.visit(s.by); }
+      if (auto && d > 11) auto = ''; const r = t.k === 'guard' ? 6.5 : 3.2; if (hv < 0 && !auto && me && !G.mount && d < r) { auto = k; if (t.k === 'guard') H.guard(); else if ((t.k === 'meet' || t.k === 'rival') && G.npc[s.by].o) H.visit(s.by); }
     } finally { running = 0; }
   };
   /* 연구소 안에서 마무리할 때 */

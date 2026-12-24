@@ -931,7 +931,9 @@ var REP=window.KSREP,MASC=REP.MASC,EVO_LV=REP.EVO_LV,LV_MAX=REP.LV_MAX,bondFor=R
 var WILD=window.KSWILD||{list:[],by:{}};
 function mascotOf(id){return MASC.find(function(x){return x.id===id})||(Object.prototype.hasOwnProperty.call(WILD.by,id)?WILD.by[id]:undefined)}
 function mascotSVG(m,st){if(!m)return "";if(st===undefined)st=m.id===masId()?myStage():0;return m.wild?WILD.svg(m,st):REP.svg(m,st)}
-function myStage(){return evoStage(btLv(myWallet()))}
+/* STARLIGHT GO 파트너: 레벨과 모습이 그대로 이어져요 */
+function goPet(w){var g=w&&w.go;return g&&g.pets&&g.pets.filter(function(p){return p.i===g.main&&p.s===w.mascot})[0]||null}
+function myStage(){var w=myWallet(),p=goPet(w);return p&&p.e!==undefined?p.e:evoStage(btLv(w))}
 function evoInfo(m,st){return m.wild?WILD.info(m,st):REP.info(m,st)}
 function masTone(m,t){return t+" "+m.cp}
 function masTopics(){return [
@@ -1044,7 +1046,7 @@ var FOODS=[
 var BOND_LV=20,BOND_GIFT=30,FULL_HOURS=10,FULL_BLOCK=80;
 var BOND_NAMES=["처음 만난 사이","아는 사이","친구","단짝","둘도 없는 사이","소울메이트","별빛 가족"];
 function evoLine(m,lv){
-  var st=evoStage(lv),nx=st<2?EVO_LV[st+1]:0;
+  var st=myStage(),nx=st<2?EVO_LV[st+1]:0;
   var dots=[0,1,2].map(function(i){return '<span class="evd'+(i<=st?" on":"")+'" title="'+(i<=st?esc(evoInfo(m,i).name):'???')+'">'+(i<=st?"★":"☆")+'</span>'}).join("");
   return '<div class="evl">'+dots+'<span>'+(nx?"언젠가 모습이 변할지도…?":"최종 진화 완료 ✨")+'</span></div>'}
 function petFull(w){return Math.max(0,(w.fed||0)-(Date.now()-(w.fedAt||0))/36e5*(100/FULL_HOURS))}
@@ -1057,7 +1059,7 @@ function drawShop(){
     var w=myWallet(),m=mascotOf(masId());
     if(!m){box.dataset.sig="";box.innerHTML='<div class="pet-info" style="grid-column:1/-1;text-align:center"><b>먼저 함께할 마스코트를 골라 주세요</b><div class="btns" style="justify-content:center;margin-top:10px"><button class="go" id="petPick">🐾 마스코트 고르기</button></div></div>'}
     else{
-      var bond=w.bond||0,lv=lvOfBond(bond),inLv=bond-bondFor(lv),need=lv<LV_MAX?bondFor(lv+1)-bondFor(lv):1,f=petFull(w),full=Math.round(f),blocked=f>=FULL_BLOCK;
+      var bond=w.bond||0,gp=goPet(w),bl=lvOfBond(bond),lv=btLv(w),useP=gp&&gp.lv>=bl,inLv=useP?gp.xp||0:bond-bondFor(lv),need=lv>=LV_MAX?1:useP?14+7*lv:bondFor(lv+1)-bondFor(lv),f=petFull(w),full=Math.round(f),blocked=f>=FULL_BLOCK;
       var nextGift=BOND_GIFT-(bond%BOND_GIFT);
       var keep=$("petAv"),eat=keep&&keep.classList.contains("eat");
       var html='<div class="pet-av'+(f<15?" hungry":"")+(eat?" eat":"")+'" id="petAv"><div class="pet-svg e'+myStage()+'">'+mascotSVG(m)+'</div><div class="pet-say" id="petSay">'+esc(S.petMsg||petSay(f,m))+'</div></div>'+
@@ -1080,6 +1082,7 @@ async function feedPet(id){
   if(needLogin())return;var m=mascotOf(masId()),x=FOODS.filter(function(f){return f.id===id})[0];if(!m||!x)return;
   try{
     var j=await Store.call("/api/mascot-feed",{food:id});
+    if(j.pet){var w0=myWallet(),k0=goPet(w0);if(k0){if(j.pet.lv>k0.lv)toast("🎉 레벨 업! Lv."+j.pet.lv+" · STARLIGHT GO에서도 똑같이 올랐어요");k0.lv=j.pet.lv;k0.xp=j.pet.xp}}
     S.petMsg=j.gift?(j.kind==="milestone"?"🎁 호감도가 쌓여서 선물이에요! 스타더스트 +"+j.gift:"🎁 앗, 행운의 선물! 스타더스트 +"+j.gift):masTone(m,"냠냠, "+x.n+" 맛있어요");
     drawShop();var a=$("petAv");if(a){a.classList.add("eat");setTimeout(function(){a&&a.classList.remove("eat")},1500);
       for(var i=0;i<3;i++){var s=document.createElement("span");s.className="pet-fl";s.textContent=(j.gift&&i===1)?"🎁":x.e;s.style.left=(30+i*22)+"%";s.style.animationDelay=(i*.15)+"s";a.appendChild(s)}}
@@ -1140,7 +1143,7 @@ document.addEventListener("click",function(e){
 var BT_TY={fire:["🔥","불꽃"],water:["💧","물"],grass:["🌿","풀"],elec:["⚡","번개"],star:["⭐","별"]};
 var BA={on:false,busy:false,ops:null,left:null,daily:5,load:0};
 function btTy(t){var x=BT_TY[t]||BT_TY.star;return '<span class="bt-ty ty-'+t+'">'+x[0]+" "+x[1]+'</span>'}
-function btLv(w){return lvOfBond(w.bond)}
+function btLv(w){var p=goPet(w);return Math.max(lvOfBond(w.bond),p?p.lv:1)}
 function btHpBar(f,hp){var p=Math.max(0,Math.round(hp/f.max*100));return '<div class="bt-hp'+(p<25?" low":p<50?" mid":"")+'"><i style="width:'+p+'%"></i></div><div class="bt-hn">HP '+Math.max(0,hp)+' / '+f.max+'</div>'}
 async function btOpponents(){
   if(!S.uid||BA.load&&Date.now()-BA.load<8000)return;BA.load=Date.now();
@@ -1156,7 +1159,7 @@ function drawBattle(){
   var left=BA.left==null?"…":BA.left;
   var bossHtml=(BA.bosses||[]).map(function(b){var bm=mascotOf(b.mid);return '<button class="bt-boss'+(b.done?" done":"")+'" data-btb="'+esc(b.id)+'"><span class="sv">'+(bm?mascotSVG(bm,evoStage(b.lv||1)):"")+'</span><b>'+esc(b.name)+'</b>'+btTy(b.type)+'<small>추천 Lv.'+b.lv+'</small><small>'+(b.done?"✅ 오늘 보상 받음":'<i class=ci></i> +'+b.reward)+'</small></button>'}).join("")||'<span class="note">불러오는 중…</span>';
   var ops=(BA.ops||[]).map(function(o){var om=mascotOf(o.mascot);return '<button class="bt-op" data-btp="'+esc(o.id)+'"><span class="sv">'+(om?mascotSVG(om,evoStage(o.lv||1)):"")+'</span><span><b>'+esc(o.name)+'</b><small>Lv.'+o.lv+' · '+(om?om.name:"")+' · 승 '+o.win+'</small></span></button>'}).join("");
-  box.innerHTML='<div class="bt-lobby"><div class="bt-me"><div class="sv">'+mascotSVG(m)+'</div><b>'+esc(evoInfo(m,myStage()).name)+'</b>'+btTy(ty)+'<div>Lv.'+btLv(w)+' <small style="color:var(--muted)">(호감도로 올라요)</small></div><div style="font-size:13px">🏆 '+(w.bw||0)+'승 · '+(w.bl||0)+'패</div></div>'+
+  box.innerHTML='<div class="bt-lobby"><div class="bt-me"><div class="sv">'+mascotSVG(m)+'</div><b>'+esc(evoInfo(m,myStage()).name)+'</b>'+btTy(ty)+'<div>Lv.'+btLv(w)+' <small style="color:var(--muted)">(STARLIGHT GO 파트너 레벨)</small></div><div style="font-size:13px">🏆 '+(w.bw||0)+'승 · '+(w.bl||0)+'패</div></div>'+
    '<div><div class="shop-note" style="margin:0 0 6px">🎁 오늘 보상을 받을 수 있는 승리 <b>'+left+'</b> / '+BA.daily+'번 · 이기면 호감도도 +1!</div>'+
    '<div class="bt-h3">🤖 AI와 대결</div><div class="bt-row">'+
    '<button class="bt-lv" data-btl="easy"><b>쉬움</b><small>Lv −3</small><small><i class=ci></i> +8</small></button>'+
@@ -1513,7 +1516,7 @@ function masAct(a){
 function evoRow(m,hl){
   return '<div class="evrow">'+[0,1,2].map(function(i){var f=evoInfo(m,i),hid=i>Math.max(0,hl);return '<div class="evc'+(i===hl?" on":"")+(hid?" hid":"")+'">'+mascotSVG(m,i)+'<b>'+(hid?"???":esc(f.name))+'</b><small>'+(hid?"아직 비밀!":i===hl?"지금 모습":i?esc(f.kind):"처음 모습")+'</small></div>'}).join('<i class="eva">▶</i>')+'</div>'}
 function masInfo(){
-  var m=mascotOf(masId());if(!m)return;var lv=btLv(myWallet()),st=evoStage(lv);
+  var m=mascotOf(masId());if(!m)return;var lv=btLv(myWallet()),st=myStage();
   dialog('<h3>🐾 '+esc(evoInfo(m,st).name)+'</h3><div class="note">다른 친구들은 STARLIGHT GO 게임에서 만날 수 있어요. 호감도를 쌓다 보면 깜짝 놀랄 일이 생길지도…?</div>'+evoRow(m,st)+'<div class="mpv">'+esc(evoInfo(m,st).trait)+'</div><div class="btns"><a class="go" href="go/" target="_blank" rel="noopener" style="text-decoration:none">🌟 별빛 탐험에서 새 친구 찾기</a><button class="ghost" id="mcX">닫기</button></div>');
   $("dlgBox").style.maxWidth="640px";$("mcX").onclick=closeDlg;
 }

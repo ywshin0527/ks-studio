@@ -134,7 +134,12 @@ const BT = new Map();
 setInterval(() => { const t = now(); for (const [k, b] of BT) if (t - b.t > 15 * 60000) BT.delete(k); }, 60000).unref();
 // 레벨은 올릴수록 더 많은 호감도가 필요해요: Lv.n→n+1 에 20+3(n-1). Lv.15에서 1진화, Lv.45에서 2진화
 const LV_MAX = 50, bondFor = (lv) => 20 * (lv - 1) + 3 * (lv - 1) * (lv - 2) / 2;
-const btLevel = (w) => { const b = (w && w.bond) || 0; let l = 1; while (l < LV_MAX && b >= bondFor(l + 1)) l++; return l; };
+const bondLv = (w) => { const b = (w && w.bond) || 0; let l = 1; while (l < LV_MAX && b >= bondFor(l + 1)) l++; return l; };
+// 마스코트 레벨 = STARLIGHT GO 파트너 레벨. (게임을 아직 안 했으면 호감도 레벨)
+const goPet = (w) => { const g = w && w.go; return (g && Array.isArray(g.pets) && g.pets.find((p) => p.i === g.main && p.s === w.mascot)) || null; };
+const btLevel = (w) => { const p = goPet(w); return Math.min(LV_MAX, Math.max(bondLv(w), p ? p.lv : 1)); };
+const liftPet = (w) => { const p = goPet(w), l = bondLv(w); if (p && p.lv < l) { p.lv = l; p.xp = 0; } }; // 홈에서 더 키워 둔 레벨은 게임 파트너에게 그대로 옮겨요
+function feedPet(w, n) { const p = goPet(w); if (!p || p.lv >= LV_MAX) return; p.xp += Math.max(1, Math.round(n * GOC.petNeed(p.lv) / (20 + 3 * (p.lv - 1)))); while (p.lv < LV_MAX && p.xp >= GOC.petNeed(p.lv)) { p.xp -= GOC.petNeed(p.lv); p.lv++; } if (p.lv >= LV_MAX) p.xp = 0; }
 function btFighter(mid, lv, name) {
   const b = BT_BASE[mid], k = (1 + 0.04 * (Math.min(lv, 25) - 1)) * (lv >= 45 ? 1.25 : lv >= 15 ? 1.1 : 1); // 진화 보너스
   const max = Math.round(b[0] * k);
@@ -523,7 +528,7 @@ async function route(req, method, path, q, body, u, ip) {
   if (path.startsWith('/api/go/')) { // STARLIGHT GO
     need(); const act = path.slice(8); if ((method === 'GET') !== (act === 'me')) throw bad('없는 주소예요', 404);
     if (!limit(hits, 'go|' + u, 400, 60000)) throw bad('조금만 천천히 해 주세요', 429);
-    return ok(GO.call(u, act, body));
+    const gw = wallet(u); liftPet(gw); const gr = GO.call(u, act, body); liftPet(gw); return ok(gr);
   }
   if (method === 'POST' && path === '/api/mascot-feed') {
     need(); if (!limit(hits, 'feed|' + u, 20, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);
@@ -532,13 +537,13 @@ async function route(req, method, path, q, body, u, ip) {
     const cur = fullness(w); if (cur >= FULL_BLOCK) throw bad('배불러서 지금은 못 먹어요. 조금 있다가 줘요');
     if (w.coins < f.cost) throw bad('스타더스트가 모자라요');
     w.coins -= f.cost; w.fed = Math.min(100, cur + f.full); w.fedAt = now();
-    const before = w.bond || 0; w.bond = Math.min(before + f.bond, 99999);
+    const before = w.bond || 0; liftPet(w); w.bond = Math.min(before + f.bond, 99999); feedPet(w, f.bond); liftPet(w);
     let gift = 0, kind = '';
     if (Math.floor(w.bond / BOND_GIFT_EVERY) > Math.floor(before / BOND_GIFT_EVERY)) { gift = 20 + 10 * Math.min(Math.floor(w.bond / BOND_GIFT_EVERY), 8); kind = 'milestone'; }
     else if (Math.random() < f.gift) { gift = Math.max(1, Math.round(f.cost * (0.5 + Math.random()))); kind = 'lucky'; }
     if (gift) { w.coins += gift; w.gifts = (w.gifts || 0) + 1; }
     await put('wallets', u, w);
-    return ok({ bond: w.bond, full: Math.round(w.fed), gift, kind, coins: w.coins });
+    return ok({ bond: w.bond, lv: btLevel(w), pet: goPet(w), full: Math.round(w.fed), gift, kind, coins: w.coins });
   }
   if (method === 'POST' && path === '/api/mascot-love') {
     need(); if (!limit(hits, 'love|' + u, 40, 60000)) throw bad('잠시 후에 다시 해 주세요', 429);

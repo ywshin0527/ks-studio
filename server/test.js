@@ -242,6 +242,17 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     const add = (s, i) => g.pets.push({ i, s, lv: 5, xp: 0, sz: 1, sh: 0, e: 0, f: 0 }); add('hwaryang', 'x1'); add('sutkong', 'x2'); add('wandu' in K.SP ? 'wandu' : 'ssokssak', 'x3'); add('goraeun', 'big'); assert.strictEqual(me().home.in.length, 2); c.call('a', 'home', { k: 'bring', i: ['x3'] }); assert.deepStrictEqual(me().home.in, ['x3']);
     assert.throws(() => c.call('a', 'home', { k: 'bring', i: ['x1', 'x2', 'x3'] }), /두 명/); assert.throws(() => c.call('a', 'home', { k: 'bring', i: ['big'] }), /작은/); c.call('a', 'home', { k: 'bring', i: [] }); assert.deepStrictEqual(me().home.in, []);
   });
+  await t('GO 막힌 길: 별돌을 다 찾아야 마을이 열리고, 대장은 뒤로 갈수록 세져요', async () => {
+    const W = {}; let n = 0; const c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 0, mascot: 'bulbul' }), save() {}, now: () => 1e12, rid: () => 'w' + ++n, bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 }), g = c.G('a'), at = (x, z) => c.call('a', 'sync', { x, z }), me = () => { const j = c.call('a', 'me', {}); return j.me || j; };
+    for (const v of [0, 3, 9]) { const w = K.TOWNS[v], P = K.stonesOf(v); assert.strictEqual(P.length, K.needS(v)); P.forEach((p) => assert.ok(Math.hypot(p.x - w.x, p.z - w.z) > K.WALL + 8)); assert.strictEqual(at(w.x, w.z).town, undefined); assert.strictEqual(me().wl[v], 0); assert.throws(() => c.call('a', 'town', { k: 'stone', v, i: 0 }), /가까이/); assert.throws(() => c.call('a', 'town', { k: 'stone', v, i: 9 }), /없는/);
+      P.forEach((p, i) => { at(p.x, p.z); const r = c.call('a', 'town', { k: 'stone', v, i }); assert.strictEqual(r.n, i + 1); assert.strictEqual(c.call('a', 'town', { k: 'stone', v, i }).n, i + 1); assert.strictEqual(r.open, i + 1 === P.length ? 1 : 0); }); assert.strictEqual(at(w.x, w.z).town, v); }
+    assert.strictEqual(at(K.TOWNS[10].x, K.TOWNS[10].z).town, undefined); for (let i = 0; i < 10; i++) g.bg[i] = 1; assert.strictEqual(at(K.TOWNS[10].x, K.TOWNS[10].z).town, 10);
+    const L = K.NPCS.filter((x) => x.lead !== undefined).sort((a, b) => a.lead - b.lead); L.forEach((x, i) => { assert.ok(K.npcLv(x, 5) >= x.lv); if (i) assert.ok(K.npcLv(x, 20) >= K.npcLv(L[i - 1], 20) && x.lv > L[i - 1].lv && K.TOUGH[i][0] >= K.TOUGH[i - 1][0]); });
+  });
+  await t('마스코트 레벨 = STARLIGHT GO 파트너 레벨 (홈 먹이도 같은 레벨이 올라요)', async () => {
+    const tk = await join('lvsame'); const w = C.wallets.lvsame; w.mascot = 'bulbul'; w.coins = 500; await go('me', null, tk); const p = w.go.pets.find((x) => x.i === w.go.main); p.lv = 23; p.xp = 0; w.bond = 0;
+    const r = (await call('POST', '/api/mascot-feed', { food: 'candy' }, tk)).j; assert.strictEqual(r.lv, 23); assert.ok(r.pet.xp > 0); w.bond = 99999; assert.strictEqual((await go('me', null, tk)).j.me.pets.find((x) => x.i === w.go.main).lv, 50);
+  });
   await t('GO 보주 기술: 같은 속성만 장착, 턴 모으기, 45가지 이름, 이야기 선물은 내 친구 속성', async () => {
     const W = {}; let n = 0; const c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 0, mascot: 'bulbul' }), save() {}, now: () => 1e12, rid: () => 'o' + ++n, bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 }), g = c.G('a'), p = g.pets[0];
     const names = Object.keys(K.ORBSK).flatMap((k) => [0, 1, 2, 3, 4].map((r) => { const o = { k, r }; assert.ok(K.orbSay(o), k + r); return K.orbMove(o).n; })); assert.strictEqual(new Set(names).size, 45); assert.strictEqual(K.orbMove({ k: 'fire', r: 4 }).n, '불꽃놀이'); assert.strictEqual(K.orbMove({ k: 'star', r: 4 }).n, '별빛 광선');
