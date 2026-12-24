@@ -2,7 +2,7 @@
    규칙과 결과는 모두 서버(server/gocore.js)가 정하고, 이 파일은 화면과 조작만 맡아요. */
 import { T, pet, trainer, HAIR, FIT } from './model.js';
 import { createWorld } from './world.js?v=4';
-import { createTowns } from './town.js?v=3';
+import { createTowns } from './town.js?v=5';
 import { createXmas } from './xmas.js?v=1';
 import { createFun, dayDlg } from './fun.js';
 import { openCave } from './cave.js';
