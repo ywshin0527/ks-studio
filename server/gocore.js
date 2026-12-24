@@ -20,12 +20,24 @@ add('water', 'binghaon:4:0:5:f simhaewang:4:0:3.2:g sudallae:0:2:.7 meokmul:0:1:
 add('grass', 'supdeung:4:0:3.4:g ipsaeyong:4:0:3.6:f daerong:3:1:1.4 ttalgi:0:1:.5 bamtol:0:1:.5 dalpaeng:1:1:.7 wandu:1:0:.7 haebara:0:1:.9');
 add('elec', 'beongaegirin:4:0:3.2:g gigyeryong:4:0:3.6:f deuroni:1:1:.7 robomeong:0:2:.7 jjiritjang:1:1:1 sinhodeung:0:0:.9 chalkak:0:1:.6 beongaeyang:3:1:1.8:g');
 add('star', 'ujuham:1:1:.6 orora:3:1:1.9:g morae:2:0:.9 kkummeok:0:2:.7');
+/* 새 전설 15마리 */
+add('fire', 'samyeomgyeon:4:0:3:g hongryeonjak:4:0:3.4:f yongamsang:4:0:4:g');
+add('water', 'cheongparyong:4:0:5.6:f seolpungho:4:0:3:g haesinma:4:0:3.2:g');
+add('grass', 'gumihwa:4:0:3:g samrimryong:4:0:3.6:g bichwisaja:4:0:3.2:f');
+add('elec', 'noerangwang:4:0:3.1:f cheolgapsang:4:0:4:g cheonroejo:4:0:3.4:f');
+add('star', 'heukseongryong:4:0:3.8:f eunhasaja:4:0:3.3:f seongharyong:4:0:5.6:f');
+/* 신화 30마리: 전설 다음 등급. 동굴에서 아주 가끔, 그 속성 전설을 다 만나면 꼭 만나요 */
+add('fire', 'hwangyeomje:5:0:5.2:f jeokcheonryong:5:0:7:f yeomraho:5:0:4.6:g taeyangma:5:0:5:f hwasangui:5:0:5.6:g geophwagumi:5:0:4.4:g');
+add('water', 'haecheongyeong:5:0:8:f bingcheonryong:5:0:5.8:f simyeonsa:5:0:7:s hyeonmuje:5:0:5.6:s seolryeongrok:5:0:5:g haeilsang:5:0:6:g');
+add('grass', 'segyerok:5:0:6:g cheongrimryong:5:0:7.4:f baekhwajo:5:0:5:f mongnyeonho:5:0:4.6:g daejiung:5:0:6.4:g dokwangsa:5:0:6:g');
+add('elec', 'noesinryong:5:0:6.2:f jaseongho:5:0:4.8:g cheonduma:5:0:5:f seomgwangrang:5:0:4.8:g cheorikjo:5:0:6:f noeunkyeong:5:0:7.6:f');
+add('star', 'taechoryong:5:0:7:f eunhagyeong:5:0:8.4:f wolsinrang:5:0:4.8:g siganggwi:5:0:5.8:g chilsaekjo:5:0:5.2:f ilsiksaja:5:0:5.2:f');
 /* 크리스마스 12종과 전설 하나. 이벤트 기간에만 들판에 나와요 (WILD_IDS에는 안 넣어요) */
 const XMAS_IDS = [], xadd = (type, row) => { const o = new Set(Object.keys(SP)); add(type, row); Object.keys(SP).forEach((id) => { if (!o.has(id)) { SP[id].xm = 1; XMAS_IDS.push(id); } }); };
 xadd('fire', 'santaguri:2:1:1 jinjeokung:0:1:.7 yangmalnyang:1:1:.7'); xadd('water', 'nunmungi:0:2:.9 nunsongyeou:3:1:1.8:g'); xadd('grass', 'trikong:0:2:1 poinryong:2:1:1.2'); xadd('elec', 'banjjakseum:0:1:.6 ttallangi:1:1:.8'); xadd('star', 'rudolkong:1:2:1.1:g seonmulkong:1:1:.8 jipangkaen:0:0:.8 seongyarok:4:0:3.2:f');
 Object.keys(REPS).forEach((id) => { SP[id] = { id, type: REPS[id], rar: 2, evo: 2, h: .95, ride: '', rep: true }; });
 const SECRET = ['bamgeurim', 'cheonmaru'], WILD_IDS = Object.keys(SP).filter((id) => !SP[id].rep && !SP[id].xm);
-const RAR = ['일반', '고급', '희귀', '영웅', '전설'], RCOL = ['#94a3b8', '#4ade80', '#38bdf8', '#c084fc', '#fbbf24'];
+const RAR = ['일반', '고급', '희귀', '영웅', '전설', '신화'], RCOL = ['#94a3b8', '#4ade80', '#38bdf8', '#c084fc', '#fbbf24', '#ff4f8b'];
 const TYPES = ['fire', 'water', 'grass', 'elec', 'star'];
 const ADV = { fire: ['grass'], grass: ['water', 'elec'], water: ['fire'], elec: ['water'], star: ['star'] };
 const eff = (a, d) => (ADV[a].includes(d) ? 1.6 : a !== d && ADV[d].includes(a) ? 0.62 : 1);
@@ -126,7 +138,7 @@ const STAMP = [15, 20, 25, 30, 35, 45, 80];
 /* 칭호: [이름, 그림, 어떻게, 조건] */
 const BADGES = {
   first: ['새내기 탐험가', '🌱', '첫 친구 사귀기', (m) => Object.keys(m.dex).length > 1], ten: ['친구 부자', '🎈', '도감 20종', (m) => Object.keys(m.dex).length >= 20], fifty: ['도감 박사', '📖', '도감 60종', (m) => Object.keys(m.dex).length >= 60], all: ['별빛 도감왕', '🏅', '도감 100종', (m) => Object.keys(m.dex).length >= 100],
-  shiny: ['색다른 눈', '🌈', '색다른 친구 만나기', (m) => m.pets.some((p) => p.sh)], leg1: ['전설을 만난 자', '🐉', '전설과 친구 되기', (m) => m.pets.some((p) => SP[p.s].rar === 4 && !SP[p.s].rep)], leg5: ['전설의 벗', '👑', '전설 5종', (m) => Object.keys(m.dex).filter((s) => SP[s] && SP[s].rar === 4 && !SP[s].rep).length >= 5],
+  shiny: ['색다른 눈', '🌈', '색다른 친구 만나기', (m) => m.pets.some((p) => p.sh)], leg1: ['전설을 만난 자', '🐉', '전설과 친구 되기', (m) => m.pets.some((p) => SP[p.s].rar >= 4 && !SP[p.s].rep)], myth1: ['신화를 만난 자', '🌌', '신화와 친구 되기', (m) => m.pets.some((p) => SP[p.s].rar === 5)], leg5: ['전설의 벗', '👑', '전설 5종', (m) => Object.keys(m.dex).filter((s) => SP[s] && SP[s].rar === 4 && !SP[s].rep).length >= 5],
   cave: ['동굴 탐험왕', '🕳️', '동굴 다섯 곳 모두 성공', (m) => TYPES.every((t) => m.cv[t])], max: ['만렙!', '💯', '친구 한 명 50레벨', (m) => m.pets.some((p) => p.lv >= LV)], evo: ['진화 전문가', '🦋', '끝까지 진화한 친구 5명', (m) => m.pets.filter((p) => SP[p.s].evo && stageOf(p.s, p.lv) === SP[p.s].evo).length >= 5],
   love: ['단짝', '💞', '친밀도 하트 5개', (m) => m.pets.some((p) => p.f >= 100)], win: ['배틀 챔피언', '🏆', '배틀 50번 이기기', (m) => m.win >= 50], fish: ['낚시왕', '🎣', '30번 낚기', (m) => m.fun.t.fish >= 30], dig: ['보물 사냥꾼', '💰', '보물 30개', (m) => m.fun.t.dig >= 30], race: ['별똥별 발', '💫', '별고리 45초 안에', (m) => m.fun.t.best > 0 && m.fun.t.best <= 45], hero: ['별빛 영웅', '🌟', '큰별 되돌리기', (m) => m.story.end || m.story.ch > 6], end: ['전설의 탐험가', '✨', '2부 끝까지', (m) => m.story.end || m.story.ch > 12],
   town5: ['마을의 벗', '🏘️', '가까운 마을 빛씨 5개', (m) => [0, 1, 2, 3, 4].every((v) => m.bg.includes(v))], town10: ['꽉 찬 여행 등불', '🏮', '빛씨 10개', (m) => m.bg.length >= 10], champ: ['별빛 길잡이', '🏮', '축제에서 하루에게 이기기', (m) => m.top],
@@ -247,6 +259,51 @@ wandu|삼 형제 한꺼번에|multi|cheer
 haebara|해바라기 씨 햇살|seed|spark
 beongaegirin|번개 발자국|zap|swift
 gigyeryong|수수께끼 엔진 최대|pierce|pure
+samyeomgyeon|세 머리 지옥불 합창|multi|rage
+hongryeonjak|천 송이 불꽃 부채|burn|swift
+yongamsang|화산 엄니 돌격|crit|tough
+cheongparyong|하늘 폭포 거스르기|down|swift
+seolpungho|만년설 엄니|ice|rage
+haesinma|바다 끝 질주|crit|swift
+gumihwa|아홉 꽃잎 춤|multi|regen
+samrimryong|세 갈래 덩굴 숨결|drain|tough
+bichwisaja|숲의 왕 포효|dizzy|pure
+noerangwang|폭풍 부르는 울음|zap|rage
+cheolgapsang|천 톤 철갑 전진|pierce|shell
+cheonroejo|하늘 가르기|crit|spark
+heukseongryong|별 삼키는 두 숨결|drain|thorn
+eunhasaja|은하 갈기 폭발|pierce|rage
+seongharyong|별의 강 흘리기|heal|pure
+hwangyeomje|태양 낳는 날갯짓|burn|pure
+jeokcheonryong|붉은 하늘 무너뜨리기|down|rage
+yeomraho|심판의 불 엄니|crit|keen
+taeyangma|해를 끄는 질주|burn|swift
+hwasangui|대륙 만드는 분화|burn|shell
+geophwagumi|아홉 겁의 불꽃|multi|touch
+haecheongyeong|바다를 하늘로|down|regen
+bingcheonryong|세 겨울의 숨결|ice|pure
+simyeonsa|끝없는 심연 감기|drain|thorn
+hyeonmuje|북쪽 바다의 방패|wall|shell
+seolryeongrok|별눈 천만 송이|ice|cheer
+haeilsang|천 겹 해일 돌진|crit|tough
+segyerok|온 숲의 심장 소리|heal|regen
+cheongrimryong|산맥 일으키기|pierce|tough
+baekhwajo|백 송이 꽃보라|multi|cheer
+mongnyeonho|목련 천둥|dizzy|swift
+daejiung|대지 뒤집기|crit|tough
+dokwangsa|천 년 덩굴 감옥|sleep|thorn
+noesinryong|첫 번째 천둥|zap|rage
+jaseongho|별 끌어당기기|down|keen
+cheonduma|소리보다 빠른 발굽|quick|swift
+seomgwangrang|번쩍 우르릉 쾅|multi|spark
+cheorikjo|강철 깃 천 개|pierce|shell
+noeunkyeong|하늘 가득 뇌우|zap|regen
+taechoryong|시간이 태어난 숨결|pierce|pure
+eunhagyeong|은하수 대헤엄|heal|regen
+wolsinrang|초승달 베기|crit|swift
+siganggwi|시곗바늘 되돌리기|wall|regen
+chilsaekjo|일곱 빛깔 하늘길|multi|cheer
+ilsiksaja|한낮의 별밤|dizzy|rage
 deuroni|잘못 온 택배 투하|dizzy|swift
 robomeong|꼬리 충전 배터리|up|spark
 jjiritjang|간지럼 전깃불|zap|touch
@@ -313,6 +370,8 @@ const CAVES = {}; TYPES.forEach((t, k) => { CAVES[t] = Object.assign(pol(k, 212,
 const croom = (t) => { const c = CAVES[t]; return [[0, 0, 12], [9, -37, 13], [-9, -76, 13], [7, -121, 17], [0, -170, 19]].map(([x, z, r]) => [c.X + x * c.m, z, r]); };
 const cgems = (t) => { const R = croom(t), m = CAVES[t].m; return [[R[0][0] - 8.5 * m, -4], [R[0][0] + 7.5 * m, 5.5], [R[0][0] + 6 * m, -8]]; };
 const CGUARD = { fire: 'sutkong', water: 'mulbeomi', grass: 'bawigom', elec: 'robokong', star: 'yuryeong' };
+const mythsOf = (t) => Object.keys(SP).filter((s) => SP[s].type === t && SP[s].rar === 5);
+const MYTHP = .12; // 전설을 다 만나기 전, 동굴에서 신화를 만날 확률 (하루에 한 번 정해져요)
 const legendsOf = (t) => Object.keys(SP).filter((s) => SP[s].type === t && SP[s].rar === 4 && !SP[s].xm);
 /* ───── 우리 집 ───── */
 const HOME = { X: 7000, r: 21, h: 1.6, pond: { x: 13, z: 7, r: 5 } }, FURN = { flower: ['꽃밭', 15], bush: ['동글 덤불', 12], tree: ['사과나무', 30], sakura: ['벚나무', 45], bench: ['나무 벤치', 25], lamp: ['별빛 가로등', 40], mat: ['소풍 돗자리', 30], fire: ['모닥불', 50], tent: ['별 텐트', 90], pond: ['작은 연못', 110], swing: ['그네', 120], slide: ['무지개 미끄럼틀', 160], fount: ['별 분수', 260], statue: ['큰별 동상', 400], /* 뒤의 1은 집 안에 놓는 물건 */ plant: ['초록 화분', 15, 1], bear: ['곰 인형', 35, 1], bean: ['말랑 방석', 25, 1], stand: ['포근한 등', 30, 1], rug: ['별 깔개', 40, 1], aqua: ['꼬마 어항', 80, 1], piano: ['작은 피아노', 150, 1], /* 뒤의 숫자는 눈꽃 사탕 값: 산타에게서만 살 수 있어요 */ xtree: ['크리스마스트리', 0, 0, 8], xman: ['마당 눈사람', 0, 0, 5], xgift: ['선물 산더미', 0, 0, 6], xfire: ['양말 벽난로', 0, 1, 10] }, SKIN = 20;
@@ -330,7 +389,7 @@ const AR = { x: 10, z0: 6.6, z1: 15, b: 3.4 };
 function inAtk(o, x, z) { return o.k === 'wave' || o.sh.some((s) => { if (s.r) return Math.hypot(x - s.x, z - s.z) < s.r + .25; const a = x - s.x, b = z - s.z, d = a * s.dx + b * s.dz; return d > 0 && d < s.l && Math.abs(a * s.dz - b * s.dx) < s.w + .25; }); }
 function stats(p, orb) {
   const d = SP[p.s]; let h = 0; for (const c of p.s) h += c.charCodeAt(0);
-  const b = ARCH[h % 4], k = [.94, .99, 1.05, 1.12, 1.2][d.rar] * (1 + .045 * (p.lv - 1)) * [1, 1.12, 1.26][stageOf(p.s, p.lv)] * (d.evo ? 1 : 1.08), z = Math.sqrt(p.sz || 1), o = (t) => (orb && orb.k === t ? 1 + ORBV[orb.r] / 100 : 1);
+  const b = ARCH[h % 4], k = [.94, .99, 1.05, 1.12, 1.2, 1.3][d.rar] * (1 + .045 * (p.lv - 1)) * [1, 1.12, 1.26][stageOf(p.s, p.lv)] * (d.evo ? 1 : 1.08), z = Math.sqrt(p.sz || 1), o = (t) => (orb && orb.k === t ? 1 + ORBV[orb.r] / 100 : 1);
   return { hp: Math.round(b[0] * k * z * o('hp')), atk: b[1] * k * o('atk'), def: b[2] * k * z * o('def'), spd: b[3] * k / z * o('spd') };
 }
 /* ───── 이야기 임무 (대사는 go/story.js) ───── */
@@ -357,7 +416,7 @@ const STORY = [
   { m: [['badge', 10], ['go', 1], ['boss', 1]], by: 27, v: 10, zone: 'star', coins: 250, orb: 3 },
   { m: [['meet', 1], ['top', 1]], by: 28, v: 10, zone: 'star', coins: 500, orb: 4 },
 ];
-const SEAK = ['haerong', 'penggeuri', 'sudallae', 'meokmul', 'ppangbok'], WEIGHT = [100, 42, 14, 3.6, 0], RATE = [.44, .33, .21, .12, .06];
+const SEAK = ['haerong', 'penggeuri', 'sudallae', 'meokmul', 'ppangbok'], WEIGHT = [100, 42, 14, 3.6, 0, 0], RATE = [.44, .33, .21, .12, .06, .04];
 const SLOT = 10 * 60000;
 
 /* ═════ 진행 (서버와 미리보기에서만 켜요) ═════
@@ -382,7 +441,7 @@ function create(env) {
     g.pets.forEach((p) => { if (p.e === undefined) { const e = SP[p.s].evo; p.e = e === 2 ? (p.lv >= 32 ? 2 : p.lv >= 15 ? 1 : 0) : e === 1 && p.lv >= 20 ? 1 : 0; } if (p.f === undefined) p.f = 0; if (p.lv > LV) p.lv = LV; if (p.lv >= LV) p.xp = 0; });
     g.fun = g.fun || { d: 0, t: { fish: 0, dig: 0, shoot: 0, best: 0 }, sn: 0, sd: 0 }; if (g.fun.d !== day()) Object.assign(g.fun, { d: day(), c: {}, got: [], dug: [], isl: [], fish: 0, shoot: 0, race: 0 });
     g.buf = g.buf || {}; g.co = g.co || {}; g.bg = g.bg || {}; g.tv = g.tv || {}; g.sk = g.sk || {}; g.med = g.med || {}; g.csd = g.csd || {}; { const q = g.xm = g.xm || { c: 0, hat: 0, days: 0, gd: 0, d: 0, got: [], bell: 0 }; if (q.d !== day()) { q.d = day(); q.got = []; } } if (g.cs && g.cs.d !== day()) g.cs = null;
-    g.cv = g.cv || {}; g.cvd = g.cvd || {}; g.home = g.home || { it: [], own: { mat: 1, flower: 2, fire: 1 }, d: 0, pat: {} };
+    g.cv = g.cv || {}; g.cvd = g.cvd || {}; g.co = { fire: 1, water: 1, grass: 1, elec: 1, star: 1 }; /* 동굴은 처음부터 모두 열려 있어요 */ g.home = g.home || { it: [], own: { mat: 1, flower: 2, fire: 1 }, d: 0, pat: {} };
     g.team = g.team.filter((i) => g.pets.some((p) => p.i === i)); if (!g.team.length && g.pets.length) g.team = g.pets.slice(0, 3).map((p) => p.i);
     if (!g.pets.some((p) => p.i === g.main)) g.main = g.team[0] || '';
     const cap = ARMS[g.arm].en; if (g.en < cap) { const n = Math.floor((now() - g.enT) / 60000); if (n > 0) { g.en = Math.min(cap, g.en + n); g.enT += n * 60000; } } else g.enT = now();
@@ -418,11 +477,13 @@ function create(env) {
   const freeze = (u) => { const b = L(u).b && battles.get(L(u).b); if (b && !b.over) throw bad('배틀 중에는 할 수 없어요', 409); };
 
   /* ── 전설의 동굴 ── */
-  /* 입구는 처음에 바위로 막혀 있어요. 그 지역의 별 조각을 찾으면(1~5장) 금이 가고, 파트너와 부수면 열려요 */
-  const caveReady = (g, t) => g.st.ch > TYPES.indexOf(t) + 1;
+  /* 예전에는 바위가 동굴을 막았어요. 지금은 처음부터 열려 있고, smash 는 옛날 화면을 위해 남겨 둬요 */
+  const caveReady = () => true;
   const song = () => [0, 1, 2, 3, 4].map(() => int(0, 3));
-  function legendFor(g, t) { const L0 = legendsOf(t).filter((s) => s !== 'kkamanghol' || g.st.ch > 6), n = L0.filter((s) => !g.dex[s]); return n.length ? n[0] : L0[(day() + (g.cv[t] || 0)) % L0.length]; }
-  function caveJoin(r, u) { if (!r.pl[u] && Object.keys(r.pl).length >= 4) throw bad('동굴은 4명까지 들어갈 수 있어요', 409); caveLeave(u); const g = G(u); r.pl[u] = { x: CAVES[r.c].X, z: 6, ry: 3.14, m: 0, done: 0, lg: legendFor(g, r.c) }; r.t = now(); L(u).cv = r.id; }
+  /* 사람·날짜·동굴마다 정해진 0~1 수: 다시 들어가도 바뀌지 않아요 */
+  const luckOf = (u, t) => { let h = 7; for (const c of u + '|' + t + '|' + day()) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; return (h >>> 8) / 16777216; };
+  function legendFor(g, t, u) { const L0 = legendsOf(t).filter((s) => s !== 'kkamanghol' || g.st.ch > 6), n = L0.filter((s) => !g.dex[s]), M = mythsOf(t), m = M.filter((s) => !g.dex[s]); if (m.length && (!legendsOf(t).some((s) => !g.dex[s]) || luckOf(u, t) < (env.myth == null ? MYTHP : env.myth))) return m[(day() + (g.cv[t] || 0)) % m.length]; return n.length ? n[(day() + (g.cv[t] || 0)) % n.length] : L0[(day() + (g.cv[t] || 0)) % L0.length]; }
+  function caveJoin(r, u) { if (!r.pl[u] && Object.keys(r.pl).length >= 4) throw bad('동굴은 4명까지 들어갈 수 있어요', 409); caveLeave(u); const g = G(u); r.pl[u] = { x: CAVES[r.c].X, z: 6, ry: 3.14, m: 0, done: 0, lg: legendFor(g, r.c, u) }; r.t = now(); L(u).cv = r.id; }
   function caveLeave(u) { const l = L(u), r = l.cv && rooms.get(l.cv); if (r && r.pl) { delete r.pl[u]; if (!Object.keys(r.pl).length) rooms.delete(r.id); } l.cv = ''; }
   function caveView(r, u) { return { id: r.id, c: r.c, st: r.st, gems: r.gems, seq: r.st === 1 ? r.seq : null, code: r.code, by: r.by || '', done: r.pl[u].done, lg: r.pl[u].lg, rest: G(u).cvd[r.c] === day() ? 1 : 0, pl: Object.keys(r.pl).filter((k) => k !== u).map((k) => { const q = r.pl[k], v = L2(k); return { u: k, n: v.name || k, x: q.x, z: q.z, ry: q.ry, look: v.look, arm: v.arm, pet: v.pet, tl: v.tl }; }) }; }
   const L2 = (u) => live.get(u) || {};
@@ -523,7 +584,7 @@ function create(env) {
   function wildFoe(s) { return { u: '', name: '야생', arm: '', team: [fighter(s)], cur: 0, pick: null }; }
 
   /* ── 레이드 ── */
-  const bossAt = (gate) => { const slot = Math.floor(now() / SLOT); let h = Math.imul(slot * 31 + gate * 7 + 5, 2654435761) >>> 0; const t = GATES[gate].t, tier = t === 'secret' || t === 'legend' ? 4 : GATES[gate].far ? [2, 2, 3, 3, 3][h % 5] : [1, 1, 2, 2, 3][h % 5], pool = Object.keys(SP).filter((id) => !SP[id].rep && !SP[id].xm && (t === 'secret' || t === 'legend' ? SP[id].rar === 4 : SP[id].type === t && SP[id].cool && SP[id].rar < 4)); /* 보스는 늠름한 친구만 */ /* 이브 레이드는 끝날 때까지 까망홀만 */ const s = t === 'legend' && now() >= RAIDT[0] && now() < RAIDT[1] ? 'kkamanghol' : pool[(h >>> 8) % pool.length]; return { gate, s, tier, lv: [0, 10, 18, 28, 40][tier], left: (slot + 1) * SLOT - now(), slot }; };
+  const bossAt = (gate) => { const slot = Math.floor(now() / SLOT); let h = Math.imul(slot * 31 + gate * 7 + 5, 2654435761) >>> 0; const t = GATES[gate].t, tier = t === 'secret' || t === 'legend' ? 4 : GATES[gate].far ? [2, 2, 3, 3, 3][h % 5] : [1, 1, 2, 2, 3][h % 5], pool = Object.keys(SP).filter((id) => !SP[id].rep && !SP[id].xm && (t === 'secret' || t === 'legend' ? SP[id].rar === (t === 'secret' && h % 4 === 0 ? 5 : 4) : SP[id].type === t && SP[id].cool && SP[id].rar < 4)); /* 보스는 늠름한 친구만 */ /* 이브 레이드는 끝날 때까지 까망홀만 */ const s = t === 'legend' && now() >= RAIDT[0] && now() < RAIDT[1] ? 'kkamanghol' : pool[(h >>> 8) % pool.length]; return { gate, s, tier, lv: [0, 10, 18, 28, 40][tier], left: (slot + 1) * SLOT - now(), slot }; };
   function raidNew(u, gate, priv) { const b = bossAt(gate), r = { id: rid(), t: now(), gate, boss: b, st: 'lobby', at: now() + (gate === LOBBY ? 60000 : 25000), big: gate === LOBBY, cap: gate === LOBBY ? 10 : 6, host: u, pl: {}, log: [], n: 0, code: priv ? newCode('raid', u) : '' }; if (r.code) codes.get(r.code).ref = r.id; rooms.set(r.id, r); return r; }
   function raidJoin(r, u) { if (r.st !== 'lobby') throw bad('이미 시작한 레이드예요', 409); if (!r.pl[u] && Object.keys(r.pl).length >= r.cap) throw bad('자리가 꽉 찼어요 (' + r.cap + '명)', 409); raidLeave(u); const s = sideOf(u); r.pl[u] = { name: s.name, team: s.team, cur: 0, dmg: 0, cd: 0, sp: 0, gd: 0, down: 0 }; L(u).r = r.id; }
   function raidLeave(u) { const l = L(u), r = l.r && rooms.get(l.r); if (r && r.pl[u] && r.st === 'lobby') { delete r.pl[u]; if (r.host === u) r.host = Object.keys(r.pl).find((k) => !r.pl[k].bot) || ''; if (!r.host) rooms.delete(r.id); } l.r = ''; }
@@ -637,7 +698,7 @@ function create(env) {
       let add = l.list.length < 9 && t - l.last >= ms ? (l.list.length < 4 ? 4 - l.list.length : 1) : 0; if (add) l.last = t;
       const tl = lvOf(g)[0]; while (add-- > 0) {
         const an = rnd() * 6.283, d = 16 + rnd() * 45, x = +q.x + Math.cos(an) * d, y = +q.z + Math.sin(an) * d, sea = z !== 'secret' && seaAt(x, y); if (sea && Math.hypot(x, y) > SEA - 10) continue;
-        const xm = !sea && z !== 'secret' && xmasOn() && rnd() < .42, ids = xm ? XMAS_IDS.filter((id) => SP[id].rar < 4) : sea ? WILD_IDS.filter((id) => SP[id].type === 'water' && (SP[id].ride || SEAK.includes(id))) : WILD_IDS.filter((id) => (z === 'secret' ? SP[id].rar >= 2 : !SECRET.includes(id))), lure = g.buf.lamp > t, wt = ids.map((id) => WEIGHT[SP[id].rar] * (lure ? [.45, 1.2, 2.6, 4, 1][SP[id].rar] : 1) * (z === 'secret' ? (SECRET.includes(id) ? 6 : WEIGHT[SP[id].rar] ? 1 : 0) : xm ? 1 : SP[id].type === z ? 6 : .5) * (sea && SP[id].ride ? 2.5 : 1)); let r = rnd() * wt.reduce((a, b) => a + b, 0), id = ids[0]; for (let i = 0; i < ids.length; i++) { r -= wt[i]; if (r <= 0) { id = ids[i]; break; } }
+        const xm = !sea && z !== 'secret' && xmasOn() && rnd() < .42, ids = xm ? XMAS_IDS.filter((id) => SP[id].rar < 4) : sea ? WILD_IDS.filter((id) => SP[id].type === 'water' && (SP[id].ride || SEAK.includes(id))) : WILD_IDS.filter((id) => (z === 'secret' ? SP[id].rar >= 2 : !SECRET.includes(id))), lure = g.buf.lamp > t, wt = ids.map((id) => WEIGHT[SP[id].rar] * (lure ? [.45, 1.2, 2.6, 4, 1, 1][SP[id].rar] : 1) * (z === 'secret' ? (SECRET.includes(id) ? 6 : WEIGHT[SP[id].rar] ? 1 : 0) : xm ? 1 : SP[id].type === z ? 6 : .5) * (sea && SP[id].ride ? 2.5 : 1)); let r = rnd() * wt.reduce((a, b) => a + b, 0), id = ids[0]; for (let i = 0; i < ids.length; i++) { r -= wt[i]; if (r <= 0) { id = ids[i]; break; } }
         const rr = Math.hypot(q.x, q.z), far = Math.min(1, rr / 430) + Math.max(0, Math.min(1, (rr - 430) / 500)) * 1.2, lv = Math.max(2, Math.min(50, Math.round(int(2, 6) + SP[id].rar * 3 + far * 9 + Math.min(tl, 25) * .7 + (z === 'secret' ? 10 : 0))));
         if (z !== 'secret' && !sea && Math.hypot(x, y) > R1 - 15) continue; const p = mk(id, lv, { sh: rnd() < (g.buf.shiny > t ? 5 : 1) / 60 ? 1 : 0 }); l.list.push(Object.assign(p, { x: Math.round(x * 10) / 10, z: Math.round(y * 10) / 10, exp: t + 4 * 60000 }));
       }
@@ -772,8 +833,8 @@ function create(env) {
     const g = G(u), w = env.wallet(u), s = b.wild, d = SP[s.s], ev = [], lg = b.kind === 'legend', guard = b.kind === 'guard', keep = !(lg && b.rest); let p = null, first = false, coins = 0, orb = null, candy = 0, morph = '';
     /* 아주 가끔(200번에 한 번) 새 친구가 같은 타입의 전설로 변해요. 크리스마스 친구는 성야록이 돼요 */
     if (!lg && !guard && d.rar < 4 && rnd() < (env.morph == null ? 1 / 200 : env.morph)) { morph = s.s; s.s = d.xm ? 'seongyarok' : pick(legendsOf(d.type)); }
-    if (keep) { p = mk(s.s, s.lv, { sz: s.sz, sh: s.sh, f: lg ? 20 : 0 }); g.pets.push(p); if (g.team.length < 3) g.team.push(p.i); first = dex(g, p); g.n++; count(g, 'catch', d.type); coins = first ? [5, 8, 15, 30, 60][SP[s.s].rar] : 1; } else coins = 10;
-    if (d.xm && xmasOn()) candy = lg ? 0 : 2 + d.rar; if (candy) g.xm.c = Math.min(999, g.xm.c + candy); if (lg && b.xm) { g.xm.bell = Math.max(0, g.xm.bell - 1); orb = giveOrb(g, 3); coins += 60; } else if (lg) { g.cv[b.cave] = (g.cv[b.cave] || 0) + 1; if (g.cvd[b.cave] !== day()) { g.cvd[b.cave] = day(); orb = giveOrb(g, 2 + (rnd() < .3 ? 1 : 0)); coins += 40; } count(g, 'c' + b.cave, 'legend'); const r = rooms.get(L(u).cv); if (r && r.pl[u]) r.pl[u].done = 1; }
+    if (keep) { p = mk(s.s, s.lv, { sz: s.sz, sh: s.sh, f: lg ? 20 : 0 }); g.pets.push(p); if (g.team.length < 3) g.team.push(p.i); first = dex(g, p); g.n++; count(g, 'catch', d.type); coins = first ? [5, 8, 15, 30, 60, 100][SP[s.s].rar] : 1; } else coins = 10;
+    if (d.xm && xmasOn()) candy = lg ? 0 : 2 + d.rar; if (candy) g.xm.c = Math.min(999, g.xm.c + candy); if (lg && b.xm) { g.xm.bell = Math.max(0, g.xm.bell - 1); orb = giveOrb(g, 3); coins += 60; } else if (lg) { g.cv[b.cave] = (g.cv[b.cave] || 0) + 1; if (g.cvd[b.cave] !== day()) { g.cvd[b.cave] = day(); orb = giveOrb(g, (d.rar === 5 ? 3 : 2) + (rnd() < .3 ? 1 : 0)); coins += d.rar === 5 ? 100 : 40; } count(g, 'c' + b.cave, 'legend'); const r = rooms.get(L(u).cv); if (r && r.pl[u]) r.pl[u].done = 1; }
     w.coins += coins; gainTr(g, 14 + d.rar * 12 + (first ? 10 : 0), ev); b.s[i].team.forEach((x) => { const q = g.pets.find((z) => z.i === x.i); if (q) gainPet(g, q, 6 + s.lv * (lg ? 5 : 2), ev); }); if (guard) g.st.g = true; b.over = true; wound(b); b.win = i; b.t = now(); b.ev[u] = { ev, coins, orb, pet: p, first, guard, legend: lg ? s.s : '', candy, morph }; env.save(u, w);
   }
   function link(b, u, i, qq, bn) { // 암즈의 빛으로 마음을 이어요. 약해질수록, 정확할수록 잘 돼요
@@ -793,5 +854,5 @@ function create(env) {
   }
   return { call, G, me, live, battles, rooms, codes, L };
 }
-return { TOUGH, WALL, needS, stonesOf, XM, XMAS_IDS, xmDate, xgifts, BLD, SPOT, MED, CASES, caseOf, TOWNS, FOLK, BADGE, RULE, inTown, townAt, roadDa, npcLv, PONDS, RACE, RINGS, digs, DAILY, STAMP, BADGES, LV, SHOP, SP, REPS, WILD_IDS, SECRET, FX, SFX, SK, TRAIT, CAVES, croom, cgems, CGUARD, legendsOf, HOME, FURN, SKIN, FOOD, heartOf, rivalAt, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, swimOf, SEA, ISLES, seaAt, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, ORBSK, orbFit, orbMove, orbSay, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, LOBBY, LEGEND, RAIDT, legendOn, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
+return { TOUGH, WALL, needS, stonesOf, XM, XMAS_IDS, xmDate, xgifts, BLD, SPOT, MED, CASES, caseOf, TOWNS, FOLK, BADGE, RULE, inTown, townAt, roadDa, npcLv, PONDS, RACE, RINGS, digs, DAILY, STAMP, BADGES, LV, SHOP, SP, REPS, WILD_IDS, SECRET, FX, SFX, SK, TRAIT, CAVES, croom, cgems, CGUARD, legendsOf, mythsOf, HOME, FURN, SKIN, FOOD, heartOf, rivalAt, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, swimOf, SEA, ISLES, seaAt, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, ORBSK, orbFit, orbMove, orbSay, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, LOBBY, LEGEND, RAIDT, legendOn, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
 });

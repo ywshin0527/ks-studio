@@ -139,7 +139,7 @@ var D=[
 ["kkamanghol","까망홀","빛을 삼키는 밤늑대","star",4,["#5b4a9e","#0f0a2a","#f472b6","#67e8f9"],"사실은 빛을 먹은 만큼 예쁜 별로 다시 만들어 줘요","슈우욱!",function(g,k){var r=function(a,c,s){return '<g transform="translate(60 66) rotate('+a+') scale('+(k*s)+')"><path d="M-64 0A64 19 0 0 '+c+' 64 0" fill="none" stroke="#f472b6" stroke-width="10"/><path d="M-64 0A64 19 0 0 '+c+' 64 0" fill="none" stroke="#fde68a" stroke-width="5"/><path d="M-64 0A64 19 0 0 '+c+' 64 0" fill="none" stroke="#fff" stroke-width="1.6"/></g>'};return (k>1.1?r(40,1,.98):"")+r(-16,1,1)+E(60,64,47,47,"#c084fc",0).replace("/>",' opacity=".45"/>')+E(60,64,43,43,g.a,3.6)+L("M30 48Q44 28 66 30",2.4,"#67e8f9")+E(84,40,1.8,1.8,"#fff",0)+E(76,33,1.3,1.3,"#fff",0)+E(32,62,1.4,1.4,"#fff",0)+E(60,60,31,19,"#ede9fe",0)+F("star","cat",59,.9)+r(-16,0,1)+(k>1.1?r(40,0,.98):"")+sp(110,16,8*k,"#67e8f9")+sp(10,24,6*k,"#f9a8d4")}]
 ];
 var AURA={fire:"#fb923c",water:"#38bdf8",grass:"#4ade80",elec:"#facc15",star:"#c084fc"};
-var RAR=["일반","고급","희귀","영웅","전설"];
+var RAR=["일반","고급","희귀","영웅","전설","신화"];
 /* 진화 횟수: 두 번(2), 없음(0), 나머지는 한 번. server/gocore.js 와 똑같아야 해요 */
 var EVO={hwaryang:2,sutkong:0,toasti:0,lavagom:2,bulsaerong:0,bangulbi:2,penggeuri:2,haerong:0,bingsuri:0,yongoreum:0,ssokssak:2,keurobaa:0,ipto:2,subakdol:0,nabirang:0,namubyeol:0,geonjeoni:2,jeonguri:0,robokong:2,bandijjing:0,cheondungi:0,dalto:2,somsatang:0,doneoring:0,makarongi:0,yunibyeol:0,kkamanghol:0};
 /* 멋진 친구 12종: 3D 조각(go/model.js)을 찍은 사진(go/img)을 써요 */
@@ -226,6 +226,57 @@ var ZM={noeulyeo:1.14,bulsaerong:1.2,haenimi:1.08,pokjuki:1.06,yongoreum:1.26,na
 var SN={fire:"🌶️",water:"🐟",grass:"🍓",elec:"🔋",star:"🍬"};
 var list=D.map(function(r,i){return {id:r[0],no:i+1,name:r[1],kind:r[2],type:r[3],rar:r[4],pal:r[5],trait:r[6],cp:r[7],draw:r[8],evo:r[0] in EVO?EVO[r[0]]:1,wild:true,sp:r[0],snack:SN[r[3]],pic:r[4]===4,
   hi:"나는 "+r[1]+"! 만나서 반가워요, "+r[7],lines:[r[6]+". "+r[7],"같이 탐험 가요! "+r[7],"새 친구들도 만나고 싶어요. "+r[7]]}});
+/* 새 전설 15마리 */
+var LEG2=[
+["samyeomgyeon","삼염견","지옥불 문지기 세 머리 개","fire",4,0,"세 머리가 돌아가며 하나씩 자서 절대 잠들지 않아요","컹! 컹! 컹!"],
+["hongryeonjak","홍련작","붉은 연꽃 공작왕","fire",4,0,"꼬리를 활짝 펴면 한밤중도 노을이 돼요","화르륵!"],
+["yongamsang","용암상","화산을 짊어진 매머드","fire",4,0,"걸을 때마다 발밑에 용암 호수가 생겨요","뿌우웅!"],
+["cheongparyong","청파룡","폭포를 거슬러 오른 물용","water",4,0,"몸이 너무 길어서 꼬리는 아직 어제에 있대요","콰아아!"],
+["seolpungho","설풍호","눈보라를 부르는 검치호","water",4,0,"얼음 엄니로 겨울을 물고 다녀요","크허엉!"],
+["haesinma","해신마","깊은 바다를 달리는 산호마","water",4,0,"달리면 뒤에서 파도가 따라와요","히이잉, 철썩!"],
+["gumihwa","구미화","아홉 꽃꼬리 여우","grass",4,0,"꼬리마다 다른 꽃향기가 나요","캬우웅."],
+["samrimryong","삼림룡","숲을 지키는 세 머리 용","grass",4,0,"세 머리가 늘 길을 두고 다퉈요","캬아! 캬아! 캬아!"],
+["bichwisaja","비취사자","비취 날개 숲의 왕","grass",4,0,"포효하면 숲 전체가 고개를 숙여요","크와앙!"],
+["noerangwang","뇌랑왕","폭풍을 이끄는 늑대왕","elec",4,0,"울음소리 한 번에 먹구름이 모여요","아우우우!"],
+["cheolgapsang","철갑상","멈추지 않는 강철 매머드","elec",4,0,"천 년째 한 번도 충전한 적이 없어요","뿌우— 철컹!"],
+["cheonroejo","천뢰조","하늘을 찢는 번개새","elec",4,0,"날갯짓 한 번에 하늘이 둘로 갈라져요","쩌저적!"],
+["heukseongryong","흑성룡","별을 삼킨 두 머리 용","star",4,0,"한 머리는 별을 먹고, 한 머리는 별을 낳아요","그르르릉…"],
+["eunhasaja","은하사자","은하를 두른 날개 사자","star",4,0,"갈기 속에서 작은 별들이 숨바꼭질해요","크아아앙!"],
+["seongharyong","성하룡","별의 강을 헤엄치는 빛용","star",4,0,"지나간 자리가 은하수가 되었어요","샤아아…"]];
+MORE=MORE.concat(LEG2);
+/* 신화 30마리: 전설보다 높은 등급 */
+var MYTH=[
+["hwangyeomje","황염제","태양을 낳은 불새 황제","fire",5,0,"날개를 접으면 밤, 펴면 아침이에요","화아아악!"],
+["jeokcheonryong","적천룡","붉은 하늘을 감은 용신","fire",5,0,"노을은 이 용이 지나간 자국이래요","콰르르릉!"],
+["yeomraho","염라호","불꽃 심판의 호랑이왕","fire",5,0,"거짓말을 하면 수염이 타올라요","어흐으응!"],
+["taeyangma","태양마","해를 끄는 황금 신마","fire",5,0,"하루에 한 번 하늘을 한 바퀴 돌아요","히이이힝!"],
+["hwasangui","화산귀","등에 화산이 솟은 거북신","fire",5,0,"재채기 한 번에 섬이 하나 생겨요","쿠르르르…"],
+["geophwagumi","겁화구미","세상 첫 불씨를 품은 구미호","fire",5,0,"아홉 꼬리에 아홉 가지 불을 담았어요","캬아아앙!"],
+["haecheongyeong","해천경","바다와 하늘을 뒤집는 고래신","water",5,0,"숨을 쉬면 무지개가 생겨요","우우우우웅—"],
+["bingcheonryong","빙천룡","세 겨울을 다스리는 얼음 용제","water",5,0,"세 머리가 첫눈, 함박눈, 싸락눈을 맡아요","쩌엉! 쩌엉! 쩌엉!"],
+["simyeonsa","심연사","바다 밑바닥을 감은 뱀신","water",5,0,"꼬리 끝은 아무도 본 적이 없어요","스스스스스…"],
+["hyeonmuje","현무제","북쪽 바다를 지키는 거북 황제","water",5,0,"등껍데기에 온 세상의 지도가 있어요","두웅— 두웅—"],
+["seolryeongrok","설령록","별눈을 내리는 사슴신","water",5,0,"뿔에 쌓인 눈이 녹으면 봄이 와요","피이이잉—"],
+["haeilsang","해일상","해일을 이끄는 코끼리신","water",5,0,"코로 바다를 들이마셨다 뿜어요","뿌우우우우!"],
+["segyerok","세계록","온 숲을 뿔에 얹은 사슴신","grass",5,0,"뿔에서 새 숲이 하나씩 태어나요","호오오오…"],
+["cheongrimryong","청림룡","산맥을 이룬 푸른 용신","grass",5,0,"누워 자면 사람들이 산인 줄 알아요","고오오오오!"],
+["baekhwajo","백화조","백 가지 꽃을 피우는 새신","grass",5,0,"깃털이 떨어진 자리에 꽃밭이 생겨요","휘리리릭~"],
+["mongnyeonho","목련호","하얀 꽃을 두른 호랑이신","grass",5,0,"화가 나도 꽃향기가 나요","크르르앙!"],
+["daejiung","대지웅","땅을 빚은 곰신","grass",5,0,"발자국마다 연못이 하나씩 생겨요","쿠어어어엉!"],
+["dokwangsa","덩굴왕사","천 년 덩굴을 감은 세 머리 뱀신","grass",5,0,"세 머리가 돌아가며 자장가를 불러요","쉬이— 쉬이— 쉬이—"],
+["noesinryong","뇌신룡","천둥을 만든 용신","elec",5,0,"하품을 하면 천둥, 웃으면 번개예요","콰과과광!"],
+["jaseongho","자성호","자석 별을 부리는 기계 호랑이신","elec",5,0,"북쪽을 볼 때만 잠을 자요","지이이잉!"],
+["cheonduma","천둥마","폭풍 갈기의 여섯 날개 말신","elec",5,0,"발굽 소리가 먼저 오고 몸은 나중에 와요","콰르르 히힝!"],
+["seomgwangrang","섬광랑","번개 세 줄기를 모는 늑대신","elec",5,0,"세 머리가 번쩍, 우르릉, 쾅을 맡아요","아우! 아우! 아우우우!"],
+["cheorikjo","철익조","하늘 요새라 불리는 강철 새신","elec",5,0,"날개깃 하나하나가 칼처럼 반짝여요","키이이잉—!"],
+["noeunkyeong","뇌운경","먹구름을 몰고 다니는 고래신","elec",5,0,"배가 고프면 구름을 통째로 먹어요","구우우우웅! 콰광!"],
+["taechoryong","태초룡","별보다 먼저 태어난 세 머리 용신","star",5,0,"세 머리가 어제, 오늘, 내일을 봐요","————…!"],
+["eunhagyeong","은하경","은하수를 헤엄치는 고래신","star",5,0,"등에 작은 우주가 하나 있어요","호오오오오옹…"],
+["wolsinrang","월신랑","초승달을 짊어진 늑대신","star",5,0,"달이 없는 밤은 이 늑대가 놀러 간 날이에요","아우우우우—"],
+["siganggwi","시간귀","시간의 톱니를 진 거북신","star",5,0,"느린 게 아니라 시간을 아껴 쓰는 거예요","째깍… 째깍…"],
+["chilsaekjo","칠색조","무지개를 짠 새신","star",5,0,"깃털 일곱 개로 무지개를 만들었어요","삐이이잉~!"],
+["ilsiksaja","일식사자","해와 달을 함께 문 사자신","star",5,0,"갈기가 닫히면 낮에도 별이 보여요","크르르… 크와아아앙!"]];
+MORE=MORE.concat(MYTH);
 COOL.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2],type:r[3],rar:r[4],trait:r[5],cp:r[6],evo:{bihwaryong:2,gangcheol:2,bamgeurim:0,cheonmaru:0,eunharyong:0}[r[0]]===undefined?1:{bihwaryong:2,gangcheol:2,bamgeurim:0,cheonmaru:0,eunharyong:0}[r[0]],cool:true,pic:true,wild:true,sp:r[0],snack:SN[r[3]],hi:"나는 "+r[1]+". "+r[6],lines:[r[5]+". "+r[6],"같이 달려 볼까요? "+r[6],"등에 타도 좋아요. "+r[6]]})});
 MORE.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2],type:r[3],rar:r[4],evo:r[5],trait:r[6],cp:r[7],pic:true,wild:true,sp:r[0],snack:SN[r[3]],hi:"나는 "+r[1]+"! 만나서 반가워요, "+r[7],lines:[r[6]+". "+r[7],"같이 탐험 가요! "+r[7],"새 친구들도 만나고 싶어요. "+r[7]]})});
 XMAS.forEach(function(r){list.push({id:r[0],no:list.length+1,name:r[1],kind:r[2],type:r[3],rar:r[4],evo:r[5],trait:r[6],cp:r[7],pic:true,wild:true,xm:true,sp:r[0],snack:SN[r[3]],hi:"나는 "+r[1]+"! 메리 크리스마스! "+r[7],lines:[r[6]+". "+r[7],"메리 크리스마스! "+r[7],"눈 오는 날 같이 놀아요! "+r[7]]})});

@@ -5,6 +5,7 @@
    부품: W날개 M얼굴 갈기 K목·허리 둘레 S등줄기 T꼬리 F머리 깃 E귀깃  +  재료 f깃털 l잎 p꽃잎 i불꽃 c수정 b번개 r털 n지느러미 s별빛 d용막
          Hr 숫양뿔 Hb 황소뿔 Ha 사슴뿔 Hu 외뿔 Hd 용뿔 · C 망토 · P 어깨 갑옷 · B 발찌 · G 가슴 보석 · O 고리 · o 도는 구슬 · L 빛 고리 · X 왕관 · J 분사기 · N 목도리 */
 import { T, tint, ball, horn, wing, mir } from './clay.js';
+import { DECO } from './myth.js';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mixn = (a, b, t) => a + (b - a) * t;
 const D = {
   /* 전설은 처음부터 다 자란 모습이에요 (체형 k: 임금님 몸) */
@@ -24,6 +25,22 @@ const D = {
   cheonmaru: ['#f4f1ff #ffd23f #c9e4ff k Kf* Hu B L'],
   eunharyong: ['#2f2180 #ff9df0 #fff2a8 k Ms* Ts* L'],
   seongyarok: ['#eef4ff #ffd23f #bfe6ff k Kf* Ha* L Ts* B'],
+  /* 새 전설 15마리 */
+  samyeomgyeon: ['#7a1f24 #ff7a1f #ffd23f k Si* Ti* B'],
+  hongryeonjak: ['#a8123f #ffd23f #ff8a3d k Fp* Kp'],
+  yongamsang: ['#7a3f34 #ff7a1f #ffd23f k Si* Sc'],
+  cheongparyong: ['#1467b8 #7df0ff #e0ffff k Mn o'],
+  seolpungho: ['#dcecfb #6fa8e8 #c9f0ff k Mc* Sc Ec'],
+  haesinma: ['#0e4f7a #2fe0d0 #e8ffff k Mn* Tn* o'],
+  gumihwa: ['#f4f7e4 #ff8fc4 #ffe08a k Mp Ep Sp'],
+  samrimryong: ['#1f5c3a #8be04a #ffe08a k Sl* Tl*'],
+  bichwisaja: ['#1f9e7a #ffd84d #c9ff9a k Wl* Tl* B X'],
+  noerangwang: ['#2f3560 #ffe14d #8ff3ff k Wb* Tb* Mb'],
+  cheolgapsang: ['#6f7c98 #22d3ee #ffe14d k P* Sb* Hu'],
+  cheonroejo: ['#ffcf1f #3b2fa0 #fff27a k Fb* Tb* G'],
+  heukseongryong: ['#3a2a78 #ff5fc8 #ffb8f0 k Ts* Sc'],
+  eunhasaja: ['#3a3f9f #ffd6f5 #ffe98a k Ms Ts* L B'],
+  seongharyong: ['#fff3d6 #ffc93d #b9a5ff k Ws* B o'],
   /* 크리스마스 */
   rudolkong: ['#a35f35 #e02b3c #ffd23f q N Mr G', '#7a3f2a #ffd23f #ff5a6e q C Mr* Ha* G B L'],
   santaguri: ['#8a5f4c #e02b3c #ffd23f b C G B'],
@@ -183,4 +200,5 @@ export function evolve(id, st, k, beast, own) {
     else if (a === 'N') { const y = neck + (obj ? hh * .02 : .03), R = Math.min(side(y), half) * 1.02, Z = (front(y) + back(y)) / 2, g = tint(new T.TorusGeometry(R, .075, 9, 30), acc); g.scale(1, Math.max(.8, (front(y) - back(y)) / 2 / R), 1.05); g.rotateX(PI / 2); k.sol.push(put(g, 0, y, Z)); const L = [-1, 1].map((s) => put(plate('n', S * .75, S * .13, acc, lite, .035), 0, 0, 0, -2.2, 0, s * .28)); k.swing.push({ g: T.mergeGeometries(L), p: [.06, y, back(y)] }); }
   }
 }
+Object.assign(D, DECO);
 export const EVOLVED = D;
