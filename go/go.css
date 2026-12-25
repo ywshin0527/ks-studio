@@ -157,3 +157,10 @@ body:has(.st) .toast{bottom:auto;top:84px}
 .s-gift>div{animation:gft .7s cubic-bezier(.2,1.6,.4,1)}.st-art.s-gift svg{width:78%;height:78%;filter:drop-shadow(0 0 26px #fde047)}@keyframes gft{from{transform:translateY(-60px) scale(.2) rotate(-30deg)}}.big-orb{width:min(46vw,30vh,210px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:min(19vw,12vh,86px);color:#fff;background:radial-gradient(circle at 32% 26%,#fff 0 7%,var(--c) 38%,#1a0b4a);border:5px solid #fff;box-shadow:0 0 60px var(--c),0 0 120px #fde04766}
 @media(prefers-reduced-motion:reduce){.s-gift>div{animation:none}.cmdp{animation-name:none}}
 .st.cine .st-ch{top:max(calc(7vh + 8px),env(safe-area-inset-top))}
+
+/* 신화 레이드 */
+.r-top.my{border-color:#ff4f8b;box-shadow:0 0 24px #ff4f8b66}.r-top.my .hp.big u{background:linear-gradient(90deg,#8b5cf6,#ff4f8b)}
+.r-nm{position:absolute;left:0;right:0;top:170px;text-align:center;font-weight:900;font-size:26px;color:#fff;text-shadow:0 0 14px #ff4f8b,0 2px 4px #000}.r-nm.big{font-size:38px;color:#fde047}
+.r-dk{position:absolute;inset:0;background:radial-gradient(circle at 50% 58%,#0000 16%,#05020ee6 52%)}
+.mvs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.mvs i{font-style:normal;font-size:12px;padding:3px 9px;border-radius:99px;background:#3b2d6b}.mvs .u{background:#b42368}
+@media(max-width:700px){.r-nm{top:212px;font-size:21px}.r-nm.big{font-size:28px}}

@@ -137,9 +137,9 @@ const LV_MAX = 50, bondFor = (lv) => 20 * (lv - 1) + 3 * (lv - 1) * (lv - 2) / 2
 const bondLv = (w) => { const b = (w && w.bond) || 0; let l = 1; while (l < LV_MAX && b >= bondFor(l + 1)) l++; return l; };
 // 마스코트 레벨 = STARLIGHT GO 파트너 레벨. (게임을 아직 안 했으면 호감도 레벨)
 const goPet = (w) => { const g = w && w.go; return (g && Array.isArray(g.pets) && g.pets.find((p) => p.i === g.main && p.s === w.mascot)) || null; };
-const btLevel = (w) => { const p = goPet(w); return Math.min(LV_MAX, Math.max(bondLv(w), p ? p.lv : 1)); };
-const liftPet = (w) => { const p = goPet(w), l = bondLv(w); if (p && p.lv < l) { p.lv = l; p.xp = 0; } }; // 홈에서 더 키워 둔 레벨은 게임 파트너에게 그대로 옮겨요
-function feedPet(w, n) { const p = goPet(w); if (!p || p.lv >= LV_MAX) return; p.xp += Math.max(1, Math.round(n * GOC.petNeed(p.lv) / (20 + 3 * (p.lv - 1)))); while (p.lv < LV_MAX && p.xp >= GOC.petNeed(p.lv)) { p.xp -= GOC.petNeed(p.lv); p.lv++; } if (p.lv >= LV_MAX) p.xp = 0; }
+const btLevel = (w) => { const p = goPet(w); return Math.min(LV_MAX, p ? p.lv : Math.min(GOC.RLV, bondLv(w))); };
+const liftPet = (w) => { const p = goPet(w), l = Math.min(GOC.RLV, bondLv(w)); if (!p || w.lifted) return; w.lifted = 1; if (p.lv < l) { p.lv = l; p.xp = 0; } }; // 게임을 처음 시작할 때 한 번만, 홈에서 키운 레벨을 옮겨요 (Lv.25까지)
+function feedPet(w, n) { const p = goPet(w); if (!p || p.lv >= GOC.CLV) return; p.xp += Math.max(1, Math.round(n * GOC.petNeed(p.lv) / (20 + 3 * (p.lv - 1)))); while (p.lv < GOC.CLV && p.xp >= GOC.petNeed(p.lv)) { p.xp -= GOC.petNeed(p.lv); p.lv++; } if (p.lv >= LV_MAX) p.xp = 0; }
 function btFighter(mid, lv, name) {
   const b = BT_BASE[mid], k = (1 + 0.04 * (Math.min(lv, 25) - 1)) * (lv >= 45 ? 1.25 : lv >= 15 ? 1.1 : 1); // 진화 보너스
   const max = Math.round(b[0] * k);
@@ -527,7 +527,7 @@ async function route(req, method, path, q, body, u, ip) {
   }
   if (path.startsWith('/api/go/')) { // STARLIGHT GO
     need(); const act = path.slice(8); if ((method === 'GET') !== (act === 'me')) throw bad('없는 주소예요', 404);
-    if (!limit(hits, 'go|' + u, 400, 60000)) throw bad('조금만 천천히 해 주세요', 429);
+    if (!limit(hits, 'go|' + u, 600, 60000)) throw bad('조금만 천천히 해 주세요', 429);
     const gw = wallet(u); liftPet(gw); const gr = GO.call(u, act, body); liftPet(gw); return ok(gr);
   }
   if (method === 'POST' && path === '/api/mascot-feed') {
@@ -636,6 +636,9 @@ const server = http.createServer((req, res) => {
 async function boot() {
   const rows = await store.load();
   rows.forEach((r) => { if (C[r.col]) C[r.col][r.id] = typeof r.data === 'string' ? JSON.parse(r.data) : r.data; });
+  /* 새 규칙(신화 돌려보내기, 레벨 25쯤으로)을 접속 안 한 사람에게도 한 번만 적용해요 */
+  let fixed = 0; for (const [u, w] of Object.entries(C.wallets)) if (w && w.go && !(w.go.mz && w.go.lz)) try { GO.G(u); await put('wallets', u, w); fixed++; } catch (e) { console.error('새 규칙 적용 실패', e.message); }
+  if (fixed) console.log('새 규칙을 ' + fixed + '명에게 적용했어요');
   for (const k of Object.keys(C.chat)) chatSeq = Math.max(chatSeq, C.chat[k].s || 0);
   if (ADMIN_PASSWORD && !C.accounts[ADMIN_ID]) {
     const salt = crypto.randomBytes(8).toString('hex');

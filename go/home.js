@@ -1,6 +1,6 @@
 /* 우리 집: 하늘에 떠 있는 작은 섬. 친구들이 놀고, 간식을 주고, 마당을 꾸며요. */
 import { T } from './model.js';
-import { room } from './world.js?v=4';
+import { room } from './world.js?v=5';
 import { treeGeo, present } from './xmas.js?v=1';
 import { outside, inside, inItem, WALLS, FLOORS, ROOFS } from './house.js?v=2';
 const K = window.KSGO, Y = window.KSSTORY, V3 = (x, y, z) => new T.Vector3(x, y, z), PI = Math.PI;

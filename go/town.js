@@ -1,6 +1,6 @@
 /* STARLIGHT GO 마을: 마을 열한 곳의 집, 상징 건물, 별등, 시합장, 치료소, 가게 */
 import { T } from './model.js';
-import { SPUR } from './world.js?v=4';
+import { SPUR } from './world.js?v=5';
 import { realHouse, wallMesh } from './build.js?v=1';
 import { openRoom } from './indoor.js?v=1';
 const PI = Math.PI;
