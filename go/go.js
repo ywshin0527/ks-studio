@@ -7,7 +7,7 @@ import { createXmas } from './xmas.js?v=1';
 import { createFun, dayDlg } from './fun.js';
 import { openCave } from './cave.js';
 import { createSea } from './sea.js';
-import { openHome, hearts } from './home.js?v=5';
+import { openHome, hearts } from './home.js?v=6';
 import { createOrbFx } from './orbfx.js';
 import { createFlow } from './flow.js?v=2';
 import { createWay } from './way.js';
