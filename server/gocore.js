@@ -370,21 +370,22 @@ const orbSay = (o) => { const m = orbMove(o); return !m ? '' : m.p ? '위력 ' +
 /* ───── 전설의 동굴: 지역마다 하나. 방 다섯을 지나 끝까지 가면 전설이 깨어나요 ───── */
 const CAVES = {}; TYPES.forEach((t, k) => { CAVES[t] = Object.assign(pol(k, 212, -.16), { t, X: 8000 + k * 600, m: k % 2 ? -1 : 1 }); });
 /* 방 가운데 [x, z, 반지름]. 방 사이에는 미로가 있어요 */
-const croom = (t) => { const c = CAVES[t]; return [[0, 0, 12], [7, -84, 13], [-7, -182, 13], [0, -284, 17], [0, -333, 19]].map(([x, z, r]) => [c.X + x * c.m, z, r]); };
+const croom = (t) => { const c = CAVES[t]; return [[0, 0, 12], [7, -98, 13], [-7, -210, 13], [0, -340, 17], [0, -389, 19]].map(([x, z, r]) => [c.X + x * c.m, z, r]); };
 /* 미로: 날마다 모양이 바뀌어요. 서버와 화면이 같은 씨앗(sd)으로 똑같이 만들어요.
    M[k] = { c: 칸 가운데들, E: 이어진 칸, a: 들어가는 칸, b: 나가는 칸, path: 정답 길, dead: 막다른 칸 }, S = 길 [x1, z1, x2, z2, 반폭], gems = 빛돌 자리 */
 const MZW = 3.4, mzMemo = {};
 function cmaze(t, sd) {
   const key = t + sd; if (mzMemo[key]) return mzMemo[key]; let q = ((sd * 7919 + TYPES.indexOf(t) * 104729 + 13) % 2147483646) + 1; const rn = () => { q = q * 16807 % 2147483647; return q / 2147483647; };
-  const C = CAVES[t], R = croom(t), S = [], M = [[4, 3, -27, 1, 2], [4, 4, -111, 2, 1], [5, 4, -209, 1, 2]].map(([w, h, z0, a0, b0], k) => {
+  const C = CAVES[t], R = croom(t), S = [], M = [[5, 4, -27, 2, 3], [5, 5, -125, 3, 1], [5, 6, -237, 1, 2]].map(([w, h, z0, a0, b0], k) => {
     const P = 14, n = w * h, c = Array.from({ length: n }, (_, i) => [C.X + ((i % w) - (w - 1) / 2) * P * C.m, z0 - Math.floor(i / w) * P]), a = a0, b = (h - 1) * w + b0; let best = null;
     for (let tr = 0; tr < 40; tr++) { const E = [], seen = [a], st = [a], N = c.map(() => []); while (st.length) { const i = st[st.length - 1], x = i % w, y = Math.floor(i / w), o = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([X, Y]) => X >= 0 && Y >= 0 && X < w && Y < h && !seen.includes(Y * w + X)); if (!o.length) { st.pop(); continue; } const [X, Y] = o[Math.floor(rn() * o.length)], j = Y * w + X; E.push([i, j]); N[i].push(j); N[j].push(i); seen.push(j); st.push(j); }
       const from = { [a]: -1 }, L = [a]; for (const i of L) for (const j of N[i]) if (from[j] === undefined) { from[j] = i; L.push(j); } const path = []; for (let i = b; i >= 0; i = from[i]) path.unshift(i); const dead = c.map((_, i) => i).filter((i) => N[i].length === 1 && i !== a && i !== b), sc = Math.min(path.length, n * .7) + Math.min(4, dead.length) * 1.5; if (!best || sc > best.sc) best = { sc, E, N, path, dead }; }
     for (const [i, j] of best.E) S.push([...c[i], ...c[j], MZW]); S.push([R[k][0], R[k][1], ...c[a], MZW], [...c[b], R[k + 1][0], R[k + 1][1], MZW]); return { w, h, c, a, b, E: best.E, N: best.N, path: best.path, dead: best.dead }; });
   S.push([R[3][0], R[3][1], R[4][0], R[4][1], 3.7]);
-  const m0 = M[0], free = m0.c.map((_, i) => i).filter((i) => i !== m0.a && i !== m0.b && !m0.dead.includes(i)), gems = m0.dead.concat(free.sort(() => rn() - .5)).slice(0, 3).map((i) => m0.c[i]);
+  const m0 = M[0], far = { [m0.a]: 0 }, FL = [m0.a]; for (const i of FL) for (const j of m0.N[i]) if (far[j] === undefined) { far[j] = far[i] + 1; FL.push(j); } /* 빛돌은 가장 깊은 막다른 곳에 */
+  const free = m0.c.map((_, i) => i).filter((i) => i !== m0.a && i !== m0.b && !m0.dead.includes(i)), gems = m0.dead.slice().sort((x, y) => far[y] - far[x]).concat(free.sort(() => rn() - .5)).slice(0, 3).map((i) => m0.c[i]);
   /* 떠도는 그림자: 미로 길을 오가요. 닿으면 미로 입구로 돌아가요 */
-  const ghosts = []; M.forEach((m, k) => { for (let g = 0; g <= k; g++) { const w = [m.path[2 + Math.floor(rn() * Math.max(1, m.path.length - 3))]]; let last = -1; while (w.length < 5 + k) { const i = w[w.length - 1], o = m.N[i].filter((j) => j !== last && j !== m.a); if (!o.length) break; last = i; w.push(o[Math.floor(rn() * o.length)]); } if (w.length > 1) ghosts.push({ k, p: w.map((i) => m.c[i]), v: 2.3 + k * .35, o: rn() * 60 }); } });
+  const ghosts = []; M.forEach((m, k) => { for (let g = 0; g < [2, 3, 5][k]; g++) { const w = [m.path[2 + Math.floor(rn() * Math.max(1, m.path.length - 3))]]; let last = -1; while (w.length < 5 + k) { const i = w[w.length - 1], o = m.N[i].filter((j) => j !== last && j !== m.a); if (!o.length) break; last = i; w.push(o[Math.floor(rn() * o.length)]); } if (w.length > 1) ghosts.push({ k, p: w.map((i) => m.c[i]), v: 3 + k * .5, o: rn() * 60 }); } });
   return mzMemo[key] = { M, S, gems, ghosts };
 }
 /* 그림자가 지금 있는 곳 (모두에게 같은 시각) */
@@ -392,12 +393,14 @@ const ghostAt = (g, ms) => { let L = 0; const p = g.p; for (let i = 1; i < p.len
 const CGUARD = { fire: 'sutkong', water: 'mulbeomi', grass: 'bawigom', elec: 'robokong', star: 'yuryeong' };
 const mythsOf = (t) => Object.keys(SP).filter((s) => SP[s].type === t && SP[s].rar === 5);
 const MYTH = { hp: 6, co: .35, dmg: .36, time: 420000, links: 5, rate: .2 }; // 신화 레이드: 체력 배수, 친구 한 명마다 늘어나는 체력, 한 번 맞을 때 피해, 시간, 이긴 뒤 링크 기회와 확률
+const LEGD = { hp: 9, co: .5, dmg: .35, time: 420000 }; // 전설 레이드: 혼자는 어렵고, 친구와 함께면 할 만해요
 const mythAt = (t) => ({ x: CAVES[t].X + 250, z: 0 }); // 신화와 싸우는 별의 무대
 /* 신화의 능력 */
 const MYW = { fire: '불꽃', water: '파도', grass: '숲', elec: '번개', star: '별빛' };
 const MYV = { slam: '내려치기', beam: '꿰뚫는 빛줄기', rain: '소나기', rush: '돌진', fan: '부채 바람', waves: '세 겹 해일', ring: '고리', cross: '열십자 베기', chase: '끈질긴 추적', wall: '성벽', spiral: '소용돌이', meteor: '유성', check: '바둑판', clones: '세 분신', sweep: '휩쓸기', dark: '어둠의 장막', shield: '보호막' };
-const mythMv = (s) => { const ks = Object.keys(MYV).slice(1), i = Object.keys(SP).filter((x) => SP[x].rar === 5).indexOf(s); return ['slam', ...Array.from({ length: 11 }, (_, j) => ks[(i * 5 + j * 3) % 16])].map((k) => ({ k, n: MYW[SP[s].type] + ' ' + MYV[k] })).concat({ k: 'ult', n: SK[s].n }); };
-const VER = 21; // go/index.html 의 gocore.js?v= 숫자와 같아야 해요. 서버가 더 새것이면 화면이 스스로 새로고침해요
+/* 신화는 13가지, 전설은 8가지 */
+const mythMv = (s) => { const ks = Object.keys(MYV).slice(1), R = SP[s].rar, i = Object.keys(SP).filter((x) => SP[x].rar === R).indexOf(s); return ['slam', ...Array.from({ length: R === 5 ? 11 : 6 }, (_, j) => ks[(i * 5 + j * 3) % 16])].map((k) => ({ k, n: MYW[SP[s].type] + ' ' + MYV[k] })).concat({ k: 'ult', n: SK[s].n }); };
+const VER = 22; // go/index.html 의 gocore.js?v= 숫자와 같아야 해요. 서버가 더 새것이면 화면이 스스로 새로고침해요
 const CAVEN = 10; // 동굴에 함께 들어갈 수 있는 사람 수
 const legendsOf = (t) => Object.keys(SP).filter((s) => SP[s].type === t && SP[s].rar === 4 && !SP[s].xm);
 /* ───── 우리 집 ───── */
@@ -511,14 +514,16 @@ function create(env) {
   /* ── 전설의 동굴 ── */
   /* 예전에는 바위가 동굴을 막았어요. 지금은 처음부터 열려 있고, smash 는 옛날 화면을 위해 남겨 둬요 */
   const caveReady = () => true;
-  const song = () => [0, 1, 2, 3, 4, 5].map(() => int(0, 3));
+  const song = () => [0, 1, 2, 3, 4, 5, 6, 7].map(() => int(0, 3));
   /* 신화: 동굴 안 아무 데나 숨어 있어요. 흔적 셋을 차례로 찾으면 네 번째 자리에서 만나요 (동굴마다 하루에 한 마리) */
   const MTN = 3;
   function mythNew(g, t, sd) { const M = mythsOf(t), m = M.filter((s) => !g.dex[s]), Z = cmaze(t, sd).M, R = croom(t), k = int(0, 3), a = rnd() * 6.283, q = R[k][2] * .55; return { s: pick(m.length ? m : M), n: 0, p: [0, 1, 2].sort(() => rnd() - .5).map((i) => Z[i].c[pick(Z[i].dead.length ? Z[i].dead : Z[i].path)].slice()).concat([[Math.round((R[k][0] + Math.cos(a) * q) * 10) / 10, Math.round((R[k][1] + Math.sin(a) * q) * 10) / 10]]) }; }
   const mythView = (m, r) => (m && r.st === 4 ? { n: m.n, need: MTN, at: m.p[m.n], s: m.n >= MTN ? m.s : '' } : null);
   /* 이 동굴에서 열린 신화 레이드 */
-  const mythRaid = (r) => { const x = r.rd && rooms.get(r.rd); return x && (x.st === 'lobby' && Object.keys(x.pl).length || x.st === 'fight') ? x : null; };
-  const mythRd = (r, u) => { const x = mythRaid(r); if (x) raidTick(x); return x ? { s: x.boss.s, st: x.st, n: Object.keys(x.pl).length, by: (x.pl[x.host] || {}).name || '', at: Math.max(0, x.at - now()), in: x.pl[u] ? 1 : 0 } : null; };
+  const mythRaid = (r, k) => { const x = r[k || 'rd'] && rooms.get(r[k || 'rd']); return x && (x.st === 'lobby' && Object.keys(x.pl).length || x.st === 'fight') ? x : null; };
+  const caveRaid = (r) => { const a = mythRaid(r), b = mythRaid(r, 'ld'); return a && b ? (b.st === 'lobby' ? b : a) : a || b; };
+  const newRaid = (r, u, s, lv, leg) => { const x = { id: rid(), t: now(), gate: -1, myth: r.c, leg, cv: r.id, boss: { gate: -1, s, tier: leg ? 4 : 5, lv, slot: day() }, st: 'lobby', at: now() + 60000, big: 0, cap: CAVEN, host: u, pl: {}, log: [], n: 0, code: '' }; rooms.set(x.id, x); raidJoin(x, u); r[leg ? 'ld' : 'rd'] = x.id; return { raid: raidView(x, u), cave: caveView(r, u) }; };
+  const mythRd = (r, u) => { const x = caveRaid(r); if (x) raidTick(x); return x ? { id: x.id, leg: x.leg, s: x.boss.s, st: x.st, n: Object.keys(x.pl).length, by: (x.pl[x.host] || {}).name || '', at: Math.max(0, x.at - now()), in: x.pl[u] ? 1 : 0 } : null; };
   function legendFor(g, t) { const L0 = legendsOf(t).filter((s) => s !== 'kkamanghol' || g.st.ch > 6), n = L0.filter((s) => !g.dex[s]); return n.length ? n[(day() + (g.cv[t] || 0)) % n.length] : L0[(day() + (g.cv[t] || 0)) % L0.length]; }
   function caveJoin(r, u) { if (!r.pl[u] && Object.keys(r.pl).length >= CAVEN) throw bad('동굴은 ' + CAVEN + '명까지 들어갈 수 있어요', 409); caveLeave(u); const g = G(u); r.pl[u] = { x: CAVES[r.c].X, z: 6, ry: 3.14, m: 0, done: 0, lg: legendFor(g, r.c) }; if (!r.mt) r.mt = mythNew(g, r.c, r.sd); r.t = now(); L(u).cv = r.id; }
   function caveLeave(u) { const l = L(u), r = l.cv && rooms.get(l.cv); if (r && r.pl) { delete r.pl[u]; if (!Object.keys(r.pl).length) rooms.delete(r.id); } l.cv = ''; }
@@ -643,17 +648,19 @@ function create(env) {
   }
   /* 보스 공격: 바닥에 빨간 자리가 먼저 보이고(warn), at에 터져요. 자리에서 벗어나거나, 터지는 순간 대시하면 피해요 */
   function raidPos(p, q, t) { if (q.rx === undefined) return; let x = +q.rx, z = +q.rz; if (!isFinite(x) || !isFinite(z)) return; x = Math.max(-AR.x, Math.min(AR.x, x)); z = Math.max(AR.z0, Math.min(AR.z1, z)); const dt = Math.min(3, (t - p.pt) / 1000), d = Math.hypot(x - p.x, z - p.z), lim = dt * 8.5 + 6.5; if (d > lim) { x = p.x + (x - p.x) * lim / d; z = p.z + (z - p.z) * lim / d; } p.x = x; p.z = z; p.pt = t; }
+  /* 전설은 모인 친구들의 힘에 맞춰요 */
+  const legLv = (us) => Math.max(8, Math.min(LV, 1 + Math.round(us.reduce((a, u) => { const g = G(u); return a + Math.max(...g.team.map((i) => g.pets.find((p) => p.i === i).lv)); }, 0) / us.length)));
   function mythStart(r) {
-    const ks = Object.keys(r.pl), n = ks.length, f = fighter({ i: 'boss', s: r.boss.s, lv: LV, sz: 1 }); f.max = f.hp = Math.round(f.max * MYTH.hp * (1 + MYTH.co * (n - 1))); Object.assign(r, { f, st: 'fight', at: now(), end: now() + MYTH.time, next: now() + 3200, k: 0, an: 0, atk: [], q: [], ul: 0, life: 3 + n * 2, lmax: 3 + n * 2, mad: 0, diz: 0, shd: null, mv: mythMv(r.boss.s), bag: [] });
+    const ks = Object.keys(r.pl), n = ks.length, f = fighter({ i: 'boss', s: r.boss.s, lv: r.boss.lv = r.leg ? legLv(ks) : LV, sz: 1 }), Y = r.leg ? LEGD : MYTH, hp = r.leg ? 5 + n * 2 : 3 + n * 2; f.max = f.hp = Math.round(f.max * Y.hp * (1 + Y.co * (n - 1))); Object.assign(r, { f, st: 'fight', at: now(), end: now() + Y.time, next: now() + 3200, k: 0, an: 0, atk: [], q: [], ul: 0, life: hp, lmax: hp, mad: 0, diz: 0, shd: null, mv: mythMv(r.boss.s), bag: [] });
     ks.forEach((k, i) => { const p = r.pl[k]; p.x = n > 1 ? (i - (n - 1) / 2) * Math.min(3, 18 / (n - 1)) : 0; p.z = 11.5; p.pt = now(); p.da = 0; });
   }
   /* 신화의 능력 쓰기. 체력이 줄수록(66%, 33%) 더 많은 능력을 더 빨리 써요. 75·50·25%에서는 필살기: 초록 자리만 안전해요 */
   function mythWarn(r, t) {
-    const f = r.f, h = f.hp / f.max, ph = h > .66 ? 0 : h > .33 ? 1 : 2, sp = [1, .9, .8][ph], ks = Object.keys(r.pl).filter((k) => !(r.pl[k].down > t) && t - r.pl[k].pt < 12000), all = ks.length ? ks : Object.keys(r.pl), aim = () => r.pl[pick(all)], X = AR.x, C = (x, z, q) => ({ x: Math.max(-X, Math.min(X, x)), z: Math.max(AR.z0, Math.min(AR.z1, z)), r: q }), rx = () => rnd() * 2 * X - X, rz = () => AR.z0 + rnd() * (AR.z1 - AR.z0), mz = (AR.z0 + AR.z1) / 2;
+    const f = r.f, h = f.hp / f.max, ph = h > .66 ? 0 : h > .33 ? 1 : 2, sp = [1, .9, .8][ph] * (r.leg ? 1.12 : 1), ks = Object.keys(r.pl).filter((k) => !(r.pl[k].down > t) && t - r.pl[k].pt < 12000), all = ks.length ? ks : Object.keys(r.pl), aim = () => r.pl[pick(all)], X = AR.x, C = (x, z, q) => ({ x: Math.max(-X, Math.min(X, x)), z: Math.max(AR.z0, Math.min(AR.z1, z)), r: q }), rx = () => rnd() * 2 * X - X, rz = () => AR.z0 + rnd() * (AR.z1 - AR.z0), mz = (AR.z0 + AR.z1) / 2;
     const ray = (ox, oz, x, z, w, l) => { const d = Math.hypot(x - ox, z - oz) || 1; return { x: ox, z: oz, dx: (x - ox) / d, dz: (z - oz) / d, w, l: l || 20 }; }, turn = (ox, oz, a, w, l) => ({ x: ox, z: oz, dx: Math.sin(a), dz: Math.cos(a), w, l: l || 20 }); let last = t, nm = '';
     const put = (k, sh, w, m, dl, x) => { const on = Math.max(t, now()) + 550 + (dl || 0), o = Object.assign({ id: ++r.an, k, sh, m, on, at: on + w * sp, done: {} }, x || {}); r.atk.push(o); if (r.atk.length > 30) r.atk.shift(); rsay(r, { a: 'warn', id: o.id, k, sh, sf: o.sf, dk: o.dk, nm, on: o.on, at: o.at }); nm = ''; last = Math.max(last, o.at); return o; };
     if (ph && r.mad < ph) { r.mad = ph; rsay(r, { a: 'mad' }); }
-    const ult = h <= .75 - r.ul * .25 && r.ul < 3; let k; if (ult) { r.ul++; k = 'ult'; } else { const pool = r.mv.slice(0, [6, 9, 12][ph]).map((x) => x.k); r.bag = r.bag.filter((x) => pool.includes(x)); if (!r.bag.length) r.bag = pool.slice().sort(() => rnd() - .5); k = r.bag.shift(); if (k === 'shield' && r.shd) k = 'slam'; }
+    const ult = r.leg ? h <= .5 && !r.ul : h <= .75 - r.ul * .25 && r.ul < 3; let k; if (ult) { r.ul++; k = 'ult'; } else { const pool = r.mv.slice(0, (r.leg ? [4, 6, 7] : [6, 9, 12])[ph]).map((x) => x.k); r.bag = r.bag.filter((x) => pool.includes(x)); if (!r.bag.length) r.bag = pool.slice().sort(() => rnd() - .5); k = r.bag.shift(); if (k === 'shield' && r.shd) k = 'slam'; }
     r.k++; nm = r.mv.find((x) => x.k === k).n; let diz = 0; const F = {
       slam: () => put('slam', all.slice().sort(() => rnd() - .5).slice(0, 6).map((u) => C(r.pl[u].x, r.pl[u].z, 2.7)).concat([C(rx(), rz(), 2.4), C(rx(), rz(), 2.4)]), 1400, 1),
       beam: () => put('beam', all.slice(0, 4).map((u) => ray(0, AR.b, r.pl[u].x, r.pl[u].z, 1.6)), 1250, 1.1),
@@ -688,14 +695,18 @@ function create(env) {
   }
   function raidDmg(r, o, u, dash) {
     if (o.done[u] || r.st !== 'fight') return; o.done[u] = 1; const p = r.pl[u], f = p.team[p.cur], t = now(); if (!f || f.hp <= 0 || p.down > t) return; if (r.myth && t - p.pt > 12000) return; if (!inAtk(o, p.x, p.z)) return; if (p.bot ? p.sv : dash) { p.sp = Math.min(100, p.sp + 18); if (!p.bot) rsay(r, { a: 'dodge', u }); return; }
-    const gd = p.gd >= o.at, v = Math.max(1, Math.round(f.max * (r.myth ? MYTH.dmg : .31 + .035 * r.boss.tier) * o.m * Math.max(.6, Math.min(1.8, r.f.atk / f.def * .95)) * (eff(SP[r.f.s].type, SP[f.s].type) > 1 ? 1.25 : 1) * (gd ? .35 : 1))); f.hp = Math.max(0, f.hp - v); let ko = 0; if (f.hp <= 0) { ko = 1; if (!p.bot) { const j = p.team.findIndex((x) => x.hp > 0); if (j >= 0) p.cur = j; else { p.down = t + 6000; r.life--; } } else p.cd = t + 7000; } rsay(r, { a: 'hurt', u, v, gd: gd ? 1 : 0, ko }); if (r.life <= 0) raidEnd(r, false);
+    const gd = p.gd >= o.at, v = Math.max(1, Math.round(f.max * (r.myth ? (r.leg ? LEGD : MYTH).dmg : .31 + .035 * r.boss.tier) * o.m * Math.max(.6, Math.min(1.8, r.f.atk / f.def * .95)) * (eff(SP[r.f.s].type, SP[f.s].type) > 1 ? 1.25 : 1) * (gd ? .35 : 1))); f.hp = Math.max(0, f.hp - v); let ko = 0; if (f.hp <= 0) { ko = 1; if (!p.bot) { const j = p.team.findIndex((x) => x.hp > 0); if (j >= 0) p.cur = j; else { p.down = t + 6000; r.life--; } } else p.cd = t + 7000; } rsay(r, { a: 'hurt', u, v, gd: gd ? 1 : 0, ko }); if (r.life <= 0) raidEnd(r, false);
   }
   function raidEnd(r, win) { if (r.st === 'won' || r.st === 'lost') return; r.st = win ? 'won' : 'lost'; r.t = now(); r.res = {}; const tot = Object.values(r.pl).reduce((a, p) => a + p.dmg, 0) || 1; Object.keys(r.pl).forEach((u) => { const p = r.pl[u]; if (p.bot) return; const g = G(u), w = env.wallet(u), ev = [], tier = r.boss.tier, key = r.gate + ':' + r.boss.slot, x = { ev, coins: 0, orbs: [], share: Math.round(p.dmg / tot * 100), tries: 0 };
-    if (r.myth) { const got = g.myd[r.myth] === day(); if (win) { count(g, 'raid', 'legend'); p.team.forEach((f) => { const q = g.pets.find((z) => z.i === f.i); if (q) gainPet(g, q, got ? 60 : 300, ev); }); gainTr(g, got ? 20 : 150, ev); x.coins = got ? 10 : 80; x.got = got ? 1 : 0; if (!got) { x.orbs.push(giveOrb(g, 3)); x.tries = MYTH.links; } } else gainTr(g, 10, ev); }
+    if (r.leg) { if (win) { /* 이기면 모두 전설과 친구가 돼요 (신전마다 하루 한 마리) */
+      const got = g.cvd[r.myth] === day(), c = rooms.get(r.cv), s = r.boss.s; count(g, 'raid', 'legend', 'c' + r.myth); g.cv[r.myth] = (g.cv[r.myth] || 0) + 1; if (c && c.pl[u]) c.pl[u].done = 1;
+      p.team.forEach((f) => { const q = g.pets.find((z) => z.i === f.i); if (q) gainPet(g, q, (6 + r.boss.lv * 5) * (got ? .3 : 1), ev); }); gainTr(g, got ? 15 : 72, ev); x.coins = got ? 10 : 60; x.got = got ? 1 : 0;
+      if (!got) { g.cvd[r.myth] = day(); x.orbs.push(giveOrb(g, 2 + (rnd() < .3 ? 1 : 0))); x.pet = mk(s, r.boss.lv, { sz: 1.12, sh: rnd() < 1 / 25 ? 1 : 0, f: 20 }); g.pets.push(x.pet); if (g.team.length < 3) g.team.push(x.pet.i); dex(g, x.pet); g.n++; count(g, 'catch', SP[s].type); } } else gainTr(g, 10, ev); }
+    else if (r.myth) { const got = g.myd[r.myth] === day(); if (win) { count(g, 'raid', 'legend'); p.team.forEach((f) => { const q = g.pets.find((z) => z.i === f.i); if (q) gainPet(g, q, got ? 60 : 300, ev); }); gainTr(g, got ? 20 : 150, ev); x.coins = got ? 10 : 80; x.got = got ? 1 : 0; if (!got) { x.orbs.push(giveOrb(g, 3)); x.tries = MYTH.links; } } else gainTr(g, 10, ev); }
     else if (win) { const first = !g.raid[key]; Object.keys(g.raid).forEach((k) => { if (+k.split(':')[1] < r.boss.slot - 2) delete g.raid[k]; }); g.raid[key] = 1; count(g, 'raid'); p.team.forEach((f) => { const q = g.pets.find((z) => z.i === f.i); if (q) gainPet(g, q, 30 + r.boss.lv * 6 * (first ? 1 : .3), ev); }); gainTr(g, first ? 40 * tier : 10, ev);
       if (first) { x.coins = 15 + tier * 15; x.orbs.push(giveOrb(g, tier - 1 + (rnd() < .3 ? 1 : 0))); if (rnd() < .5) x.orbs.push(giveOrb(g, tier - 1)); const pool = Object.keys(ARMS).filter((a) => !g.arms.includes(a) && ARMS[a].r <= tier && ARMS[a].r >= tier - 1); if (pool.length && rnd() < [0, .15, .12, .12, .18][tier]) { x.arms = pick(pool); g.arms.push(x.arms); } x.tries = 3; }
     } else gainTr(g, 10, ev); w.coins += x.coins; r.res[u] = x; env.save(u, w); });
-    if (r.myth) { const c = rooms.get(r.cv); if (c && c.rd === r.id) { c.rd = ''; if (win) c.mt = mythNew(G(r.host && c.pl[r.host] ? r.host : Object.keys(r.pl)[0]), c.c, c.sd); } } }
+    if (r.leg) { const c = rooms.get(r.cv); if (c && c.ld === r.id) c.ld = ''; } else if (r.myth) { const c = rooms.get(r.cv); if (c && c.rd === r.id) { c.rd = ''; if (win) c.mt = mythNew(G(r.host && c.pl[r.host] ? r.host : Object.keys(r.pl)[0]), c.c, c.sd); } } }
   function raidTick(r) {
     if (r.st === 'lobby' && now() >= r.at && Object.keys(r.pl).length) { if (r.code) r.at = now() + 1e9; else raidStart(r); }
     let guard = 0; while (r.st === 'fight' && guard++ < 80) {
@@ -709,7 +720,7 @@ function create(env) {
     }
   }
   function raidView(r, u, since) { raidTick(r); const p = r.pl[u]; if (p && p.down && now() > p.down) { p.down = 0; p.team.forEach((f) => { f.hp = Math.round(f.max * .5); }); p.cur = 0; }
-    return { id: r.id, st: r.st, gate: r.gate, myth: r.myth, shd: r.shd ? r.shd.hp / r.shd.max : 0, code: r.code, cap: r.cap, host: r.host === u, boss: Object.assign({}, r.boss, r.f ? { hp: r.f.hp, max: r.f.max } : {}), at: r.st === 'lobby' ? Math.max(0, r.at - now()) : r.end - now(), life: r.life, lmax: r.lmax, mad: r.mad, diz: r.diz > now() ? r.diz - now() : 0, pl: Object.keys(r.pl).map((k) => { const q = r.pl[k], f = q.team[q.cur]; return { u: k, name: q.name, me: k === u, bot: !!q.bot, x: q.x, z: q.z, s: f.s, st: f.st, sh: f.sh, sz: f.sz, hp: f.hp, max: f.max, dmg: q.dmg, sp: q.sp, ob: k === u && f.oc !== undefined && orbOf(f) ? { k: f.orb.k, r: f.orb.r, n: orbOf(f).n, cd: Math.max(0, (q.oc || 0) - now()) } : undefined, down: q.down ? q.down - now() : 0, left: q.team.filter((x) => x.hp > 0).length }; }), log: r.log.filter((l) => l.n > (since || 0)).map((l) => (l.a === 'warn' ? Object.assign({}, l, { on: l.on - now(), at: l.at - now() }) : l)), res: r.res ? r.res[u] : null }; }
+    return { id: r.id, st: r.st, gate: r.gate, myth: r.myth, leg: r.leg ? 1 : 0, shd: r.shd ? r.shd.hp / r.shd.max : 0, code: r.code, cap: r.cap, host: r.host === u, boss: Object.assign({}, r.boss, r.f ? { hp: r.f.hp, max: r.f.max } : {}), at: r.st === 'lobby' ? Math.max(0, r.at - now()) : r.end - now(), life: r.life, lmax: r.lmax, mad: r.mad, diz: r.diz > now() ? r.diz - now() : 0, pl: Object.keys(r.pl).map((k) => { const q = r.pl[k], f = q.team[q.cur]; return { u: k, name: q.name, me: k === u, bot: !!q.bot, x: q.x, z: q.z, s: f.s, st: f.st, sh: f.sh, sz: f.sz, hp: f.hp, max: f.max, dmg: q.dmg, sp: q.sp, ob: k === u && f.oc !== undefined && orbOf(f) ? { k: f.orb.k, r: f.orb.r, n: orbOf(f).n, cd: Math.max(0, (q.oc || 0) - now()) } : undefined, down: q.down ? q.down - now() : 0, left: q.team.filter((x) => x.hp > 0).length }; }), log: r.log.filter((l) => l.n > (since || 0)).map((l) => (l.a === 'warn' ? Object.assign({}, l, { on: l.on - now(), at: l.at - now() }) : l)), res: r.res ? r.res[u] : null }; }
 
   /* ── 교환 · 초대 · 방 코드 ── */
   function newCode(kind, u) { let c; do c = String(int(1000, 9999)); while (codes.has(c)); codes.set(c, { kind, u, t: now() }); return c; }
@@ -845,15 +856,16 @@ function create(env) {
       const r = l.cv && rooms.get(l.cv); if (!r || !r.pl[u]) throw bad('동굴 탐험이 끝났어요', 404); r.t = now(); let ok = 1;
       if (q.k === 'gem') { const n = Math.floor(+q.n); if (r.st !== 0 || !(n >= 0 && n < 3)) throw bad('벌써 문이 열렸어요', 409); { const p = cmaze(r.c, r.sd).gems[n]; if (Math.hypot(r.pl[u].x - p[0], r.pl[u].z - p[1]) > 26) throw bad('조금 더 가까이 가요', 409); } if (!r.gems.includes(n)) r.gems.push(n); if (r.gems.length > 2) r.st = 1; }
       else if (q.k === 'song') { if (r.st !== 1) throw bad('벌써 문이 열렸어요', 409); ok = Array.isArray(q.a) && q.a.length === r.seq.length && r.seq.every((v, i) => v === +q.a[i]) ? 1 : 0; if (ok) r.st = 2; else r.seq = song(); }
-      else if (q.k === 'fight') { if (r.st !== 2) throw bad('지킴이가 길을 비켜 줬어요', 409); freeze(u); const top = Math.max(...g.team.map((i) => g.pets.find((x) => x.i === i).lv)), f = fighter({ i: 'cg', s: CGUARD[r.c], lv: Math.max(5, Math.min(LV, top + 2)), sz: 1.3, sh: 0 }); f.max = f.hp = Math.round(f.max * (1.15 + .25 * Math.min(3, g.team.length - 1))); return { battle: view(start('cave', sideOf(u), { u: '', name: '동굴 지킴이', arm: '', team: [f], cur: 0, pick: null }), u) }; }
+      else if (q.k === 'fight') { if (r.st !== 2) throw bad('지킴이가 길을 비켜 줬어요', 409); freeze(u); const top = Math.max(...g.team.map((i) => g.pets.find((x) => x.i === i).lv)), f = fighter({ i: 'cg', s: CGUARD[r.c], lv: Math.max(5, Math.min(LV, top + 4)), sz: 1.3, sh: 0 }); f.max = f.hp = Math.round(f.max * (1.35 + .3 * Math.min(3, g.team.length - 1))); return { battle: view(start('cave', sideOf(u), { u: '', name: '동굴 지킴이', arm: '', team: [f], cur: 0, pick: null }), u) }; }
       else if (q.k === 'bell') { if (r.st !== 3) throw bad('아직 종을 울릴 수 없어요', 409); r.st = 4; }
-      else if (q.k === 'legend') { if (r.st !== 4) throw bad('아직 신전 문이 닫혀 있어요', 409); if (r.pl[u].done) throw bad('전설은 다시 잠들었어요', 409); freeze(u); if (g.en < 5) g.en = 5; const top = Math.max(...g.team.map((i) => g.pets.find((x) => x.i === i).lv)), s = mk(r.pl[u].lg, Math.max(8, Math.min(50, top + (g.team.length > 1 ? 1 : 0))), { sz: 1.12, sh: rnd() < 1 / 25 ? 1 : 0 }), foe = wildFoe(s), f = foe.team[0]; f.boss = 1; f.max = f.hp = Math.round(f.max * (1 + Math.max(0, s.lv - 14) * .012) * [.5, .78, 1.12, 1.4, 1.7, 2][Math.min(5, g.team.length - 1)]); return { battle: view(start('legend', sideOf(u), foe, { wild: s, tries: 0, cave: r.c, rest: g.cvd[r.c] === day() }), u) }; }
+      else if (q.k === 'join2') { const on = caveRaid(r); if (!on) throw bad('레이드가 벌써 끝났어요', 409); if (on.st !== 'lobby' && !on.pl[u]) throw bad('벌써 싸우고 있어요. 끝날 때까지 기다려요!', 409); freeze(u); if (!on.pl[u]) raidJoin(on, u); return { raid: raidView(on, u), cave: caveView(r, u) }; }
+      else if (q.k === 'legend') { if (r.st !== 4) throw bad('아직 신전 문이 닫혀 있어요', 409); if (r.pl[u].done) throw bad('전설은 다시 잠들었어요', 409); freeze(u); const on = mythRaid(r, 'ld'); if (on && (on.st === 'lobby' || on.pl[u])) { if (!on.pl[u]) raidJoin(on, u); return { raid: raidView(on, u), cave: caveView(r, u) }; } return newRaid(r, u, r.pl[u].lg, legLv([u]), 1); }
       else if (q.k === 'trace' || q.k === 'myth') {
         const me = r.pl[u], m = r.mt, on = mythRaid(r); if (r.st !== 4) throw bad('아직 신화의 기운이 느껴지지 않아요', 409);
         if (q.k === 'myth' && on) { if (on.st !== 'lobby') throw bad('벌써 싸우고 있어요. 끝날 때까지 기다려요!', 409); freeze(u); if (!on.pl[u]) raidJoin(on, u); return { raid: raidView(on, u), cave: caveView(r, u) }; }
         const at = m.p[m.n]; if (Math.hypot(me.x - at[0], me.z - at[1]) > 26) throw bad('조금 더 가까이 가요', 409);
         if (q.k === 'trace') { if (m.n >= MTN) throw bad('흔적을 모두 찾았어요', 409); m.n++; r.tby = L2(u).name || ''; }
-        else { if (m.n < MTN) throw bad('흔적을 먼저 찾아야 해요', 409); freeze(u); const x = { id: rid(), t: now(), gate: -1, myth: r.c, cv: r.id, boss: { gate: -1, s: m.s, tier: 5, lv: LV, slot: day() }, st: 'lobby', at: now() + 60000, big: 0, cap: CAVEN, host: u, pl: {}, log: [], n: 0, code: '' }; rooms.set(x.id, x); raidJoin(x, u); r.rd = x.id; return { raid: raidView(x, u), cave: caveView(r, u) }; }
+        else { if (m.n < MTN) throw bad('흔적을 먼저 찾아야 해요', 409); freeze(u); return newRaid(r, u, m.s, LV, 0); }
       }
       else throw bad('모르는 요청이에요'); return { ok, cave: caveView(r, u) };
     },
@@ -938,5 +950,5 @@ function create(env) {
   }
   return { call, G, me, live, battles, rooms, codes, L };
 }
-return { TOUGH, WALL, needS, stonesOf, XM, XMAS_IDS, xmDate, xgifts, BLD, SPOT, MED, CASES, caseOf, TOWNS, FOLK, BADGE, RULE, inTown, townAt, roadDa, npcLv, PONDS, RACE, RINGS, digs, DAILY, STAMP, BADGES, LV, SHOP, SP, REPS, WILD_IDS, SECRET, FX, SFX, SK, TRAIT, CAVES, croom, cmaze, ghostAt, mythAt, mythMv, CGUARD, legendsOf, mythsOf, MYTH, CAVEN, VER, RLV, CLV, CDAY, candyCost, HOME, FURN, SKIN, FOOD, heartOf, rivalAt, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, swimOf, SEA, ISLES, seaAt, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, ORBSK, orbFit, orbMove, orbSay, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, LOBBY, LEGEND, RAIDT, legendOn, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
+return { TOUGH, WALL, needS, stonesOf, XM, XMAS_IDS, xmDate, xgifts, BLD, SPOT, MED, CASES, caseOf, TOWNS, FOLK, BADGE, RULE, inTown, townAt, roadDa, npcLv, PONDS, RACE, RINGS, digs, DAILY, STAMP, BADGES, LV, SHOP, SP, REPS, WILD_IDS, SECRET, FX, SFX, SK, TRAIT, CAVES, croom, cmaze, ghostAt, mythAt, mythMv, CGUARD, legendsOf, mythsOf, MYTH, LEGD, CAVEN, VER, RLV, CLV, CDAY, candyCost, HOME, FURN, SKIN, FOOD, heartOf, rivalAt, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, swimOf, SEA, ISLES, seaAt, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, ORBSK, orbFit, orbMove, orbSay, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, LOBBY, LEGEND, RAIDT, legendOn, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
 });
