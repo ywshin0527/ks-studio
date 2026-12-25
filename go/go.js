@@ -1,13 +1,13 @@
 /* STARLIGHT GO: 3D 세상을 탐험하고, 배틀하고, 교환하고, 레이드해요.
    규칙과 결과는 모두 서버(server/gocore.js)가 정하고, 이 파일은 화면과 조작만 맡아요. */
 import { T, pet, trainer, HAIR, FIT } from './model.js';
-import { createWorld } from './world.js?v=5';
-import { createTowns } from './town.js?v=5';
+import { createWorld } from './world.js?v=6';
+import { createTowns } from './town.js?v=6';
 import { createXmas } from './xmas.js?v=1';
 import { createFun, dayDlg } from './fun.js';
 import { openCave } from './cave.js';
 import { createSea } from './sea.js';
-import { openHome, hearts } from './home.js?v=4';
+import { openHome, hearts } from './home.js?v=5';
 import { createOrbFx } from './orbfx.js';
 import { createFlow } from './flow.js?v=2';
 import { createWay } from './way.js';
