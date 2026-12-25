@@ -361,7 +361,26 @@ body[data-tab=admin] #admin[hidden]{display:none}
 @keyframes evoFadeIn{from{opacity:0}to{opacity:1}}@keyframes evoRayIn{to{opacity:1}}@keyframes evoShake{0%{translate:-3px 0}50%{translate:3px -2px}100%{translate:-3px 0}}@keyframes evoGlow{to{filter:brightness(5) saturate(0)}}@keyframes evoGone{to{opacity:0}}
 @keyframes evoNew{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}@keyframes evoFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 .shy svg{filter:hue-rotate(140deg) saturate(1.25)}
+/* ===== 크리스마스 옷: 12월 24일부터 1월 10일까지 저절로 입어요 (?xmas 를 붙이면 미리 볼 수 있어요) ===== */
+.xm{--bg:#04120f;--bar:#0a231d;--card:#0c261f;--card2:#143a2f;--text:#fffaf0;--muted:#a9c9bb;--border:#24513f;--accent:#e23b4e;--accent2:#f59e0b;--sky:#bfe9d6}
+.xm body{background:radial-gradient(900px 520px at 10% -8%,#0f7a5455,transparent 70%),radial-gradient(800px 520px at 100% 6%,#d0263f3d,transparent 70%),var(--bg);background-attachment:fixed}
+.xm .top{background:#0a231de0;border-color:#fde68a44}.xm .logo span{background-image:linear-gradient(90deg,#fff,#fde68a)}.xm .search{background:#051511}
+.xm .top::after{content:"";position:absolute;left:34px;right:34px;top:100%;height:16px;pointer-events:none;background:radial-gradient(circle 4px at 17px 9px,#ff5a68 90%,#0000),radial-gradient(circle 4px at 51px 9px,#ffd54a 90%,#0000),radial-gradient(circle 4px at 85px 9px,#4ade80 90%,#0000),radial-gradient(circle 4px at 119px 9px,#7dd3fc 90%,#0000),linear-gradient(#fde68a66,#fde68a66) 0 2px/100% 1px no-repeat;background-size:136px 16px,136px 16px,136px 16px,136px 16px,100% 1px;filter:drop-shadow(0 0 5px #ffe9a8aa);animation:xmL 2.2s ease-in-out infinite alternate}
+@keyframes xmL{from{opacity:.55}to{opacity:1}}
+.xm .coin{background:linear-gradient(90deg,#14532d,#9f1d32);box-shadow:0 0 18px #fde68a33}.xm .coin .ci{filter:drop-shadow(0 0 5px #fde68a)}
+.xm .hero{background:radial-gradient(520px 240px at 50% 0%,#fde68a38,transparent 70%),radial-gradient(420px 220px at 90% 100%,#e23b4e44,transparent 70%),linear-gradient(180deg,#10402f,#06191a);box-shadow:inset 0 0 0 1px #fde68a33}
+.xm .hero::before{content:"❄";color:#dff6ff}.xm .hero::after{content:"★";color:#ffd54a}.xm .hero small{color:#fde68a}.xm .hero p{color:#d8eee3}
+.xm .hero h1{background-image:linear-gradient(90deg,#fff,#fde68a 50%,#ff9aa5)}.xm .row-h h2 em{background-image:linear-gradient(90deg,#6ee7a8,#ffd54a,#ff8794)}
+.xm .cards{scrollbar-color:#2f7a5c transparent}.xm .ucard,.xm .post,.xm .chat{background:linear-gradient(180deg,#11392d,#08201b)}.xm .ucard:hover{border-color:#fde68a99;box-shadow:0 22px 40px #0f7a5455,0 0 0 1px #fde68a55}
+.xm .row-btn,.xm .go{background:linear-gradient(90deg,#c81e3a,#e2553b)}.xm .uc-act button.on{color:#fff}.xm #gameCards>.ucard::before{-webkit-text-stroke-color:#fde68a}
+.xm .post.notice{border-color:#fde68a88}.xm .drop{background:linear-gradient(90deg,#14532d,#9f1d32)}.xm .miner{background:radial-gradient(400px 200px at 0% 0%,#fde68a26,transparent 70%),linear-gradient(135deg,#11392d,#06191a)}
+.xm .botm{background:linear-gradient(120deg,#3b2a0a,#7a1c2c 60%,#0c2a21)}.xm .play{background:linear-gradient(90deg,#fde68a,#ffb35c)}.xm .cm.me{background:linear-gradient(135deg,#15803d,#c81e3a)}.xm .nb{box-shadow:0 0 0 2px #08201b}
+.xsn{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}.xsn i{position:absolute;inset:-420px 0 0;background-size:420px 420px;background-image:radial-gradient(2.4px 2.4px at 12% 18%,#fff,#0000),radial-gradient(1.8px 1.8px at 64% 8%,#fffd,#0000),radial-gradient(2.8px 2.8px at 38% 52%,#fffc,#0000),radial-gradient(1.8px 1.8px at 86% 62%,#fff,#0000),radial-gradient(2.2px 2.2px at 22% 86%,#fffc,#0000);opacity:.8;animation:xmS 26s linear infinite}.xsn i+i{background-size:210px 210px;opacity:.45;animation-duration:22s}
+@keyframes xmS{to{transform:translateY(420px)}}
+@media(max-width:900px){.xm .hero::after{right:7%;bottom:auto;top:9%;font-size:34px}.xm .top{background:#0a231df5}.xm .top-links{background:#0a231df2}.xm .top::after{height:14px}}
+@media(prefers-reduced-motion:reduce){.xsn i,.xm .top::after{animation:none}}
 </style>
+<script>(function(){var d=new Date(Date.now()+324e5),m=d.getUTCMonth()+1,n=d.getUTCDate();if((m===12&&n>=24)||(m===1&&n<=10)||/[?&]xmas\b/.test(location.search))document.documentElement.classList.add("xm")})()</script>
 </head>
 <body>
 <header class="top">
@@ -372,6 +391,7 @@ body[data-tab=admin] #admin[hidden]{display:none}
   <button class="me" id="meBtn">🔑 <span id="meName">로그인</span></button>
 </header>
 
+<script>if(document.documentElement.classList.contains("xm"))document.write('<div class="xsn" aria-hidden="true"><i></i><i></i></div>')</script>
 <main class="main">
   <section id="gview" class="gview"></section>
   <div id="home-only">

@@ -400,7 +400,7 @@ const MYW = { fire: '불꽃', water: '파도', grass: '숲', elec: '번개', sta
 const MYV = { slam: '내려치기', beam: '꿰뚫는 빛줄기', rain: '소나기', rush: '돌진', fan: '부채 바람', waves: '세 겹 해일', ring: '고리', cross: '열십자 베기', chase: '끈질긴 추적', wall: '성벽', spiral: '소용돌이', meteor: '유성', check: '바둑판', clones: '세 분신', sweep: '휩쓸기', dark: '어둠의 장막', shield: '보호막' };
 /* 신화는 13가지, 전설은 8가지 */
 const mythMv = (s) => { const ks = Object.keys(MYV).slice(1), R = SP[s].rar, i = Object.keys(SP).filter((x) => SP[x].rar === R).indexOf(s); return ['slam', ...Array.from({ length: R === 5 ? 11 : 6 }, (_, j) => ks[(i * 5 + j * 3) % 16])].map((k) => ({ k, n: MYW[SP[s].type] + ' ' + MYV[k] })).concat({ k: 'ult', n: SK[s].n }); };
-const VER = 22; // go/index.html 의 gocore.js?v= 숫자와 같아야 해요. 서버가 더 새것이면 화면이 스스로 새로고침해요
+const VER = 23; // go/index.html 의 gocore.js?v= 숫자와 같아야 해요. 서버가 더 새것이면 화면이 스스로 새로고침해요
 const CAVEN = 10; // 동굴에 함께 들어갈 수 있는 사람 수
 const legendsOf = (t) => Object.keys(SP).filter((s) => SP[s].type === t && SP[s].rar === 4 && !SP[s].xm);
 /* ───── 우리 집 ───── */
