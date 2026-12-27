@@ -393,7 +393,9 @@ async function teamPost(act, b, u) {
   const get = (p) => { const k = p + str(b.id, 40); if (!Object.prototype.hasOwnProperty.call(C.team, k)) throw bad('없어졌어요. 다시 봐 주세요', 404); return C.team[k]; };
   const boss = () => { if (!isOwner(u)) throw bad('대장만 할 수 있어요', 403); }, who = (v) => { const id = str(v, 16).toLowerCase(); if (id && !isTeam(id)) throw bad('팀원이 아니에요'); return id; };
   const text = (n) => { const t = line(b.text, n); if (!t) throw bad('내용을 적어 주세요'); return t; }, mine = (x) => { if (x.by !== u && !isAdmin(u)) throw bad('내가 쓴 것만 지울 수 있어요', 403); };
-  if (act === 'task-add') { const id = rid(); await save('t_' + id, { id, text: text(80), who: who(b.who), st: 0, by: u, t: now() }); }
+  const due = (v) => { const d = str(v, 10); if (d && !(/^20\d\d-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d)))) throw bad('날짜를 다시 봐 주세요'); return d; }, memo = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').trim().slice(0, 1000) : ''), stOf = (v) => { const n = Math.floor(+(v || 0)); if (!(n >= 0 && n <= 3)) throw bad('없는 칸이에요'); return n; };
+  if (act === 'task-add') { const id = rid(); await save('t_' + id, { id, text: text(80), who: who(b.who), st: stOf(b.st), due: due(b.due), memo: memo(b.memo), by: u, t: now() }); }
+  else if (act === 'task-edit') { const x = get('t_'), n = { text: text(80), who: who(b.who), st: stOf(b.st), due: due(b.due), memo: memo(b.memo) }; await save('t_' + x.id, Object.assign({}, x, n)); }
   else if (act === 'task-move') { const x = get('t_'), st = Math.floor(+b.st); if (!(st >= 0 && st <= 3)) throw bad('없는 칸이에요'); x.st = st; await save('t_' + x.id, x); }
   else if (act === 'task-who') { const x = get('t_'); x.who = who(b.who); await save('t_' + x.id, x); }
   else if (act === 'task-del') { const x = get('t_'); mine(x); await drop('t_' + x.id); }
