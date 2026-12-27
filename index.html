@@ -652,7 +652,7 @@ function drawHome(){
   $("officialCards").innerHTML=off.map(card).join("")||'<p class="note">'+(S.q?"찾는 게임이 없어요":"KS STUDIO 게임이 곧 올라와요!")+'</p>';
   var us=S.games.filter(function(g){return !g.official&&matches(g)}).sort(function(a,b){return score(b)-score(a)});
   $("gameCards").innerHTML=us.map(card).join("")||'<p class="note">'+(S.q?"찾는 게임이 없어요":"아직 올라온 게임이 없어요. 첫 번째로 올려 보세요!")+'</p>';
-  $("mineCards").innerHTML='<a class="card" href="#" data-kart><div class="thumb" style="background:linear-gradient(135deg,#ff7a59,#8b5cf6)">🏎️<span class="tag">하루 1번 <i class=ci></i> +10</span></div><b>카트 레이스</b><small>3등 안에 들면 맵 클리어!</small></a><a class="card" href="warp/" data-warp><div class="thumb"><img src="icons/warp.webp?v=2" alt=""><span class="tag">'+(w.warp&&w.warp.got===today()?'✅ 오늘 완료':'하루 1번 <i class=ci></i> +15')+'</span></div><b>워프 게이트</b><small>'+(w.warp&&w.warp.got===today()?'내 최고 기록 '+w.warp.best+'점':'오늘 목표 '+(w.warp?(w.warp.d===today()?w.warp.base:w.warp.best)+10:10)+'점!')+'</small></a>'+S.mines.map(function(m){
+  $("mineCards").innerHTML='<a class="card" href="#" data-kart><div class="thumb" style="background:linear-gradient(135deg,#ff7a59,#8b5cf6)">🏎️<span class="tag">하루 1번 <i class=ci></i> +10</span></div><b>카트 레이스</b><small>3등 안에 들면 맵 클리어!</small></a>'+MINI.map(function(q){var m=q[0]==="warp"?w.warp:(w.mini||{})[q[0]],dn=m&&m.got===today();return '<a class="card" href="'+q[1]+'/" data-mini="'+q[0]+'"><div class="thumb"><img src="icons/'+q[1]+'.webp?v='+q[3]+'" alt=""><span class="tag">'+(dn?'✅ 오늘 완료':'하루 1번 <i class=ci></i> +15')+'</span></div><b>'+q[2]+'</b><small>'+(dn?'내 최고 기록 '+m.best+'점':'오늘 목표 '+(m?(m.d===today()?m.base:m.best)+10:10)+'점!')+'</small></a>'}).join('')+S.mines.map(function(m){
     var done=w.claims&&w.claims[m.id]===today();
     return '<div><a class="card" href="'+esc(/^https:\/\//.test(m.url)?m.url:"#")+'" target="_blank" rel="noopener noreferrer"><div class="thumb" style="background:linear-gradient(135deg,hsl('+hue(m.name)+',55%,45%),hsl('+((hue(m.name)+50)%360)+',55%,25%))">⛏<span class="tag">'+(done?"✅ 오늘 완료":"<i class=ci></i> +"+m.coins)+'</span></div><b>'+esc(m.name)+'</b><small>'+esc(m.sub)+'</small></a><div class="uc-act"><button data-claim="'+esc(m.id)+'"><i class=ci></i> 오늘 보상 받기</button></div></div>';
   }).join("");
@@ -964,6 +964,8 @@ $("upGo").onclick=async function(){
 function name_(){return name()}
 
 /* ───────── 별 광산: 어드민이 직접 만든 게임을 등록 (링크 + 하루 1번 받는 스타더스트) ───────── */
+/* 미니게임: [서버 이름, 폴더, 이름, 그림 번호] */
+var MINI=[["warp","warp","워프 게이트",2],["stack","skystack","스카이 스택",1],["core","deepcore","딥 코어",1],["freeze","freeze","프리즈 존",1]];
 var TIERS=[{n:"돌멩이 광부",i:"🪨",at:0,c:"#9ca3af"},{n:"구리 광부",i:"🟤",at:30,c:"#d97706"},{n:"은 광부",i:"⚪",at:100,c:"#cbd5e1"},{n:"금 광부",i:"🟡",at:300,c:"#fbbf24"},{n:"다이아 광부",i:"💎",at:1000,c:"#67e8f9"}];
 function tierOf(m){var t=0;TIERS.forEach(function(x,i){if(m>=x.at)t=i});return t}
 function ymd(d){var k=new Date(d.getTime()+9*36e5);return k.getUTCFullYear()+"-"+("0"+(k.getUTCMonth()+1)).slice(-2)+"-"+("0"+k.getUTCDate()).slice(-2)}
@@ -997,7 +999,7 @@ function evoInfo(m,st){return m.wild?WILD.info(m,st):REP.info(m,st)}
 function masTone(m,t){return t+" "+m.cp}
 function masTopics(){return [
  {k:"스타더스트",t:"스타더스트는 KS STUDIO 광장 안에서만 쓰는 별가루 화폐예요. 가입하면 "+START_COINS+"개를 주고, 스타더스트 이벤트와 별 광산에서 더 모을 수 있어요."},
- {k:"별 광산",t:"별 광산에서 게임을 깨면 스타더스트를 받아요. 카트 레이스는 3등 안에 들면 +10, 워프 게이트는 내 최고 기록보다 10점 높으면 +15(각각 하루 한 번)! 연속으로 채굴하면 보너스가 붙고(최대 +5), 채굴량이 쌓이면 "+TIERS.map(function(x){return x.i}).join("→")+" 순서로 광부 등급이 올라가요."},
+ {k:"별 광산",t:"별 광산에서 게임을 깨면 스타더스트를 받아요. 카트 레이스는 3등 안에 들면 +10, 워프 게이트·스카이 스택·딥 코어·프리즈 존은 내 최고 기록보다 10점 높으면 +15(게임마다 하루 한 번)! 연속으로 채굴하면 보너스가 붙고(최대 +5), 채굴량이 쌓이면 "+TIERS.map(function(x){return x.i}).join("→")+" 순서로 광부 등급이 올라가요."},
  {k:"게임 올리기",t:"플레이어 게임의 '게임 올리기' 버튼으로 내 게임 링크를 올릴 수 있어요. 올라온 게임은 새 창에서 열리고, 플레이와 좋아요가 많으면 순위가 올라가요."},
  {k:"소식·이야기",t:"소식·이야기에서 글과 댓글을 쓸 수 있어요. 스타더스트 이벤트가 열리면 '받기' 버튼으로 스타더스트를 가져가요. 기간이 끝나면 못 받으니 서둘러요!"},
  {k:"오리지널",t:"ORIGINALS는 KS STUDIO가 직접 만든 공식 게임이에요. 대표 게임은 STARLIGHT GO예요! 카드를 누르면 설명이 나오고, 플레이 버튼으로 새 창에서 열려요."},
@@ -1517,7 +1519,8 @@ function masAsk(raw){
   var nav=[["#home",/(홈|메인|처음 ?화면)/],["#official",/(오리지널|공식)/],["#games",/(플레이어|친구들 ?게임|유저)/],["#community",/(소식|이야기|커뮤니티|공지|글|이벤트)/],["#mine",/(채굴장|광산|별 ?광산)/],["#shop",/(상점|가게|먹이|키우기|다마고치)/]];
   if(verb)for(var i=0;i<nav.length;i++)if(has(nav[i][1])&&!has(/(카트|레이스)/)){masGo(nav[i][0]);return say("데려왔어요")}
   /* 워프 게이트 · 카트 */
-  if(has(/(워프|게이트)/)){setTimeout(function(){location.href="warp/"},700);return say("워프 게이트로 날아가요! 최고 기록보다 10점 높으면 +15")}
+  var mg=[[/(워프|게이트)/,0],[/(스카이|스택|탑 ?쌓)/,1],[/(딥 ?코어|드릴)/,2],[/(프리즈)/,3]];
+  for(var mi=0;mi<mg.length;mi++)if(has(mg[mi][0])){var mq=MINI[mg[mi][1]];setTimeout(function(){location.href=mq[1]+"/"},700);return say(mq[2]+" 열게요! 최고 기록보다 10점 높으면 +15")}
   if(has(/(카트|레이스)/)&&(verb||has(/(해줘|하자)/))){var k=document.querySelector("[data-kart]");if(k){masGo("#mine");setTimeout(function(){k.click()},200);return say("카트 레이스 열게요! 3등 안에 들면 +10")}}
   /* 내 정보 */
   if(has(/(내 ?(코인|스타더스트|더스트)|잔액|(코인|스타더스트|더스트) ?(얼마|몇)|돈 ?(얼마|몇))/))return say("지금 스타더스트가 "+w.coins+"개 있어요")

@@ -97,6 +97,20 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
       off += 60000; r = (await post(50, r.ticket)).j; assert.strictEqual(r.got, 15); assert.strictEqual(r.best, 50);
     } finally { Date.now = real; }
   });
+  await t('미니게임 셋: 게임마다 따로 15개, 없는 게임은 안 됨', async () => {
+    const real = Date.now; let off = 0; Date.now = () => real() + off;
+    try {
+      for (const k of ['stack', 'core', 'freeze']) {
+        const v = (await call('GET', '/api/mini/' + k, null, b)).j; assert.strictEqual(v.goal, 10); assert.strictEqual(v.done, false);
+        assert.strictEqual((await call('POST', '/api/mini/' + k, { score: 900, ticket: v.ticket }, b)).s, 400);
+        off += 60000; const r = (await call('POST', '/api/mini/' + k, { score: 21, ticket: v.ticket }, b)).j; assert.strictEqual(r.got, 15); assert.strictEqual(r.best, 21);
+        off += 60000; const z = (await call('POST', '/api/mini/' + k, { score: 40, ticket: r.ticket }, b)).j; assert.strictEqual(z.got, 0); assert.strictEqual(z.best, 40);
+      }
+      const w = (await call('GET', '/api/data', null, b)).j.data.wallets[0]; assert.strictEqual(Object.keys(w.mini).length, 3);
+      const v = (await call('GET', '/api/mini/stack', null, b)).j; assert.strictEqual((await call('POST', '/api/mini/core', { score: 1, ticket: v.ticket }, b)).s, 400, '다른 게임 표');
+      assert.strictEqual((await call('GET', '/api/mini/constructor', null, b)).s, 404); off += 864e5; assert.strictEqual((await call('GET', '/api/mini/core', null, b)).j.goal, 50);
+    } finally { Date.now = real; }
+  });
   await t('일반 유저는 어드민 기능을 못 씀', async () => {
     for (const p of ['/api/admin/give', '/api/admin/gift-all', '/api/admin/reset-password', '/api/admin/official', '/api/admin/import'])
       assert.strictEqual((await call('POST', p, { id: 'alice', coins: 999 }, a)).s, 403, p);

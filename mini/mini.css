@@ -1,0 +1,37 @@
+/* KS STUDIO 별 광산 미니게임이 함께 쓰는 화면 (설명, 점수, 목표, 결과) */
+:root{color-scheme:dark;--ink:#f6f4ff;--dim:#b8b5d0;--a:#ffd15a;--b:#ff7a2f;--card:rgba(16,14,34,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b0a18;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+body.playing #mute{display:none}
+.hud{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;z-index:2}
+.score{font:clamp(32px,6vw,48px)/1 Audiowide,"Noto Sans KR",sans-serif;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.sub{font-size:13px;margin-top:5px;text-shadow:0 1px 6px #000}
+.right{text-align:right}
+.pop{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);font:clamp(26px,6vw,44px)/1.1 Audiowide,"Noto Sans KR",sans-serif;font-weight:700;color:var(--a);text-shadow:0 2px 18px rgba(0,0,0,.7);pointer-events:none;opacity:0;white-space:nowrap;z-index:3}
+.pop.show{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}60%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(6,5,16,.45);transition:opacity .3s;overflow:auto;z-index:5}
+.overlay.hide{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.card{margin:auto;max-width:440px;width:100%;text-align:center;padding:28px 26px;border-radius:20px;background:var(--card);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px);word-break:keep-all}
+h1{font:clamp(32px,8vw,46px)/1.05 Audiowide,sans-serif;margin:0 0 4px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ko{font-weight:700;margin:0 0 14px!important;color:var(--ink)!important}
+.card p{margin:0 0 14px;color:var(--dim)}
+.rules{text-align:left;margin:0 auto 16px;padding:0;list-style:none;font-size:15px;display:grid;gap:8px}
+.rules li{display:flex;gap:11px;align-items:flex-start}
+.rules li::before{content:"";flex:none;width:11px;height:11px;margin-top:6px;border-radius:50%;background:var(--d)}
+.goal{margin:0 0 16px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);font-size:15px;line-height:1.6}
+.goal b,.goal a{color:var(--a)}.goal strong{display:block;font-size:19px}
+button{font:700 17px "Noto Sans KR",sans-serif;min-height:52px;padding:0 32px;border:0;border-radius:14px;cursor:pointer;color:#160c02;background:linear-gradient(90deg,var(--a),var(--b));touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
+#resend{display:block;margin:0 auto 12px;background:#fff}
+.lnk{display:block;width:fit-content;margin:12px auto 0;color:var(--dim);font-size:14px;padding:6px 10px;text-decoration:none}
+.lnk:hover{color:#fff}
+.big{font:clamp(48px,11vw,68px)/1 Audiowide,sans-serif;margin:4px 0}
+#mute{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:6;min-height:40px;padding:0 14px;font-size:13px;color:var(--ink);background:rgba(20,18,40,.7);border:1px solid rgba(255,255,255,.2);border-radius:99px}
+@media (max-width:480px){.overlay{padding:12px}.card{padding:20px 17px}.rules{font-size:14px;gap:6px}.goal{font-size:14px;padding:10px}}
+@media (max-height:600px){.card{padding:16px 20px}.rules,.goal,.card p{margin-bottom:10px}h1{font-size:30px}.big{font-size:42px}button{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.pop.show{animation-duration:.9s;animation-timing-function:steps(1)}}
+.ci{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYmFlNmZkIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2M0YThmYSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y0NzJiNiIvPjwvbGluZWFyR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNlOWQ1ZmYiIHN0b3Atb3BhY2l0eT0iLjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlOWQ1ZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPgo8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjgiIHI9IjEyNCIgZmlsbD0idXJsKCNyKSIvPgo8cGF0aCBkPSJNMTI4IDE0UTE0NiA5OCAyNDIgMTI4UTE0NiAxNTggMTI4IDI0MlExMTAgMTU4IDE0IDEyOFExMTAgOTggMTI4IDE0WiIgZmlsbD0idXJsKCNiKSIgc3Ryb2tlPSIjM2IyNDc4IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xMjggNjBRMTM4IDExMiAxOTAgMTI4UTEzOCAxNDQgMTI4IDE5NlExMTggMTQ0IDY2IDEyOFExMTggMTEyIDEyOCA2MFoiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii40NSIvPgo8cGF0aCBkPSJNMjA0IDM2UTIwNiA1MiAyMjIgNTRRMjA2IDU4IDIwNCA3NFEyMDIgNTggMTg2IDU0UTIwMiA1MiAyMDQgMzZaIiBmaWxsPSIjZmZmNmMyIiBzdHJva2U9IiMzYjI0NzgiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSI0NiIgY3k9IjIwNiIgcj0iOSIgZmlsbD0iI2ZmZjZjMiIgc3Ryb2tlPSIjM2IyNDc4IiBzdHJva2Utd2lkdGg9IjQiLz48L3N2Zz4=) center/contain no-repeat}
