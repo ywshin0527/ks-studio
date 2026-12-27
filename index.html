@@ -193,10 +193,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .row-btn,.go{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border-radius:999px;font-weight:800;border:0}
 .row-btn{margin-top:8px;padding:9px 20px}
 .ghost,.danger{border-radius:999px}
-.cards{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding:18px 8px 26px;margin:0 -8px;scrollbar-width:thin;scrollbar-color:#5b4aa8 transparent}
-.cards>*{flex:0 0 224px;scroll-snap-align:start}
-#officialCards{flex-wrap:wrap;justify-content:center;overflow:visible}
-#officialCards>*{flex-basis:250px}
+/* 옆으로 밀지 않고 여러 줄로 아래로 내려가요 */
+.cards{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px;padding:18px 0 26px}.cards>*{min-width:0}.cards>.note{grid-column:1/-1;text-align:center}
+#officialCards{display:flex;flex-wrap:wrap;justify-content:center}
+#officialCards>*{flex:0 0 250px}
 .ucard{box-sizing:border-box;position:relative;background:linear-gradient(180deg,#1d1546,#120b2e);border:1px solid #ffffff18;border-radius:30px;padding:12px 12px 14px;transition:transform .22s,box-shadow .22s,border-color .22s}
 .ucard:hover{transform:translateY(-10px);border-color:#c4b5fd88;box-shadow:0 22px 40px #a78bfa40,0 0 0 1px #c4b5fd44}
 .cards .card .thumb{aspect-ratio:1;border-radius:22px;border:0;font-size:64px;box-shadow:0 8px 20px #0007;transition:none}
@@ -205,8 +205,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .uc-by{margin:4px 4px 0}.uc-act{margin:6px 4px 0}
 .uc-act button{border-radius:999px}.uc-act button.on{background:var(--accent);color:#1a0b44;border-color:var(--accent)}
 #gameCards{counter-reset:rk}
-#gameCards>.ucard{counter-increment:rk}
-#gameCards>.ucard::before{content:counter(rk);position:absolute;left:12px;top:150px;z-index:2;font:900 74px/1 "Arial Black",Arial,sans-serif;color:#0a061a99;-webkit-text-stroke:2px #f9a8d4;pointer-events:none;text-shadow:0 4px 14px #000a}
+#gameCards>.ucard{counter-increment:rk;container-type:inline-size}#gameCards .tag{left:auto;right:6px}
+#gameCards>.ucard::before{content:counter(rk);position:absolute;left:12px;top:calc(100cqw - 50px);z-index:2;font:900 74px/1 "Arial Black",Arial,sans-serif;color:#0a061a99;-webkit-text-stroke:2px #f9a8d4;pointer-events:none;text-shadow:0 4px 14px #000a}
 .post{border-radius:22px;border:1px solid #ffffff18;border-left:1px solid #ffffff18;background:linear-gradient(180deg,#1b1442,#120b2e)}.post.notice{border-color:#f9a8d466}
 .drop{background:linear-gradient(90deg,#3b1a85,#8a1d63);border:1px solid #ffffff2a;border-radius:24px}
 .miner{border-radius:30px;background:radial-gradient(400px 200px at 0% 0%,#a78bfa33,transparent 70%),linear-gradient(135deg,#1b1442,#0c0725);border:1px solid #ffffff22}
@@ -224,7 +224,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
  .main{margin-top:84px;padding:0 14px 110px}
  .hero{padding:46px 18px 40px;border-radius:30px}.hero h1{font-size:32px}.hero p{font-size:14px}
  .row{margin:44px 0}.row-h h2{font-size:25px}
- .cards>*{flex-basis:160px}#officialCards>*{flex-basis:calc(50% - 10px)}.hero::before{display:none}
+ .cards{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:14px}#officialCards>*{flex-basis:calc(50% - 10px)}.hero::before{display:none}
  .toast{bottom:84px}
 }
 
@@ -384,7 +384,7 @@ body[data-tab=admin] #admin[hidden]{display:none}
 .xm .hero{background:radial-gradient(520px 240px at 50% 0%,#fde68a38,transparent 70%),radial-gradient(420px 220px at 90% 100%,#e23b4e44,transparent 70%),linear-gradient(180deg,#10402f,#06191a);box-shadow:inset 0 0 0 1px #fde68a33}
 .xm .hero::before{content:"❄";color:#dff6ff}.xm .hero::after{content:"★";color:#ffd54a}.xm .hero small{color:#fde68a}.xm .hero p{color:#d8eee3}
 .xm .hero h1{background-image:linear-gradient(90deg,#fff,#fde68a 50%,#ff9aa5)}.xm .row-h h2 em{background-image:linear-gradient(90deg,#6ee7a8,#ffd54a,#ff8794)}
-.xm .cards{scrollbar-color:#2f7a5c transparent}.xm .ucard,.xm .post,.xm .chat{background:linear-gradient(180deg,#11392d,#08201b)}.xm .ucard:hover{border-color:#fde68a99;box-shadow:0 22px 40px #0f7a5455,0 0 0 1px #fde68a55}
+.xm .ucard,.xm .post,.xm .chat{background:linear-gradient(180deg,#11392d,#08201b)}.xm .ucard:hover{border-color:#fde68a99;box-shadow:0 22px 40px #0f7a5455,0 0 0 1px #fde68a55}
 .xm .row-btn,.xm .go{background:linear-gradient(90deg,#c81e3a,#e2553b)}.xm .uc-act button.on{color:#fff}.xm #gameCards>.ucard::before{-webkit-text-stroke-color:#fde68a}
 .xm .post.notice{border-color:#fde68a88}.xm .drop{background:linear-gradient(90deg,#14532d,#9f1d32)}.xm .miner{background:radial-gradient(400px 200px at 0% 0%,#fde68a26,transparent 70%),linear-gradient(135deg,#11392d,#06191a)}
 .xm .botm{background:linear-gradient(120deg,#3b2a0a,#7a1c2c 60%,#0c2a21)}.xm .play{background:linear-gradient(90deg,#fde68a,#ffb35c)}.xm .cm.me{background:linear-gradient(135deg,#15803d,#c81e3a)}.xm .nb{box-shadow:0 0 0 2px #08201b}
@@ -431,7 +431,7 @@ return{on:function(){return !g.hidden},team:function(t,u){R.classList.toggle("tm
       <div class="cards" id="officialCards"></div>
     </section>
     <section class="row" id="games">
-      <div class="row-h"><h2><em>FRIENDS' PLAY</em>친구들의 게임</h2><span class="row-sub">플레이와 좋아요가 많을수록 앞쪽에 서요 · 옆으로 밀어 보세요</span><button class="row-btn" id="upBtn">＋ 게임 올리기</button></div>
+      <div class="row-h"><h2><em>FRIENDS' PLAY</em>친구들의 게임</h2><span class="row-sub">플레이와 좋아요가 많을수록 앞쪽에 서요</span><button class="row-btn" id="upBtn">＋ 게임 올리기</button></div>
       <div class="cards" id="gameCards"></div>
       <p class="note">친구들이 올린 게임이에요. 새 창에서 열려요.</p>
     </section>
