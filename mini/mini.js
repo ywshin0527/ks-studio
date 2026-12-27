@@ -1,8 +1,8 @@
-/* KS STUDIO 별 광산 미니게임이 함께 쓰는 부분: 설명 창, 점수, 오늘 목표, 별 받기, 소리
-   별은 어제까지의 최고 기록보다 10점 높으면 하루에 한 번 받아요 (서버가 정해요) */
+/* KS STUDIO 스타더스트 광산 미니게임이 함께 쓰는 부분: 설명 창, 점수, 오늘 목표, 스타더스트 받기, 소리
+   스타더스트는 어제까지의 최고 기록보다 10점 높으면 하루에 한 번 받아요 (서버가 정해요) */
 window.KSMini = function (o) {
   const $ = (id) => document.getElementById(id), API = 'https://ksstudio-server.onrender.com', STEP = 10, REWARD = 15, URL_ = API + '/api/mini/' + o.id;
-  const STAR = '<i class="ci" role="img" aria-label="별"></i>', BACK = '<a class="lnk" href="../#mine">← KS STUDIO 별 광산</a>', KEY = 'ksmini:' + o.id;
+  const STAR = '<i class="ci" role="img" aria-label="스타더스트"></i>', BACK = '<a class="lnk" href="../#mine">← KS STUDIO 스타더스트 광산</a>', KEY = 'ksmini:' + o.id;
   const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   document.body.insertAdjacentHTML('beforeend',
     '<div class="hud"><div><div class="score" id="score">0</div><div class="sub" id="best"></div><div class="sub" id="goalhud"></div></div><div class="right" id="right"></div></div>' +
@@ -24,8 +24,8 @@ window.KSMini = function (o) {
     } finally { clearTimeout(tm); }
   }
   function goalText() {
-    if (me) return me.done ? '<strong>오늘 별은 받았어요!</strong>내 최고 기록 <b>' + me.best + '점</b><br>내일은 <b>' + (me.best + STEP) + '점</b>에 도전해요'
-      : '<strong>오늘 목표 ' + me.goal + '점 → ' + STAR + ' ' + REWARD + '개</strong>내 최고 기록보다 <b>' + STEP + '점 높게</b> 받으면<br>하루에 한 번 별 ' + REWARD + '개를 줘요';
+    if (me) return me.done ? '<strong>오늘 스타더스트는 받았어요!</strong>내 최고 기록 <b>' + me.best + '점</b><br>내일은 <b>' + (me.best + STEP) + '점</b>에 도전해요'
+      : '<strong>오늘 목표 ' + me.goal + '점 → ' + STAR + ' ' + REWARD + '개</strong>내 최고 기록보다 <b>' + STEP + '점 높게</b> 받으면<br>하루에 한 번 스타더스트 ' + REWARD + '개를 줘요';
     return '<strong>매일 ' + STAR + ' ' + REWARD + '개</strong>내 최고 기록보다 <b>' + STEP + '점 높게</b> 받으면 하루에 한 번!<br>' + msg;
   }
   function menu() {
@@ -34,12 +34,12 @@ window.KSMini = function (o) {
   }
   function hud() { $('score').textContent = cur; $('best').textContent = '최고 ' + Math.max(best(), cur); $('goalhud').textContent = goal() ? '오늘 목표 ' + goal() : ''; }
   async function load() {
-    if (!token) { msg = '<a href="../#home">KS STUDIO에 로그인</a>하고 오면 별을 받을 수 있어요'; ready = true; return menu(); }
+    if (!token) { msg = '<a href="../#home">KS STUDIO에 로그인</a>하고 오면 스타더스트를 받을 수 있어요'; ready = true; return menu(); }
     msg = '서버를 깨우고 있어요. 1분쯤 걸릴 수 있어요'; menu();
     for (let i = 0; i < 3 && !me; i++) {
       try { me = await api('GET'); } catch (e) {
         if (e.code === 401) { token = ''; return load(); }
-        ready = true; msg = '지금은 기록을 불러오지 못했어요. 이대로 하면 별은 못 받아요'; menu();
+        ready = true; msg = '지금은 기록을 불러오지 못했어요. 이대로 하면 스타더스트는 못 받아요'; menu();
         await new Promise((f) => setTimeout(f, 4000));
       }
     }
@@ -54,7 +54,7 @@ window.KSMini = function (o) {
       try {
         const need = goal(), j = await api('POST', { score: sc, ticket: me.ticket }); me = j; if (unsent === sc) unsent = 0;
         box.innerHTML = j.got ? '<strong>목표 달성! ' + STAR + ' +' + (j.got + j.bonus) + '</strong>' + (j.bonus ? '연속 ' + j.streak + '일 보너스 +' + j.bonus + '이 들어 있어요<br>' : '') + '내일은 <b>' + (j.best + STEP) + '점</b>에 도전해요'
-          : j.done ? goalText() : '<strong>별까지 ' + Math.max(1, need - sc) + '점!</strong>오늘 목표는 <b>' + j.goal + '점</b>이에요';
+          : j.done ? goalText() : '<strong>스타더스트까지 ' + Math.max(1, need - sc) + '점!</strong>오늘 목표는 <b>' + j.goal + '점</b>이에요';
         break;
       } catch (e) {
         if (i < 2 && !e.code) { await new Promise((f) => setTimeout(f, 1500)); continue; }

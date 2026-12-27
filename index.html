@@ -266,6 +266,7 @@ html.tm body:not([data-tab=home]) .wkb,body:not([data-tab=home]) .gmb,body:not([
 .botm[hidden]{display:none}.botm .bi{width:96px;height:96px;border-radius:18px;overflow:hidden;flex:none;position:relative}.botm .bi .thumb{width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0}
 .botm small{color:#fcd34d;font-weight:800;letter-spacing:.08em;font-size:12px}.botm h3{margin:2px 0 4px;font-size:22px}.botm p{margin:0;color:var(--muted);font-size:13px}
 #home-only>.row{display:none}
+@media(max-width:600px){.nd{display:none}}
 body[data-tab=home] #official,body[data-tab=home] #games,body[data-tab=official] #official,body[data-tab=games] #games,body[data-tab=community] #community,body[data-tab=mine] #mine,body[data-tab=shop] #shop,body[data-tab=battle] #battle,body[data-tab=admin] #admin{display:block}
 body[data-tab=admin] #admin[hidden]{display:none}
 .top-links a.on{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff30}
@@ -398,7 +399,7 @@ body[data-tab=admin] #admin[hidden]{display:none}
 <body>
 <header class="top">
     <a class="logo" href="#home"><img class="lmark lxm" src="icons/ks-xmas.webp?v=1" alt="" width="40" height="42"><svg class="lmark" xmlns="http://www.w3.org/2000/svg" viewBox="270 120 660 690"> <defs> <linearGradient id="Lrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f43f9e"/></linearGradient> <linearGradient id="Lkk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6defc"/><stop offset="1" stop-color="#b9a6f5"/></linearGradient> <linearGradient id="Lss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient> <linearGradient id="Lgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset="1" stop-color="#ffb300"/></linearGradient> <linearGradient id="Lgloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient> <linearGradient id="Lword" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9ccff"/></linearGradient> <filter id="Lglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter> <filter id="Lsoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="30"/></filter> <filter id="Lsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#000" flood-opacity=".55"/></filter> <radialGradient id="Lcore"><stop offset="0" stop-color="#5b21b6" stop-opacity=".7"/><stop offset="1" stop-color="#5b21b6" stop-opacity="0"/></radialGradient> <clipPath id="LhexClip"><polygon points="600,150 880,310 880,630 600,790 320,630 320,310"/></clipPath> </defs> <!-- 엠블럼 번짐 --> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="url(#Lrim)" opacity=".5" filter="url(#Lsoft)"/> <!-- 육각 엠블럼 --> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="#0b0720"/> <g clip-path="url(#LhexClip)"><ellipse cx="600" cy="470" rx="300" ry="260" fill="url(#Lcore)"/></g> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="none" stroke="url(#Lrim)" stroke-width="14" stroke-linejoin="round" filter="url(#Lglow)"/> <polygon points="600,186 849,328 849,612 600,754 351,612 351,328" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linejoin="round"/> <!-- KS 모노그램 (기울임 + 사선 컷) --> <g transform="translate(600 470) skewX(-9) translate(-600 -470)" filter="url(#Lsh)"> <g> <!-- K --> <g> <polygon points="392,328 482,328 482,402 548,328 650,328 546,438 662,612 556,612 480,484 482,612 392,612" fill="url(#Lkk)"/> <polygon points="392,328 482,328 482,402 548,328 650,328 546,438 662,612 556,612 480,484 482,612 392,612" fill="url(#Lgloss)" opacity=".55"/> </g> <!-- S --> <path d="M826 380 H708 L664 418 V458 L708 488 H770 L826 524 V570 L786 600 H650" fill="none" stroke="url(#Lss)" stroke-width="64" stroke-linejoin="miter" stroke-miterlimit="3"/> <path d="M826 380 H708 L664 418 V458 L708 488 H770 L826 524 V570 L786 600 H650" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="6" stroke-linejoin="miter" transform="translate(0 -22)"/> </g> </g> <!-- 반짝이 별 --> <g filter="url(#Lglow)"><path d="M846 214 Q858 292 936 314 Q858 336 846 414 Q834 336 756 314 Q834 292 846 214Z" fill="url(#Lgold)"/></g> <path d="M846 262 Q850 298 886 314 Q850 330 846 366 Q842 330 806 314 Q842 298 846 262Z" fill="#fffbe6" opacity=".9"/>  </svg><span>KS <i>STUDIO</i></span></a>
-  <nav class="top-links"><a href="#home">홈</a><a href="#official">오리지널</a><a href="#games">친구 게임</a><a href="#community">수다방</a><a href="#mine">별 광산</a><a href="#shop">상점</a><a href="#battle">배틀</a><a href="work/" class="wkn">업무방</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
+  <nav class="top-links"><a href="#home">홈</a><a href="#official">오리지널</a><a href="#games">친구 게임</a><a href="#community">수다방</a><a href="#mine"><span class="nd">스타더스트 </span>광산</a><a href="#shop">상점</a><a href="#battle">배틀</a><a href="work/" class="wkn">업무방</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
   <label class="search"><span>🔍</span><input id="q" placeholder="게임 검색" autocomplete="off"></label>
   <span class="coin" id="coin" title="스타더스트"><i class=ci></i> <b>—</b></span>
   <button class="me" id="meBtn">🔑 <span id="meName">로그인</span></button>
@@ -447,7 +448,7 @@ return{on:function(){return !g.hidden},team:function(t,u){R.classList.toggle("tm
       <div id="posts"></div>
     </section>
     <section class="row" id="shop">
-      <div class="row-h"><h2><em>STAR SHOP</em>별 상점</h2><span class="row-sub">스타더스트로 마스코트를 키우고, 게임도 살 수 있어요</span></div>
+      <div class="row-h"><h2><em>STARDUST SHOP</em>스타더스트 상점</h2><span class="row-sub">스타더스트로 마스코트를 키우고, 게임도 살 수 있어요</span></div>
       <div class="pet" id="petBox"></div>
       <div class="row-h" style="margin-top:22px"><h2 style="font-size:20px">🎮 게임 상점</h2><span class="row-sub">친구들이 가격을 정해 올린 게임이에요. 낸 스타더스트는 올린 친구에게 가요</span></div>
       <div class="items" id="shopItems"></div>
@@ -459,7 +460,7 @@ return{on:function(){return !g.hidden},team:function(t,u){R.classList.toggle("tm
       <div id="btBox"></div>
     </section>
     <section class="row" id="mine">
-      <div class="row-h"><h2><em>STARDUST MINE</em>별 광산</h2><span class="row-sub">캘수록 광부 등급이 오르고, 연달아 캐면 보너스 스타더스트가 붙어요!</span></div>
+      <div class="row-h"><h2><em>STARDUST MINE</em>스타더스트 광산</h2><span class="row-sub">캘수록 광부 등급이 오르고, 연달아 캐면 보너스 스타더스트가 붙어요!</span></div>
       <div id="minerPanel"></div>
       <div class="cards" id="mineCards"></div>
     </section>
@@ -568,7 +569,7 @@ var BUILTIN=[
 S.games=BUILTIN.slice();
 /* ── 오픈 기념 스타더스트 이벤트 · 공지 (코드에 넣어서 어느 기기에서 열어도 보여요) ── */
 var BUILTIN_DROPS=[{id:"launch500",title:"KS STUDIO 나온 기념 스타더스트!",coins:500,created:new Date(2026,11,7,19,0).getTime(),end:new Date(2026,11,14,23,59,59).getTime(),msg:"KS STUDIO가 문을 열었어요! 🎉 기념으로 스타더스트 500개를 드려요. 받기를 눌러 가져가세요!",builtin:true,by:"ks-studio"}];
-var BUILTIN_POSTS=[{id:"launch-notice",title:"🎉 KS STUDIO 나온 기념 스타더스트 500개!",body:"KS STUDIO가 문을 열었어요!\n\n기념으로 스타더스트 500개를 드려요. 위의 🎁 이벤트에서 [받기]를 눌러 가져가세요. 한 사람당 한 번 받을 수 있어요.\n\n스타더스트로 유료 게임을 열 수 있고, 별 광산 게임을 깨면 더 벌 수 있어요.",author:"ks-studio",authorName:"KS STUDIO",notice:true,created:new Date(2026,11,7,19,0).getTime(),builtin:true},
+var BUILTIN_POSTS=[{id:"launch-notice",title:"🎉 KS STUDIO 나온 기념 스타더스트 500개!",body:"KS STUDIO가 문을 열었어요!\n\n기념으로 스타더스트 500개를 드려요. 위의 🎁 이벤트에서 [받기]를 눌러 가져가세요. 한 사람당 한 번 받을 수 있어요.\n\n스타더스트로 유료 게임을 열 수 있고, 스타더스트 광산 게임을 깨면 더 벌 수 있어요.",author:"ks-studio",authorName:"KS STUDIO",notice:true,created:new Date(2026,11,7,19,0).getTime(),builtin:true},
  {id:"ember-open",title:"🔥 새 공식게임 「잿불의 심연」 오픈!",body:"KS STUDIO의 새 공식게임이 나왔어요!\n\n잿불의 심연 (EMBERDEEP)은 어두운 지하 던전을 탐험하는 3D 액션 RPG예요. 횃불이 꺼지기 전에 군주를 쓰러뜨리고, 더 깊이 내려가세요!\n\n⚔️ 무기 20종, 속성까지 더하면 140가지\n💀 해골, 거미, 망령, 용암 골렘, 층 보스\n🎒 장비를 모아서 강화하기\n\n오리지널에서 [잿불의 심연] 카드를 누르면 바로 할 수 있어요. 컴퓨터(PC)에서 해 주세요!",author:"ks-studio",authorName:"KS STUDIO",notice:true,created:Date.UTC(2026,11,25,10,3),builtin:true},
  {id:"ember-weapon",title:"⚔️ 잿불의 심연: 어떤 무기를 고를까?",body:"무기마다 싸우는 방법과 필살기가 전부 달라요.\n\n🗡️ 장검: 완벽하게 피한 뒤 반격하면 피해 +70% · 필살기 천검 강림\n🔨 망치: 자세가 무너진 적에게 피해 2배 · 필살기 천신의 망치\n🌙 카타나: 쉬었다가 공격하면 +80% · 필살기 월광참\n🏹 활: 멀리서 쏠수록 세져요 · 필살기 불사조의 화살\n🔮 지팡이: 맞힐 때마다 기술이 빨리 돌아와요 · 필살기 별의 종말\n🛡️ 방패검: 받는 피해 20% 감소 · 필살기 신의 심판\n\n이 밖에도 대검, 쌍검, 낫, 건틀릿, 채찍, 마도서, 차크람까지 모두 20종! 고급 등급부터는 화염, 서리, 번개, 맹독, 심연, 신성 속성도 붙어요.\n\n제일 좋아하는 무기를 댓글로 알려 주세요!",author:"ks-studio",authorName:"KS STUDIO",notice:true,created:Date.UTC(2026,11,25,10,2),builtin:true},
  {id:"ember-help",title:"🎮 잿불의 심연: 조작법과 몬스터 공략",body:"조작법 (PC)\nWASD 이동 · 마우스 시점 · Shift 달리기\n왼쪽 클릭 연속 공격 · 오른쪽 클릭 강공격\nSpace 구르기 (구르는 동안 잠깐 안 맞아요)\nQ, R 무기 기술 · C 필살기 (게이지 100%)\nF 물약 · E 상호작용 · I 가방과 강화 · T 대상 고정\n\n몬스터 공략\n🕷️ 동굴 거미: 뛰어 덮치고, 거미줄에 걸리면 느려져요\n💥 폭사체: 가까이 오면 터져요. 다른 몬스터 옆에서 터뜨려 보세요\n🛡️ 해골 방패병: 앞은 거의 막아요. 등 뒤를 노리세요\n👻 망령: 내 등 뒤로 순간이동해요\n🌋 용암 골렘: 내려찍기와 바위 던지기를 조심하세요",author:"ks-studio",authorName:"KS STUDIO",notice:true,created:Date.UTC(2026,11,25,10,1),builtin:true}];
@@ -666,7 +667,7 @@ function drawAdmin(){
   var gm=S.games.filter(function(g){return !g.builtin}).map(function(g){return '<tr><td>'+esc(g.name)+'</td><td>'+esc(g.ownerName||"")+'</td><td><button class="ghost" data-off="'+esc(g.id)+'">'+(g.official?"⭐ 공식 해제":"☆ 공식으로")+'</button> <button class="danger" data-gdel="'+esc(g.id)+'">삭제</button></td></tr>'}).join("");
   var wl=S.wallets.map(function(w){return '<tr><td>'+esc(w.name)+' <small>('+esc(w.id)+')</small></td><td><i class=ci></i> '+w.coins+'</td><td><button class="ghost" data-give="'+esc(w.id)+'">+ 지급</button> <button class="ghost" data-reset="'+esc(w.id)+'">🔑 비번 초기화</button> '+(w.id===S.uid?"":'<button class="danger" data-delacc="'+esc(w.id)+'">계정 삭제</button>')+'</td></tr>'}).join("");
   var mn=S.mines.map(function(m){return '<tr><td>⛏ '+esc(m.name)+'</td><td><i class=ci></i> '+m.coins+'</td><td><button class="danger" data-mdel="'+esc(m.id)+'">삭제</button></td></tr>'}).join("");
-  $("adminBox").innerHTML='<h3>백업 (서버 데이터)</h3><div class="btns"><button class="ghost" data-export>⬇ 백업 내려받기</button>'+(S.events?'<button class="ghost" data-import>⬆ 백업 불러오기</button>':'')+'</div><small class="note">무료 서버의 DB는 기간이 지나면 사라질 수 있어요. 가끔 내려받아 두세요.</small><h3>별 광산 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 스타더스트</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
+  $("adminBox").innerHTML='<h3>백업 (서버 데이터)</h3><div class="btns"><button class="ghost" data-export>⬇ 백업 내려받기</button>'+(S.events?'<button class="ghost" data-import>⬆ 백업 불러오기</button>':'')+'</div><small class="note">무료 서버의 DB는 기간이 지나면 사라질 수 있어요. 가끔 내려받아 두세요.</small><h3>스타더스트 광산 게임 <button class="row-btn" data-addmine>＋ 추가</button></h3><table>'+(mn||'<tr><td>아직 없어요</td></tr>')+'</table><h3>신고</h3><table>'+(rep||'<tr><td>신고가 없어요</td></tr>')+'</table><h3>게임</h3><table>'+(gm||'<tr><td>게임이 없어요</td></tr>')+'</table><h3>사람 · 스타더스트</h3><table>'+(wl||'<tr><td>아직 없어요</td></tr>')+'</table>';
 }
 function curGame(){var m=location.hash.match(/^#g-(.+)$/);return m?m[1]:null}
 function drawView(){
@@ -909,7 +910,7 @@ async function play(g){
 async function buy(g){
   if(needLogin())return;
   var w=myWallet();
-  if(w.coins<g.price)return toast("스타더스트가 모자라요 (별 광산에서 벌어 보세요)");
+  if(w.coins<g.price)return toast("스타더스트가 모자라요 (스타더스트 광산에서 벌어 보세요)");
   if(!(await ask(""+g.price+" 스타더스트를 낼까요?","「"+g.name+"」 — 낸 스타더스트는 올린 사람에게 가요.")))return;
   try{
     await Store.call("/api/buy",{g:g.id});
@@ -963,7 +964,7 @@ $("upGo").onclick=async function(){
 };
 function name_(){return name()}
 
-/* ───────── 별 광산: 어드민이 직접 만든 게임을 등록 (링크 + 하루 1번 받는 스타더스트) ───────── */
+/* ───────── 스타더스트 광산: 어드민이 직접 만든 게임을 등록 (링크 + 하루 1번 받는 스타더스트) ───────── */
 /* 미니게임: [서버 이름, 폴더, 이름, 그림 번호] */
 var MINI=[["warp","warp","워프 게이트",2],["stack","skystack","스카이 스택",1],["core","deepcore","딥 코어",1],["freeze","freeze","프리즈 존",1]];
 var TIERS=[{n:"돌멩이 광부",i:"🪨",at:0,c:"#9ca3af"},{n:"구리 광부",i:"🟤",at:30,c:"#d97706"},{n:"은 광부",i:"⚪",at:100,c:"#cbd5e1"},{n:"금 광부",i:"🟡",at:300,c:"#fbbf24"},{n:"다이아 광부",i:"💎",at:1000,c:"#67e8f9"}];
@@ -998,12 +999,12 @@ function myStage(){var w=myWallet(),p=goPet(w);return p&&p.e!==undefined?p.e:evo
 function evoInfo(m,st){return m.wild?WILD.info(m,st):REP.info(m,st)}
 function masTone(m,t){return t+" "+m.cp}
 function masTopics(){return [
- {k:"스타더스트",t:"스타더스트는 KS STUDIO 광장 안에서만 쓰는 별가루 화폐예요. 가입하면 "+START_COINS+"개를 주고, 스타더스트 이벤트와 별 광산에서 더 모을 수 있어요."},
- {k:"별 광산",t:"별 광산에서 게임을 깨면 스타더스트를 받아요. 카트 레이스는 3등 안에 들면 +10, 워프 게이트·스카이 스택·딥 코어·프리즈 존은 내 최고 기록보다 10점 높으면 +15(게임마다 하루 한 번)! 연속으로 채굴하면 보너스가 붙고(최대 +5), 채굴량이 쌓이면 "+TIERS.map(function(x){return x.i}).join("→")+" 순서로 광부 등급이 올라가요."},
+ {k:"스타더스트",t:"스타더스트는 KS STUDIO 광장 안에서만 쓰는 별가루 화폐예요. 가입하면 "+START_COINS+"개를 주고, 스타더스트 이벤트와 스타더스트 광산에서 더 모을 수 있어요."},
+ {k:"스타더스트 광산",t:"스타더스트 광산에서 게임을 깨면 스타더스트를 받아요. 카트 레이스는 3등 안에 들면 +10, 워프 게이트·스카이 스택·딥 코어·프리즈 존은 내 최고 기록보다 10점 높으면 +15(게임마다 하루 한 번)! 연속으로 채굴하면 보너스가 붙고(최대 +5), 채굴량이 쌓이면 "+TIERS.map(function(x){return x.i}).join("→")+" 순서로 광부 등급이 올라가요."},
  {k:"게임 올리기",t:"플레이어 게임의 '게임 올리기' 버튼으로 내 게임 링크를 올릴 수 있어요. 올라온 게임은 새 창에서 열리고, 플레이와 좋아요가 많으면 순위가 올라가요."},
  {k:"소식·이야기",t:"소식·이야기에서 글과 댓글을 쓸 수 있어요. 스타더스트 이벤트가 열리면 '받기' 버튼으로 스타더스트를 가져가요. 기간이 끝나면 못 받으니 서둘러요!"},
  {k:"오리지널",t:"ORIGINALS는 KS STUDIO가 직접 만든 공식 게임이에요. 대표 게임은 STARLIGHT GO예요! 카드를 누르면 설명이 나오고, 플레이 버튼으로 새 창에서 열려요."},
- {k:"상점·키우기",t:"별 상점에서 스타더스트로 먹이를 사서 마스코트에게 줄 수 있어요. 먹이를 주면 호감도가 오르고, 가끔 선물로 스타더스트를 받아요. 호감도 30마다 확정 선물! 배부름은 10시간에 걸쳐 줄어들어요. 게임 상점에서는 친구들이 가격을 정해 올린 게임을 살 수 있어요."},
+ {k:"상점·키우기",t:"스타더스트 상점에서 스타더스트로 먹이를 사서 마스코트에게 줄 수 있어요. 먹이를 주면 호감도가 오르고, 가끔 선물로 스타더스트를 받아요. 호감도 30마다 확정 선물! 배부름은 10시간에 걸쳐 줄어들어요. 게임 상점에서는 친구들이 가격을 정해 올린 게임을 살 수 있어요."},
  {k:"내 계정",t:"왼쪽 아래 내 이름 버튼에서 이름과 비밀번호를 바꾸고, 로그아웃이나 계정 삭제를 할 수 있어요. 대표 마스코트는 처음 한 번만 고르고, STARLIGHT GO 게임에서 사귄 친구를 내 마스코트로 정할 수 있어요. 호감도를 쌓으면 언젠가 모습이 변할지도 몰라요…?"}
 ]}
 
@@ -1098,7 +1099,7 @@ function masGo(hash){location.hash=hash;if(hash==="#home")window.scrollTo(0,0)}
 
 
 
-/* ───────── 별 상점: 마스코트 키우기 + 게임 사기 ───────── */
+/* ───────── 스타더스트 상점: 마스코트 키우기 + 게임 사기 ───────── */
 var FOODS=[
   {id:"candy",e:"🍬",n:"별사탕",cost:5,bond:2,full:30},
   {id:"cookie",e:"🍪",n:"별빛 쿠키",cost:15,bond:7,full:55},
@@ -1180,7 +1181,7 @@ drawItems();
 function itemById(id){return ITEMS.filter(function(x){return x.id===id})[0]}
 async function buyItem(id){
   if(needLogin())return;var x=itemById(id),sel=document.querySelector('[data-iq="'+id+'"]'),q=sel?+sel.value:1,cost=x.cost*q;
-  if(myWallet().coins<cost)return toast("스타더스트가 모자라요 (별 광산에서 벌어 보세요)");
+  if(myWallet().coins<cost)return toast("스타더스트가 모자라요 (스타더스트 광산에서 벌어 보세요)");
   if(!(await ask(cost+" 스타더스트를 낼까요?",x.g+" · "+x.n+" "+q+"개")))return;
   try{await Store.call("/api/shop-buy",{item:id,qty:q});toast("✅ "+x.n+" "+q+"개를 샀어요! 내 가방을 확인해요")}catch(e){toast("❌ "+(e.message||"사지 못했어요"))}
 }
@@ -1406,7 +1407,7 @@ function masMath(q){
 }
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 var JOKES=["왕이 넘어지면? 킹콩!","세상에서 가장 가난한 왕은? 최저임금!","바나나가 웃으면? 바나나킥!","소가 불에 타면? 탄 소!","오리가 얼면? 언덕!","아몬드가 죽으면? 다이아몬드!","차가 놀라면? 카놀라!","컴퓨터가 싫어하는 음식은? 팝콘, 자꾸 터지니까요","별이 좋아하는 간식은? 별사탕!"];
-var FORTUNES=["오늘은 별 광산에서 대박 날 것 같아요 ⛏","친구가 좋은 게임을 알려 줄 거예요 🎮","작은 행운이 슬쩍 지나가요 🍀","일찍 자면 내일 운이 두 배! 🌙","뜻밖의 스타더스트가 생길지도 몰라요 ✨","오늘은 느긋하게 쉬어도 좋은 날이에요 ☁","도전하면 이길 거예요! 🔥"];
+var FORTUNES=["오늘은 스타더스트 광산에서 대박 날 것 같아요 ⛏","친구가 좋은 게임을 알려 줄 거예요 🎮","작은 행운이 슬쩍 지나가요 🍀","일찍 자면 내일 운이 두 배! 🌙","뜻밖의 스타더스트가 생길지도 몰라요 ✨","오늘은 느긋하게 쉬어도 좋은 날이에요 ☁","도전하면 이길 거예요! 🔥"];
 var UNITS={km:["km",1000,"m"],m:["m",1,"m"],cm:["cm",.01,"m"],mm:["mm",.001,"m"],마일:["마일",1609.344,"m"],mile:["마일",1609.344,"m"],인치:["인치",.0254,"m"],inch:["인치",.0254,"m"],피트:["피트",.3048,"m"],kg:["kg",1000,"g"],g:["g",1,"g"],파운드:["파운드",453.592,"g"],lb:["파운드",453.592,"g"],킬로:["kg",1000,"g"],킬로미터:["km",1000,"m"],센치:["cm",.01,"m"],미터:["m",1,"m"],센티:["cm",.01,"m"]};
 var MEMO_KEY="ks_memo";
 function memos(){try{return JSON.parse(localStorage.getItem(MEMO_KEY)||"[]")}catch(e){return []}}
@@ -1477,7 +1478,7 @@ function masTalk(q,m,nm){
    [/(고마워|감사|땡큐|thx)/,["별말씀을요! 언제든 불러요","도움이 됐다니 기뻐요 😊"]],
    [/(미안|죄송|ㅈㅅ)/,["괜찮아요! 저는 금방 잊어요","사과해 줘서 고마워요, 이제 다 풀렸어요"]],
    [/(바보|멍청|싫어|못생|짜증나게|꺼져)/,["으엥… 조금 서운하지만 "+nm+"가 기분 안 좋은 거면 들어 줄게요","그렇게 말하면 마음이 찡해요. 무슨 일 있었어요?"]],
-   [/(심심|지루)/,["그럼 같이 놀아요! <i>퀴즈</i>, <i>가위바위보 가위</i>, <i>농담</i> 중에 골라 봐요","별 광산에서 스타더스트 캐러 갈래요? ⛏"]],
+   [/(심심|지루)/,["그럼 같이 놀아요! <i>퀴즈</i>, <i>가위바위보 가위</i>, <i>농담</i> 중에 골라 봐요","스타더스트 광산에서 스타더스트 캐러 갈래요? ⛏"]],
    [/(슬퍼|우울|힘들|속상|울고|외로|지쳤|피곤)/,["많이 힘들었군요… 여기서 잠깐 쉬어 가요. 제가 옆에 있을게요","토닥토닥. 오늘 하루 고생했어요 💗","괜찮아요, 천천히 해도 돼요. 별도 쉬었다 반짝이는걸요"]],
    [/(기뻐|신나|행복|좋은 ?일|대박|야호|최고)/,["우와 축하해요! 저도 덩달아 신나요 🎉","그 얘기 더 해 줘요! 듣기만 해도 기뻐요"]],
    [/(화나|빡쳐|열받|짜증)/,["아이고, 얼마나 속상했어요. 깊게 숨 한 번 쉬고 얘기해 봐요","같이 화내 줄게요! 그다음에 같이 풀어요"]],
@@ -1487,9 +1488,9 @@ function masTalk(q,m,nm){
    [/(좋은 ?아침|굿모닝|일어났)/,["좋은 아침이에요! 오늘도 반짝이는 하루 보내요 ☀","일찍 일어났네요! 대단해요"]],
    [/(보고 ?싶|그리웠|오랜만)/,["저도 보고 싶었어요! 어디 갔다 왔어요?","왔구나! 얼마나 기다렸는데요 💗"]],
    [/(날씨|비 ?와|더워|추워|눈 ?와)/,["저는 밖을 못 나가서 날씨는 몰라요. 여기는 항상 별이 반짝여요 ✨","따뜻하게 입고 다녀요! 감기 조심해요"]],
-   [/(게임 ?추천|뭐 ?할까|뭐 ?하고 ?놀|추천해)/,["오리지널에 재밌는 게임이 많아요! <i>순위</i>라고 하면 인기 게임을 알려 줄게요","별 광산에서 카트 레이스 어때요? 3등 안에 들면 스타더스트 +10!"]],
+   [/(게임 ?추천|뭐 ?할까|뭐 ?하고 ?놀|추천해)/,["오리지널에 재밌는 게임이 많아요! <i>순위</i>라고 하면 인기 게임을 알려 줄게요","스타더스트 광산에서 카트 레이스 어때요? 3등 안에 들면 스타더스트 +10!"]],
    [/(응원|파이팅|화이팅|힘내)/,["파이팅! "+nm+"는 잘할 수 있어요 💪","저는 항상 "+nm+" 편이에요! 힘내요!"]],
-   [/(비밀|말해 ?줘|비밀 ?있)/,["사실… 저 밤에 몰래 별 광산에서 스타더스트를 주워요. 쉿!","비밀이에요. 대신 "+nm+" 비밀도 안 말할게요 🤫"]],
+   [/(비밀|말해 ?줘|비밀 ?있)/,["사실… 저 밤에 몰래 스타더스트 광산에서 스타더스트를 주워요. 쉿!","비밀이에요. 대신 "+nm+" 비밀도 안 말할게요 🤫"]],
    [/(소원|꿈이|꿈 ?뭐)/,["제 소원은 광장 친구들이 다 같이 행복한 거예요","꿈은 별만큼 큰 거예요! "+nm+" 꿈은 뭐예요?"]],
    [/(ㅋㅋ|ㅎㅎ|웃기|하하)/,["ㅋㅋㅋ 저도 웃겨요!","헤헤, 같이 웃으니까 좋아요 😆"]],
    [/(그래|응|웅|ㅇㅇ|맞아|알겠|오케이|ok)\s*[.!~]*$/,["좋아요! 😊","헤헷, 좋아요~","그럼 다음엔 뭐 할까요?"]],
@@ -1568,7 +1569,7 @@ function masAct(a){
   if(a==="guide")return masSay("뭐가 궁금해요?",masTopics().map(function(x,i){return ["t"+i,x.k]}).concat([["menu","← 뒤로"]]));
   if(a.charAt(0)==="t"&&!isNaN(a.slice(1))){var tp=masTopics()[+a.slice(1)];return masSay(esc(masTone(m,tp.t)),[["guide","← 다른 것도"],["menu","처음으로"]])}
   if(a==="chat"){masAnim("jump");var L=m.lines.concat([
-    masTone(m,"스타더스트는 이 광장에서만 쓰는 별가루 화폐예요."),masTone(m,"별 광산에서 연속으로 채굴하면 보너스가 붙어요."),masTone(m,"소식·이야기에서 스타더스트 이벤트를 놓치지 마세요.")]);
+    masTone(m,"스타더스트는 이 광장에서만 쓰는 별가루 화폐예요."),masTone(m,"스타더스트 광산에서 연속으로 채굴하면 보너스가 붙어요."),masTone(m,"소식·이야기에서 스타더스트 이벤트를 놓치지 마세요.")]);
     return masSay(esc(L[Math.floor(Math.random()*L.length)]),[["chat","💬 또!"],["menu","← 뒤로"]])}
   if(a==="play")return masPlayMenu(m);
   var r;
@@ -1643,7 +1644,7 @@ function masInit(){
 }
 masInit();
 function addMine(){
-  dialog('<h3>⛏ 별 광산 게임 추가</h3><label>게임 이름<input id="mnName" maxlength="30"></label><label>한 줄 설명<input id="mnSub" maxlength="60"></label><label>게임 링크 (https://)<input id="mnUrl" maxlength="300"></label><label>보상 (스타더스트)<input id="mnCoins" type="number" min="1" max="1000" value="10"></label><div class="btns"><button class="go" id="mnGo">추가</button><button class="ghost" id="mnX">닫기</button></div><div class="msg" id="mnMsg"></div>');
+  dialog('<h3>⛏ 스타더스트 광산 게임 추가</h3><label>게임 이름<input id="mnName" maxlength="30"></label><label>한 줄 설명<input id="mnSub" maxlength="60"></label><label>게임 링크 (https://)<input id="mnUrl" maxlength="300"></label><label>보상 (스타더스트)<input id="mnCoins" type="number" min="1" max="1000" value="10"></label><div class="btns"><button class="go" id="mnGo">추가</button><button class="ghost" id="mnX">닫기</button></div><div class="msg" id="mnMsg"></div>');
   $("mnX").onclick=closeDlg;
   $("mnGo").onclick=async function(){
     var n=$("mnName").value.trim(),u=$("mnUrl").value.trim(),c=Math.max(1,Math.min(1000,+$("mnCoins").value||0));
@@ -2146,7 +2147,7 @@ if(/^#g-/.test(location.hash)){var nv=performance.getEntriesByType&&performance.
 })();
 </script>
 <script>
-/* ───────── 🏎️ 카트 레이스 (별 광산 1번) — 뒤에서 보는 3D 느낌(Mode 7) · AI 5대 · 3바퀴 · 3등 안이면 맵 클리어 = <i class=ci></i>10 ───────── */
+/* ───────── 🏎️ 카트 레이스 (스타더스트 광산 1번) — 뒤에서 보는 3D 느낌(Mode 7) · AI 5대 · 3바퀴 · 3등 안이면 맵 클리어 = <i class=ci></i>10 ───────── */
 (function(){
 "use strict";
 var W=640,H=360,TS=1024,LAPS=3,HOR=Math.floor(H*0.4),F=W*0.62,CAMH=26,CAMBACK=52,MAXD=1150,CLEAR_PLACE=3,REWARD=10;
