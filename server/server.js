@@ -30,6 +30,7 @@ COLS.forEach((c) => { C[c] = {}; });
 C.vouchers = {}; // 게임에서 쓰는 아이템 코드
 C.chat = {}; // 수다방 채팅 (화면 데이터와 따로 저장해서, 새 글이 올 때마다 전체를 다시 받지 않게 해요)
 let chatSeq = 0; const CHAT_MAX = 200;
+C.team = {}; // 업무방: m_ 팀원, t_ 할 일, i_ 아이디어, c_ 대화, n_ 공지, p_ 프로젝트, d_ 문서, v_ 투표, k_ 자료, w_ 근무 상태, l_log 활동 기록
 let ver = 0;
 const BOOT = crypto.randomBytes(4).toString('hex');
 
@@ -305,7 +306,83 @@ async function removeAccount(id) {
   for (const k of Object.keys(C.likes)) if (C.likes[k].u === id) await del('likes', k);
   for (const k of Object.keys(C.buys)) if (C.buys[k].u === id) await del('buys', k);
   for (const k of Object.keys(C.games)) if (C.games[k].owner === id) await removeGameData(k);
+  await forgetTeam(id);
   await del('wallets', id); await del('accounts', id);
+}
+
+/* ───── 업무방: 어드민과 대장이 초대한 팀원만 ───── */
+const teamList = (k) => Object.keys(C.team).filter((id) => id.startsWith(k)).map((id) => C.team[id]);
+const isTeam = (u) => !!u && (isAdmin(u) || Object.prototype.hasOwnProperty.call(C.team, 'm_' + u));
+const TEAM_MAX = { t_: 300, i_: 200, c_: 200, m_: 30, n_: 30, p_: 30, d_: 60, v_: 40, k_: 100, w_: 60, l_: 1 }, WORK = ['work', 'rest', 'off'], LOG_MAX = 120;
+const line = (v, n) => str(typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ') : '', n);
+const nameOf = (id) => (C.wallets[id] && str(C.wallets[id].name, 16)) || id;
+/* 계정을 지우면 팀 자료에서도 그 사람 흔적을 지워요 */
+async function forgetTeam(id) {
+  for (const k of Object.keys(C.team)) {
+    const x = C.team[k], p = k.slice(0, 2); if (k === 'm_' + id || k === 'w_' + id || (/^[ick]_/.test(p) && x.by === id)) { delete C.team[k]; await store.del('team', k); continue; }
+    const old = JSON.stringify(x); if (x.by === id) x.by = ''; if (x.who === id) x.who = ''; if (x.doneBy === id) x.doneBy = ''; if (x.ed === id) x.ed = '';
+    if (x.ups) x.ups = x.ups.filter((a) => a !== id); if (x.read) x.read = x.read.filter((a) => a !== id); if (x.votes) x.votes = x.votes.filter((a) => a[0] !== id); if (x.cm) x.cm = x.cm.filter((a) => a.by !== id); if (x.list) x.list = x.list.filter((a) => a.by !== id && a.to !== id);
+    if (JSON.stringify(x) !== old) await store.put('team', k, x);
+  }
+}
+const setSt = (x, st, u) => { if (st === 3 && x.st !== 3) { x.doneT = now(); x.doneBy = x.who || u; } if (st !== 3) { delete x.doneT; delete x.doneBy; } x.st = st; return x; };
+function teamView(u) {
+  const byT = (a, b) => a.t - b.t, ids = [...new Set([...ADMINS, ...SUB_ADMINS, ...teamList('m_').map((m) => m.id)])].filter((id) => C.wallets[id]);
+  const who = (id) => (id ? nameOf(id) : '나간 친구'), workOf = (id) => { const w = C.team['w_' + id]; return w && now() - w.t < 432e5 ? { st: w.st, msg: w.msg, t: w.t } : { st: 'off', msg: '', t: w ? w.t : 0 }; };
+  const more = { notes: teamList('n_').sort((a, b) => b.pin - a.pin || b.t - a.t).map((x) => ({ id: x.id, title: x.title, text: x.text, pin: !!x.pin, t: x.t, n: who(x.by), read: x.read.map(who), mine: x.read.includes(u) })),
+    projs: teamList('p_').sort(byT).map((x) => ({ id: x.id, name: x.name, link: x.link })), docs: teamList('d_').sort((a, b) => b.mt - a.mt).map((x) => ({ id: x.id, title: x.title, kind: x.kind, by: x.by, n: who(x.ed || x.by), mt: x.mt })),
+    votes: teamList('v_').sort((a, b) => b.t - a.t).map((x) => ({ id: x.id, text: x.text, by: x.by, n: who(x.by), t: x.t, end: !!x.end, my: (x.votes.find((a) => a[0] === u) || [0, -1])[1], opts: x.opts.map((o, i) => ({ o, n: x.votes.filter((a) => a[1] === i).length })) })),
+    links: teamList('k_').sort((a, b) => b.t - a.t).map((x) => ({ id: x.id, name: x.name, url: x.url, by: x.by, n: who(x.by) })), log: ((C.team.l_log || {}).list || []).slice(-60).reverse().map((x) => ({ t: x.t, n: who(x.by), by: x.by, k: x.k, x: x.x, to: x.to })) };
+  return { ok: true, now: now(), me: u, boss: isOwner(u), ...more, members: ids.map((id) => ({ id, n: nameOf(id), boss: isOwner(id), fix: isAdmin(id), w: workOf(id) })),
+    tasks: teamList('t_').sort(byT).map((x) => Object.assign({}, x, { whoN: x.who ? nameOf(x.who) : '', cm: (x.cm || []).map((c) => Object.assign({ n: who(c.by) }, c)) })), ideas: teamList('i_').map((x) => ({ id: x.id, text: x.text, t: x.t, by: x.by, byN: nameOf(x.by), up: x.ups.length, mine: x.ups.includes(u) })).sort((a, b) => b.up - a.up || b.t - a.t),
+    chat: teamList('c_').sort(byT).slice(-80).map((x) => ({ id: x.id, by: x.by, n: nameOf(x.by), text: x.text, t: x.t })) };
+}
+async function teamPost(act, b, u) {
+  const save = async (k, d) => { if (!C.team[k] && teamList(k.slice(0, 2)).length >= TEAM_MAX[k.slice(0, 2)]) throw bad('꽉 찼어요. 오래된 것을 지워 주세요'); C.team[k] = d; await store.put('team', k, d); };
+  const drop = async (k) => { delete C.team[k]; await store.del('team', k); };
+  const get = (p) => { const k = p + str(b.id, 40); if (!Object.prototype.hasOwnProperty.call(C.team, k)) throw bad('없어졌어요. 다시 봐 주세요', 404); return C.team[k]; };
+  const boss = () => { if (!isOwner(u)) throw bad('대장만 할 수 있어요', 403); }, who = (v) => { const id = str(v, 16).toLowerCase(); if (id && !isTeam(id)) throw bad('팀원이 아니에요'); return id; };
+  const text = (n) => { const t = line(b.text, n); if (!t) throw bad('내용을 적어 주세요'); return t; }, mine = (x) => { if (x.by !== u && !isAdmin(u)) throw bad('내가 쓴 것만 지울 수 있어요', 403); };
+  const due = (v) => { const d = str(v, 10); if (d && !(/^20\d\d-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d)))) throw bad('날짜를 다시 봐 주세요'); return d; }, memo = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').trim().slice(0, 1000) : ''), stOf = (v) => { const n = Math.floor(+(v || 0)); if (!(n >= 0 && n <= 3)) throw bad('없는 칸이에요'); return n; };
+  /* 활동 기록. to 가 있으면 그 사람 소식에도 떠요 */
+  const log = async (k, x, to) => { const L = ((C.team.l_log || {}).list || []).slice(1 - LOG_MAX); L.push({ t: now(), by: u, k, x: String(x).slice(0, 60), to: to && to !== u ? to : '' }); await save('l_log', { list: L }); };
+  const adminOnly = () => { if (!isAdmin(u)) throw bad('대장과 부대장만 할 수 있어요', 403); }, link = (v) => { const t = str(v, 400); if (!t) return ''; try { const q = new URL(t); if (q.protocol === 'https:' && !q.username && !q.password) return q.href.slice(0, 600); } catch (e) {} throw bad('https:// 로 시작하는 주소를 적어 주세요'); };
+  const extra = (x) => { const o = { pri: b.pri === undefined ? (x.pri || 0) : Math.floor(+b.pri), proj: b.proj === undefined ? (x.proj || '') : str(b.proj, 40), subs: x.subs || [] }; if (![0, 1, 2].includes(o.pri)) throw bad('중요도를 다시 골라 주세요'); if (o.proj && !Object.prototype.hasOwnProperty.call(C.team, 'p_' + o.proj)) throw bad('없는 프로젝트예요'); if (Array.isArray(b.subs)) o.subs = b.subs.slice(0, 20).map((q) => ({ x: line(q && q.x, 60), d: !!(q && q.d) })).filter((q) => q.x); return o; };
+  if (act === 'task-add') { const id = rid(), x = Object.assign({ id, text: text(80), who: who(b.who), st: 0, due: due(b.due), memo: memo(b.memo), by: u, t: now() }, extra({})); await save('t_' + id, setSt(x, stOf(b.st), u)); await log('일을 추가했어요', x.text, x.who); }
+  else if (act === 'task-edit') { const x = get('t_'), n = Object.assign({ text: text(80), who: who(b.who), due: due(b.due), memo: memo(b.memo) }, extra(x)), st = stOf(b.st), y = setSt(Object.assign({}, x, n), st, u); await save('t_' + x.id, y); if (st !== x.st) await log('「' + ['할 일', '진행 중', '검토 중', '완료'][st] + '」로 옮겼어요', y.text, y.by); if (y.who && y.who !== x.who) await log('일을 맡겼어요', y.text, y.who); }
+  else if (act === 'task-move') { const x = get('t_'), st = Math.floor(+b.st); if (!(st >= 0 && st <= 3)) throw bad('없는 칸이에요'); if (st !== x.st) { await save('t_' + x.id, setSt(x, st, u)); await log('「' + ['할 일', '진행 중', '검토 중', '완료'][st] + '」로 옮겼어요', x.text, x.by); } }
+  else if (act === 'task-who') { const x = get('t_'); x.who = who(b.who); await save('t_' + x.id, x); if (x.who) await log('일을 맡겼어요', x.text, x.who); }
+  else if (act === 'task-say') { const x = get('t_'), t = text(200); if (!x.cm) x.cm = []; if (x.cm.length >= 40) throw bad('댓글이 꽉 찼어요'); x.cm.push({ id: rid(), by: u, x: t, t: now() }); await save('t_' + x.id, x); await log('댓글을 달았어요', x.text, x.who && x.who !== u ? x.who : x.by); }
+  else if (act === 'task-unsay') { const x = get('t_'), c = (x.cm || []).find((q) => q.id === str(b.cid, 40)); if (!c) throw bad('없어진 댓글이에요', 404); mine(c); x.cm = x.cm.filter((q) => q !== c); await save('t_' + x.id, x); }
+  else if (act === 'task-del') { const x = get('t_'); mine(x); await drop('t_' + x.id); }
+  else if (act === 'idea-add') { const id = rid(); await save('i_' + id, { id, text: text(120), by: u, t: now(), ups: [u] }); }
+  else if (act === 'idea-up') { const x = get('i_'); x.ups = x.ups.includes(u) ? x.ups.filter((a) => a !== u) : x.ups.concat(u); await save('i_' + x.id, x); }
+  else if (act === 'idea-task') { const x = get('i_'), id = rid(); await save('t_' + id, { id, text: x.text.slice(0, 80), who: '', st: 0, by: u, t: now() }); await drop('i_' + x.id); }
+  else if (act === 'idea-del') { const x = get('i_'); mine(x); await drop('i_' + x.id); }
+  else if (act === 'chat') { const id = rid(), L = teamList('c_').sort((a, c) => a.t - c.t), t = text(200); while (L.length >= TEAM_MAX.c_) await drop('c_' + L.shift().id); await save('c_' + id, { id, text: t, by: u, t: now() }); }
+  else if (act === 'chat-del') { const x = get('c_'); mine(x); await drop('c_' + x.id); }
+  else if (act === 'work') { const st = str(b.st, 5); if (!WORK.includes(st)) throw bad('없는 상태예요'); const o = C.team['w_' + u]; await save('w_' + u, { id: u, st, msg: line(b.msg, 40), t: now() }); const was = o && now() - o.t < 432e5 ? o.st : 'off'; if (was !== st) await log({ work: '일을 시작했어요', rest: '쉬는 중이에요', off: '일을 마쳤어요' }[st], line(b.msg, 40)); }
+  else if (act === 'note-add') { adminOnly(); const id = rid(), title = line(b.title, 60); if (!title) throw bad('제목을 적어 주세요'); await save('n_' + id, { id, title, text: memo(b.text), pin: b.pin === true || b.pin === 'on' ? 1 : 0, by: u, t: now(), read: [u] }); await log('공지를 올렸어요', title); }
+  else if (act === 'note-read') { const x = get('n_'); if (!x.read.includes(u)) { x.read.push(u); await save('n_' + x.id, x); } }
+  else if (act === 'note-del') { adminOnly(); const x = get('n_'); await drop('n_' + x.id); }
+  else if (act === 'proj-add') { adminOnly(); const id = rid(), name = line(b.name, 30); if (!name) throw bad('프로젝트 이름을 적어 주세요'); if (teamList('p_').some((q) => q.name === name)) throw bad('같은 이름이 있어요', 409); await save('p_' + id, { id, name, link: link(b.link), by: u, t: now() }); await log('프로젝트를 만들었어요', name); }
+  else if (act === 'proj-del') { adminOnly(); const x = get('p_'); await drop('p_' + x.id); for (const t of teamList('t_')) if (t.proj === x.id) { t.proj = ''; await save('t_' + t.id, t); } }
+  else if (act === 'doc-read') { const x = get('d_'); return { ok: true, doc: { id: x.id, title: x.title, kind: x.kind, body: x.body, v: x.v, by: x.by } }; }
+  else if (act === 'doc-save') { // v 가 다르면 그 사이 다른 친구가 고친 거라 덮어쓰지 않아요
+    const title = line(b.title, 60), body = typeof b.body === 'string' ? b.body.replace(/\r/g, '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '') : '', kind = ['memo', 'meet', 'plan'].includes(b.kind) ? b.kind : 'memo'; if (!title) throw bad('제목을 적어 주세요'); if (body.length > 10000) throw bad('글은 10000자까지 쓸 수 있어요');
+    const x = b.id ? get('d_') : null, id = x ? x.id : rid(); if (x && x.v !== +b.v) throw bad('그 사이에 다른 친구가 고쳤어요. 내 글을 복사해 두고 다시 열어 주세요', 409);
+    const d = { id, title, body, kind, v: x ? x.v + 1 : 1, by: x ? x.by : u, ed: u, t: x ? x.t : now(), mt: now() }; await save('d_' + id, d); await log(x ? '문서를 고쳤어요' : '문서를 만들었어요', title); return Object.assign(teamView(u), { doc: { id, title, kind, body, v: d.v, by: d.by } }); }
+  else if (act === 'doc-del') { const x = get('d_'); mine(x); await drop('d_' + x.id); await log('문서를 지웠어요', x.title); }
+  else if (act === 'vote-add') { const id = rid(), t = text(80), opts = [...new Set((Array.isArray(b.opts) ? b.opts : []).map((q) => line(q, 40)).filter(Boolean))].slice(0, 6); if (opts.length < 2) throw bad('고를 것을 두 개 넘게 적어 주세요'); await save('v_' + id, { id, text: t, opts, votes: [], by: u, t: now() }); await log('투표를 열었어요', t); }
+  else if (act === 'vote') { const x = get('v_'), i = Math.floor(+b.i); if (x.end) throw bad('끝난 투표예요', 409); if (!(i >= 0 && i < x.opts.length)) throw bad('없는 보기예요'); x.votes = x.votes.filter((q) => q[0] !== u).concat([[u, i]]); await save('v_' + x.id, x); }
+  else if (act === 'vote-end') { const x = get('v_'); mine(x); if (!x.end) { x.end = 1; await save('v_' + x.id, x); await log('투표를 끝냈어요', x.text); } }
+  else if (act === 'vote-del') { const x = get('v_'); mine(x); await drop('v_' + x.id); }
+  else if (act === 'link-add') { const id = rid(), name = line(b.name, 50), url = link(b.url); if (!name || !url) throw bad('이름과 주소를 적어 주세요'); await save('k_' + id, { id, name, url, by: u, t: now() }); await log('자료를 올렸어요', name); }
+  else if (act === 'link-del') { const x = get('k_'); mine(x); await drop('k_' + x.id); }
+  else if (act === 'member-add') { boss(); const id = str(b.id, 16).toLowerCase(); if (!Object.prototype.hasOwnProperty.call(C.accounts, id)) throw bad('그런 아이디가 없어요', 404); if (isTeam(id)) throw bad('이미 팀원이에요', 409); await save('m_' + id, { id, t: now() }); }
+  else if (act === 'member-del') { boss(); const x = get('m_'); await drop('m_' + x.id); if (C.team['w_' + x.id]) await drop('w_' + x.id); for (const t of teamList('t_')) if (t.who === x.id) { t.who = ''; await save('t_' + t.id, t); } }
+  else throw bad('없는 주소예요', 404);
+  return teamView(u);
 }
 
 /* ───── 요청 처리 ───── */
@@ -385,6 +462,11 @@ async function route(req, method, path, q, body, u, ip) {
   if (method === 'POST' && path === '/api/rename') {
     need(); const name = str(body.name, 16); if (!name) throw bad('이름을 적어 주세요');
     const w = wallet(u); w.name = name; await put('wallets', u, w); return ok();
+  }
+  if (path === '/api/team' || path.startsWith('/api/team/')) {
+    need(); if (!isTeam(u)) throw bad('팀원만 들어올 수 있어요', 403);
+    if (method === 'GET') return teamView(u);
+    if (!limit(hits, 'team|' + u, 60, 60000)) throw bad('조금 천천히 해 주세요', 429); return teamPost(path.slice(10), body, u);
   }
   if (method === 'GET' && path === '/api/chat') {
     const after = Math.max(0, Math.floor(+q.get('after') || 0));
@@ -588,10 +670,10 @@ async function route(req, method, path, q, body, u, ip) {
     adm(); const g = C.games[str(body.g, 80)]; if (!g) throw bad('없는 게임이에요', 404);
     g.official = !!body.official; if (g.official) g.ownerName = 'KS STUDIO'; await put('games', body.g, g); return ok();
   }
-  if (method === 'GET' && path === '/api/admin/export') { adm(); return { docs: COLS.flatMap((col) => Object.keys(C[col]).map((id) => ({ col, id, data: C[col][id] }))) }; }
+  if (method === 'GET' && path === '/api/admin/export') { adm(); return { docs: COLS.concat('team').flatMap((col) => Object.keys(C[col]).map((id) => ({ col, id, data: C[col][id] }))) }; }
   if (method === 'POST' && path === '/api/admin/import') { // 백업 파일 불러오기 (같은 id는 덮어써요)
     adm(); if (!isOwner(u)) throw bad('백업 불러오기는 메인 어드민만 할 수 있어요', 403); const docs = Array.isArray(body.docs) ? body.docs : []; let n = 0;
-    for (const d of docs) if (d && COLS.indexOf(d.col) >= 0 && typeof d.id === 'string' && d.data && typeof d.data === 'object') { await put(d.col, d.id, d.data); n++; }
+    for (const d of docs) if (d && COLS.concat('team').indexOf(d.col) >= 0 && typeof d.id === 'string' && d.data && typeof d.data === 'object') { await put(d.col, d.id, d.data); n++; }
     return ok({ count: n });
   }
   throw bad('없는 주소예요', 404);
