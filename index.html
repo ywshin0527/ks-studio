@@ -256,9 +256,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .gm-h{text-align:center;font-size:clamp(23px,5vw,32px);font-weight:900;margin:0;word-break:keep-all}.gm-f{display:flex;gap:8px}.gm-f input{flex:1;min-width:0;font:inherit;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
 .gm-w{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;padding:14px 8px;min-height:150px;max-height:46vh;overflow:auto;border-radius:14px;background:#7a4a2b radial-gradient(#0002 1px,#0000 2px) 0 0/9px 9px}
 .gm-n{position:relative;aspect-ratio:1;display:flex;flex-direction:column;padding:18px 11px 9px;background:var(--c);color:#3a2230;box-shadow:0 6px 10px #0005;transform:rotate(var(--r));font-weight:800;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.gm-n p{margin:0;flex:1;overflow:auto}.gm-n small{font-weight:700;color:#5b3d4c;font-size:12px}.gm-n::before{content:"";position:absolute;left:50%;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e11d48 45%)}.gm-n button{position:absolute;right:2px;top:0;border:0;background:none;color:#3a2230;font-size:17px;padding:5px 8px;cursor:pointer}.gm-e{grid-column:1/-1;color:#fff;text-align:center;margin:auto;font-weight:700}
-.wkb{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding:12px 20px;border-radius:20px;background:#fff;color:#14203a;text-decoration:none}.wkb img{width:40px;height:44px;flex:none}.wkb span{flex:1;min-width:0}.wkb b{display:block;font-size:17px}.wkb small{display:block;color:#56627a;font-size:13px}.wkb em{font-style:normal;font-weight:800;font-size:14px;color:#fff;background:#2457e6;border-radius:10px;padding:9px 16px;white-space:nowrap}.wkb:hover em{background:#1b46bf}
+.wkb,.wkn,.wkf{display:none}.tm .wkn{display:inline}.tm .wkf{display:inline}.tm .wkb{display:flex}.wkb{align-items:center;gap:14px;margin:0 0 18px;padding:12px 20px;border-radius:20px;background:#fff;color:#14203a;text-decoration:none}.wkb img{width:40px;height:44px;flex:none}.wkb span{flex:1;min-width:0}.wkb b{display:block;font-size:17px}.wkb small{display:block;color:#56627a;font-size:13px}.wkb em{font-style:normal;font-weight:800;font-size:14px;color:#fff;background:#2457e6;border-radius:10px;padding:9px 16px;white-space:nowrap}.wkb:hover em{background:#1b46bf}
 @media(max-width:1500px){.top-links .wkn{display:none}}@media(max-width:800px){.wkb{padding:12px 14px;gap:12px}}
-body:not([data-tab=home]) .wkb,body:not([data-tab=home]) .gmb,body:not([data-tab=home]) .ntc,body:not([data-tab=home]) .hero,body:not([data-tab=home]) .botm{display:none}
+#ksg[hidden]{display:none}#ksg{outline:0}#ksg{position:fixed;inset:0;z-index:90000;overflow:auto;display:grid;place-items:center;padding:24px 18px;background:#0f1626;color:#fff;text-align:center}#ksg>div{width:min(620px,100%)}#ksg .lmark{width:104px;height:110px;margin:0 auto;display:block}#ksg h2{font-size:38px;margin:14px 0 2px;letter-spacing:.5px;color:#fff}#ksg p{margin:0 0 28px;color:#b4bfd6;font-size:17px}
+#ksg .gd{display:flex;align-items:center;gap:18px;width:100%;padding:20px 24px;margin-top:14px;border:0;border-radius:20px;font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:transform .15s}#ksg .gd:hover{transform:translateY(-3px)}#ksg .gd:focus-visible{outline:4px solid #ffd54a;outline-offset:3px}#ksg .gd i{width:58px;height:58px;flex:none;display:grid;place-items:center;font-style:normal}#ksg .gd i img{width:52px;height:57px}#ksg .gd span{flex:1;min-width:0}#ksg .gd b{display:block;font-size:22px}#ksg .gd small{display:block;font-size:14px;margin-top:2px}#ksg .gd em{font-style:normal;font-weight:800}
+#ksg .g1{background:#6d3be0;color:#fff}#ksg .g1 small{color:#e6dcff}#ksg .g2{background:#fff;color:#14203a}#ksg .g2 small{color:#56627a}#ksg .g2 em{color:#2457e6}@media(max-width:520px){#ksg h2{font-size:30px}#ksg .gd{padding:17px 16px;gap:13px}#ksg .gd b{font-size:19px}#ksg .gd i{width:48px;height:48px}#ksg .gd i img{width:44px;height:48px}}@media(prefers-reduced-motion:reduce){#ksg .gd{transition:none}}
+html.tm body:not([data-tab=home]) .wkb,body:not([data-tab=home]) .gmb,body:not([data-tab=home]) .ntc,body:not([data-tab=home]) .hero,body:not([data-tab=home]) .botm{display:none}
 .botm{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:14px 18px;border-radius:24px;border:1px solid #fbbf2466;background:linear-gradient(120deg,#3b2a0a,#2a1450 60%,#150b33);box-shadow:0 0 40px #fbbf2422;cursor:pointer;text-decoration:none;color:inherit}
 .botm[hidden]{display:none}.botm .bi{width:96px;height:96px;border-radius:18px;overflow:hidden;flex:none;position:relative}.botm .bi .thumb{width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0}
 .botm small{color:#fcd34d;font-weight:800;letter-spacing:.08em;font-size:12px}.botm h3{margin:2px 0 4px;font-size:22px}.botm p{margin:0;color:var(--muted);font-size:13px}
@@ -430,12 +433,23 @@ var XMAS=0;(function(){var d=new Date(Date.now()+324e5),m=d.getUTCMonth()+1,n=d.
   <span class="coin" id="coin" title="스타더스트"><i class=ci></i> <b>—</b></span>
   <button class="me" id="meBtn">🔑 <span id="meName">로그인</span></button>
 </header>
+<div id="ksg" role="dialog" aria-modal="true" aria-label="어디로 갈지 고르기" tabindex="-1" hidden><div><h2>KS STUDIO</h2><p>어디로 갈까요?</p>
+<button type="button" class="gd g1"><i><svg viewBox="0 0 60 60" width="54" height="54" aria-hidden="true"><path d="M17 17h26c9 0 15 9 15 20 0 8-3 12-8 12-6 0-7-8-13-8H23c-6 0-7 8-13 8-5 0-8-4-8-12 0-11 6-20 15-20z" fill="#fff"/><path d="M19 24v12M13 30h12" stroke="#6d3be0" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="33" r="3.6" fill="#ff5c8a"/><circle cx="46" cy="27" r="3.6" fill="#ffb300"/></svg></i><span><b>GAME PLAZA</b><small>게임하고 친구들과 노는 게임 광장</small></span><em>열기</em></button>
+<a class="gd g2" href="work/"><i><img src="work/logo.svg?v=1" alt=""></i><span><b>업무방</b><small>초대받은 팀원이 함께 일하는 곳</small></span><em>열기</em></a></div></div>
+<script>/* 첫 화면 문: 초대받은 팀원에게만 보여요. 다른 사람은 바로 게임 광장으로 들어가요 */
+window.KSG=(function(){var g=document.getElementById("ksg"),R=document.documentElement,K="ksstudio:team",hit=false,first=true,get=function(k){try{return localStorage.getItem(k)||""}catch(e){return ""}};
+function others(v){[].forEach.call(document.body.children,function(e){if(e!==g&&e.tagName!=="SCRIPT")e.inert=v});R.style.overflow=v?"hidden":""}
+function open(){if(!g.hidden)return;if(!g.querySelector(".lmark")){var l=[].filter.call(document.querySelectorAll(".top .lmark"),function(x){return getComputedStyle(x).display!=="none"})[0];if(l)g.firstElementChild.insertBefore(l.cloneNode(true),g.firstElementChild.firstChild)}g.hidden=false;others(true);setTimeout(function(){if(!g.hidden){others(true);g.focus({preventScroll:true})}},0)}
+function close(){if(g.hidden)return;g.hidden=true;others(false);dispatchEvent(new Event("ksg"))}
+g.querySelector(".g1").onclick=close;addEventListener("pointerdown",function(){hit=true},true);addEventListener("keydown",function(){hit=true},true);addEventListener("pageshow",function(e){if(e.persisted&&!g.hidden)others(true)});
+var ok=!location.hash,uid=get("ksstudio:session");if(uid&&get("ksstudio:token")&&get(K)===uid){R.classList.add("tm");if(ok)open()}document.addEventListener("DOMContentLoaded",function(){if(!g.hidden)others(true)});
+return{on:function(){return !g.hidden},team:function(t,u){R.classList.toggle("tm",t);try{if(t)localStorage.setItem(K,u);else localStorage.removeItem(K)}catch(e){}if(!t)close();else if(first&&ok&&!hit&&scrollY<40&&!window.KSBUSY)open();first=false}}})()</script>
 
 <script>if(NY)document.write('<div class="nyb" aria-hidden="true"><canvas id="nyF"></canvas></div>');if(document.documentElement.classList.contains("xm"))document.write('<div class="xsn" aria-hidden="true"><i></i><i></i></div>')</script>
 <main class="main">
   <section id="gview" class="gview"></section>
   <div id="home-only">
-    <a class="wkb" href="work/"><img src="work/logo.svg?v=1" alt=""><span><b>KS STUDIO 업무방</b><small>팀원이 함께 일하는 곳이에요</small></span><em>들어가기</em></a>
+    <a class="wkb" href="work/"><img src="work/logo.svg?v=1" alt=""><span><b>KS STUDIO 업무방</b><small>팀원에게만 보여요</small></span><em>들어가기</em></a>
     <a class="ntc" id="ntc" href="go/"><div><small>📢 공지</small><h2>12월 24일 <em>크리스마스 이브</em> 기념<br><em>9시</em>에 전설 레이드 오픈!</h2><p>🎄 STARLIGHT GO · 최대 10명이 함께 전설에 도전해요</p></div><img src="go/img/kkamanghol-0.webp" alt=""></a><script>(function(){var n=document.getElementById("ntc"),t=Date.now();if(t>=Date.UTC(2026,11,24,12))n.hidden=true})()</script>
     <a class="emb" id="emb" href="#g-emberdeep" hidden><div><small>🔥 새 공식게임 오픈</small><img src="icons/emberdeep-logo.webp?v=1" alt="잿불의 심연 EMBERDEEP"></div><div><h2>횃불이 꺼지기 전에<br><em>군주를 쓰러뜨려라!</em></h2><p>3D 던전 액션 RPG · 무기 140가지 · 층 보스 · PC</p><b>⚔️ 지금 하러 가기</b></div></a>
     <a class="embar" id="embar" href="#g-emberdeep" hidden>🔥 <b>새 공식게임 「잿불의 심연」 오픈!</b><span>하러 가기 ›</span></a><script>if(Date.now()<Date.UTC(2027,0,8,15))document.getElementById("emb").hidden=document.getElementById("embar").hidden=false</script>
@@ -501,7 +515,7 @@ var XMAS=0;(function(){var d=new Date(Date.now()+324e5),m=d.getUTCMonth()+1,n=d.
       <div class="row-h"><h2>🛡 관리</h2><span class="row-sub">어드민만 볼 수 있어요</span></div>
       <div id="adminBox"></div>
     </section>
-    <footer class="foot">KS STUDIO · 스타더스트는 이 광장 안에서만 쓰는 별가루 화폐예요 · <a href="work/">업무방</a></footer>
+    <footer class="foot">KS STUDIO · 스타더스트는 이 광장 안에서만 쓰는 별가루 화폐예요<span class="wkf"> · <a href="work/">업무방</a></span></footer>
   </div>
 </main>
 
@@ -2166,7 +2180,7 @@ if(/^#g-/.test(location.hash)){var nv=performance.getEntriesByType&&performance.
   }
   function merge(B,list){return B.concat((list||[]).filter(function(g){return !g.builtin&&!B.some(function(b){return b.id===g.id})}))}
   Store.watchAll(function(d){
-    S.meAdmin=!!(d.me&&d.me.admin);S.meEvents=!!(d.me&&d.me.events);
+    if(window.KSG)KSG.team(!!(d.me&&d.me.team),d.me&&d.me.uid);S.meAdmin=!!(d.me&&d.me.admin);S.meEvents=!!(d.me&&d.me.events);
     if(S.uid&&!(d.me&&d.me.uid)){S.uid="";try{localStorage.removeItem(SESSION);localStorage.removeItem(TOKEN_KEY)}catch(e){}toast("로그인이 풀렸어요. 다시 로그인해 주세요")}
     S.games=mergeGames(d.games);S.drops=merge(BUILTIN_DROPS,d.drops);S.posts=merge(BUILTIN_POSTS,d.posts);
     ["likes","buys","reports","mines","comments","wallets","accounts"].forEach(function(c){S[c]=d[c]||[]});

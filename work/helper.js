@@ -1,7 +1,7 @@
-/* 도우미 콕이: 업무방 쓰는 법과 지금 업무방에 있는 내용을 알려 줘요. 물어본 말은 밖으로 보내지 않아요 */
+/* 도우미 콕이: 업무방 이야기는 여기서 바로 대답해요. 모르는 질문은 그 질문만 AI(켜져 있을 때)나 위키백과에 물어봐요. 팀 자료는 보내지 않아요 */
 (function () {
   'use strict';
-  var D = null, box, log, inp, hi = false, $ = function (h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
+  var wait = false, D = null, box, log, inp, hi = false, $ = function (h) { var d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
   var ART = '<svg viewBox="0 0 120 124" aria-hidden="true"><ellipse class="kk-s" cx="60" cy="117" rx="30" ry="5" fill="#172033" opacity=".13"/><g class="kk"><g class="kk-w"><path d="M97 66q12-3 13-15" fill="none" stroke="#1b46bf" stroke-width="7" stroke-linecap="round"/></g><path d="M23 70q-11 3-12 14" fill="none" stroke="#1b46bf" stroke-width="7" stroke-linecap="round"/><path d="M43 105v7M75 105v7" stroke="#1b46bf" stroke-width="8" stroke-linecap="round"/><path d="M36 20h48a16 16 0 0 1 16 16v44L76 106H36a16 16 0 0 1-16-16V36a16 16 0 0 1 16-16z" fill="#4d7cf6"/><path d="M36 20h48a16 16 0 0 1 16 16v5a16 16 0 0 0-16-16H36a16 16 0 0 0-16 16v-5a16 16 0 0 1 16-16z" fill="#86a7ff"/><path d="M100 80H86a10 10 0 0 0-10 10v16z" fill="#c9d8ff"/><g class="kk-e"><ellipse cx="45" cy="59" rx="6" ry="7.5" fill="#14203a"/><ellipse cx="75" cy="59" rx="6" ry="7.5" fill="#14203a"/><circle cx="47.3" cy="56" r="2.3" fill="#fff"/><circle cx="77.3" cy="56" r="2.3" fill="#fff"/></g><path d="M52 70q8 9 16 0" fill="none" stroke="#14203a" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="34" cy="71" rx="6" ry="4" fill="#ffb3c6"/><ellipse cx="86" cy="71" rx="6" ry="4" fill="#ffb3c6"/><g transform="rotate(14 60 16)"><rect x="42" y="9" width="36" height="17" rx="8.5" fill="#fff"/><rect x="42" y="9" width="36" height="17" rx="8.5" fill="none" stroke="#14203a" stroke-width="3"/><path d="M54 17l4.500 4.500L67 13.5" fill="none" stroke="#2457e6" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>';
   var ST = ['할 일', '진행 중', '검토 중', '완료'], WS = { work: '지금 일하는 중이에요', rest: '지금 쉬는 중이에요', off: '지금은 퇴근했어요' };
   function day(t) { return new Date(t + 324e5).toISOString().slice(0, 10); } function md(d) { return +d.slice(5, 7) + '월 ' + +d.slice(8, 10) + '일'; }
@@ -18,7 +18,7 @@
   var R = [
     [/^(안녕|하이|반가|ㅎㅇ|hi|hello)/, function () { return '안녕하세요, ' + call(me()) + '! 무엇이 궁금해요?'; }],
     [/고마|감사|땡큐|최고/, function () { return '도움이 됐다니 기뻐요. 또 궁금하면 불러 주세요!'; }],
-    [/(너|넌|네)(는|의)?(누구|이름|뭐)|콕이|네이름|도우미/, function () { return '저는 업무방 도우미 콕이예요. 메모지에서 태어났어요. 업무방을 쓰는 방법이랑, 지금 누가 무슨 일을 하는지 알려 줄 수 있어요.'; }],
+    [/(너|넌|네)(는|의)?(누구|이름|뭐)|콕이|네이름|도우미/, function () { return '저는 업무방 도우미 콕이예요. 메모지에서 태어났어요. 업무방 이야기는 물론이고 공룡이나 우주처럼 다른 궁금한 것도 물어보세요.'; }],
     [/직함|직급|직책/, function (q) { return HOW.test(q) || /바꾸|바꿔|정하/.test(q) ? ['회장이 팀원 화면에서 정해요. 이름 옆 칸에서 직함을 고르면 바로 바뀌어요.', [go('team', '팀원 열기')]] : [list(D.members.filter(function (m) { return m.title; }), nm) || '아직 정해진 직함이 없어요.', [go('team', '팀원 보기')]]; }],
     [/초대|팀원추가|내보내/, function () { return ['회장이 팀원 화면에서 친구 아이디를 적고 초대를 누르면 돼요. 친구가 먼저 KS STUDIO에 가입해야 해요.', [go('team', '팀원 열기')]]; }],
     [/사진|로고.*(보내|올리)|이미지/, function () { return ['보고 화면에서 오늘 한 일을 적고 사진을 고르면 회장에게 보낼 수 있어요. 큰 사진은 알아서 작게 줄여 줘요.', [go('reports', '보고 열기')]]; }],
@@ -46,23 +46,51 @@
     [/지우|삭제/, function () { return '지우기를 두 번 누르면 지워져요. 지운 것은 되돌릴 수 없으니 조심해 주세요.'; }],
     [/백업/, function () { return '백업은 회장이 KS STUDIO 관리 화면에서 내려받을 수 있어요.'; }],
     [/몇시|며칠|오늘날짜|무슨요일/, function () { var t = new Date(D.now + 324e5); return '한국 시간으로 ' + md(day(D.now)) + ' ' + '일월화수목금토'[t.getUTCDay()] + '요일, ' + t.getUTCHours() + '시 ' + t.getUTCMinutes() + '분이에요.'; }],
-    [/뭐(를|)할수|도와|기능|사용법|쓰는법|뭐있/, function () { return '이런 걸 물어볼 수 있어요.\n· 내 할 일이 뭐야?\n· 급한 일 있어?\n· 사장이 누구야?\n· 누가 일하고 있어?\n· 보고는 어떻게 해?\n· 일은 어떻게 맡겨?'; }]
+    [/영상|튜토리얼|설명|처음/, function () { return ['업무방 설명 영상을 다시 보여 줄게요.', [go('tut', '영상 다시 보기')]]; }],
+    [/뭐(를|)할수|도와|기능|사용법|쓰는법|뭐있/, function () { return ['이런 걸 물어볼 수 있어요.\n· 내 할 일이 뭐야?\n· 급한 일 있어?\n· 사장이 누구야?\n· 누가 일하고 있어?\n· 보고는 어떻게 해?\n· 일은 어떻게 맡겨?', [go('tut', '설명 영상 보기')]]; }]
   ];
+  /* 세상 이야기인지 업무방 이야기인지 */
+  var WORLD = /왜|발명|뜻|의미|역사|세계|나라|수도|추천|유래|가장|제일|이란|란무엇|만드는법|끝말잇기|농담|지어|써줘|번역|영어로/, OURS = /업무방|보고|회장|할일|우리팀|팀원|직함|초대|콕이/;
+  var BAD = /섹스|야동|야한|포르노|자위|성관계|마약|폭탄만|총만드|도박/, SAD = /죽고싶|자살|자해|살기싫|사라지고싶/;
+  function calc(raw) { var e = raw.replace(/더하기|플러스/g, '+').replace(/빼기|마이너스/g, '-').replace(/곱하기|[×xX]/g, '*').replace(/나누기|÷/g, '/').replace(/(은|는|이|가)?\s*(얼마|몇|뭐|답).*$/, '').replace(/[\s=?,]/g, ''); if (!/^[\d+\-*/().]{3,60}$/.test(e) || !/\d[+\-*/]+[\d(-]/.test(e) || /\*\*|\/\/|\/\*/.test(e)) return ''; try { var v = Function('return (' + e + ')')(); return typeof v !== 'number' ? '' : isFinite(v) ? '답은 ' + (+v.toFixed(6)).toLocaleString('ko-KR', { maximumFractionDigits: 6 }) + '이에요.' : '0으로는 나눌 수 없어요.'; } catch (x) { return ''; } }
+  /* 위키백과에서 찾을 말만 남겨요: "공룡은 왜 멸종했어?" → "공룡 멸종" */
+  function words(raw) { var W = raw.replace(/[?!.,~"'“”]/g, ' ').split(/\s+/).map(function (w) { if (/^(왜|누가|얼마|얼마야|얼마예요|만드는|만들기|법|방법|뭐|뭐야|뭐지|뭔데|뭐예요|누구|누구야|누구예요|어디|어디야|언제|언제야|어떻게|무엇|무슨|몇|좀|그리고|근데|대해|대해서|제일|가장|얼마나|알려|줘|알려줘|설명해줘|설명해|가르쳐줘|말해줘|해줘|있어|있나요|돼|되나요|야|이야|뜻|의미|뜻이|의미가|콕이야)$/.test(w)) return ''; w = w.replace(/(했어요|했어|했나요|했을까|됐어요|됐어|되었어|하나요|한가요|인가요|이에요|예요|이야|인가|해요|할까|이란|에서는|에서|에게|으로|까지|부터|이랑|하고)$/, ''); return w.length > 1 ? w.replace(/(은|는|이|가|을|를|의|에|도|란|야)$/, function (z, _, at) { return at > 1 || /[은는을를의]/.test(z) ? '' : z; }) : w; }).filter(Boolean); return W.slice(0, 6).join(' '); }
+  function clean(t) { return t.replace(/\s*\([^()]*\)/g, '').replace(/\s+/g, ' ').trim(); }
+  async function get(o) { var u = 'https://ko.wikipedia.org/w/api.php?' + new URLSearchParams(Object.assign({ action: 'query', format: 'json', formatversion: '2', origin: '*', redirects: '1', prop: 'extracts', exintro: '1', explaintext: '1', exlimit: '5' }, o)); var j = await (await fetch(u, { signal: AbortSignal.timeout(9000), referrerPolicy: 'no-referrer' })).json(); if (j.error) throw new Error('wiki'); return ((j.query || {}).pages || []).filter(function (p) { return p.extract && p.extract.length > 25 && !/동음이의|다음을 가리킨다|다음을 뜻|다음과 같은/.test(p.extract.slice(0, 140)); }).sort(function (a, b) { return (a.index || 0) - (b.index || 0); }); }
+  async function wiki(raw) {
+    var w = words(raw); if (!w) return null; var A = w.split(' '), f = raw.replace(/[?!.,~]/g, ' ').trim().split(/\s+/)[0], has = function (p, k) { return (p.title + ' ' + p.extract).replace(/\s/g, '').indexOf(k) >= 0; }, same = '', p = null;
+    /* 말이 그대로 제목이면 그 글, 아니면 물어본 말이 모두 들어 있는 글, 그것도 없으면 첫 낱말 글 */
+    var T = [w, w.replace(/\s/g, ''), f, A[0]].filter(function (x, i, L) { return x.length > 1 && L.indexOf(x) === i; }), Q = await Promise.all([get({ titles: T.join('|') }), get({ generator: 'search', gsrsearch: w, gsrlimit: '5', gsrnamespace: '0' })]), G = Q[1], O = [f].concat(T), at = function (x) { var i = O.indexOf(x.title); return i < 0 ? 99 : i; }, E = Q[0].sort(function (a, b) { return at(a) - at(b); });
+    if (A.length === 1) p = E[0] || G.find(function (x) { return x.title.indexOf(w) >= 0; }); else p = E.find(function (x) { return A.every(function (k) { return x.title.indexOf(k) >= 0; }); }) || G.find(function (x) { return A.every(function (k) { return has(x, k); }) && A.some(function (k) { return x.title.indexOf(k) >= 0; }); }) || E.concat(G).find(function (x) { return A.every(function (k) { return has(x, k); }); });
+    if (!p && E[0]) { p = E[0]; same = '딱 맞는 답은 못 찾았지만 이 글이 도움이 될 거예요.\n'; } if (!p) return null;
+    /* 물어본 말이 든 문장을 먼저 보여 줘요 */
+    var X = clean(p.extract).match(/.+?[.!?](?=\s|$)/g) || [clean(p.extract)], o; X = X.map(function (x) { return x.trim(); }); o = X[0]; var hit = X.slice(1).find(function (x) { return A.slice(1).some(function (k) { return x.indexOf(k) >= 0; }) && o.indexOf(A[A.length - 1]) < 0; }); X = X.slice(1); if (hit) X = [hit].concat(X.filter(function (x) { return x !== hit; })); X.some(function (x) { if ((o + x).length > 300) return true; o += ' ' + x; return o.length > 200; }); if (BAD.test(o)) return null;
+    return [same + '위키백과의 「' + p.title + '」 글이에요.\n' + o.trim().slice(0, 420), [['https://ko.wikipedia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')), '위키백과에서 더 보기']]];
+  }
+  var OLD = [];
+  async function deep(raw) { // 업무방 밖의 질문
+    if (D.ai) try { var j = await window.KSH.api('POST', '/api/team/ask', { q: raw, old: OLD }); OLD = OLD.concat({ me: true, t: raw }, { t: j.a }).slice(-6); return [j.a]; } catch (e) { if (e.status === 429) return [e.message]; }
+    try { var a = await wiki(raw); if (a) return a; } catch (e) { return ['지금은 찾아볼 수 없어요. 조금 뒤에 다시 물어보거나 팀 대화에 물어보세요.', [['ask', '팀 대화에서 물어보기', raw]]]; }
+    return ['찾아봤는데 잘 모르겠어요. 낱말을 바꿔서 짧게 물어보거나, 팀 대화에 물어보세요.', [['ask', '팀 대화에서 물어보기', raw]]];
+  }
   function answer(raw) {
-    var q = raw.toLowerCase().replace(/[\s?!.,~]/g, ''), m = find(q), t = (D.titles || []).filter(function (x) { return q.indexOf(x) >= 0; }).sort(function (a, b) { return b.length - a.length; })[0];
+    var q = raw.toLowerCase().replace(/[\s?!.,~]/g, ''), n = calc(raw); if (n) return n;
+    if (SAD.test(q)) return '많이 힘들었겠어요. 혼자 참지 말고 지금 부모님이나 선생님처럼 믿을 수 있는 어른에게 꼭 말해 주세요. 전화 109나 청소년 전화 1388은 언제든지 이야기를 들어 줘요.'; if (BAD.test(q)) return '그건 제가 대답할 수 없어요. 궁금하면 부모님이나 선생님에게 물어보세요.';
+    if (WORLD.test(q) && !OURS.test(q) && !find(q)) return null;
+    var m = find(q), t = (D.titles || []).filter(function (x) { return q.indexOf(x) >= 0; }).sort(function (a, b) { return b.length - a.length; })[0];
     if (m && !HOW.test(q) && !/맡(기|겨|길)|초대/.test(q)) return person(m);
     if (t && /누구|누가|누군|몇명|^(회장|부회장|사장|부사장|전무|상무|이사|부장|차장|과장|대리|사원)(님|은|는)?$/.test(q)) { var A = D.members.filter(function (x) { return x.title === t; }); return A.length === 1 ? person(A[0]) : [A.length ? t + '은 ' + A.length + '명이에요.\n' + list(A, function (x) { return x.n + (x.role.length ? ': ' + x.role.join(', ') : ''); }) : '지금 ' + t + '은 없어요.', [go('team', '팀원 보기')]]; }
     for (var i = 0; i < R.length; i++) if (R[i][0].test(q)) return R[i][1](q);
-    return ['그건 제가 아직 몰라요. 저는 업무방에 대한 것만 알아요. 팀 대화에 물어보면 친구들이 알려 줄 거예요.', [['ask', '팀 대화에서 물어보기', raw]]];
+    return null;
   }
-  function say(t, who, L) { var p = document.createElement('div'); p.className = 'hm ' + who; p.textContent = t; if (L) { var d = document.createElement('div'); d.className = 'hl'; L.forEach(function (l) { var b = document.createElement('button'); b.type = 'button'; b.textContent = l[1]; b.onclick = function () { shut(); location.hash = l[0] === 'ask' ? 'chat' : l[0]; if (l[0] === 'ask') setTimeout(function () { var i = document.querySelector('[data-f=chat] input'); if (i) { i.value = l[2]; i.focus(); } }, 60); }; d.appendChild(b); }); p.appendChild(d); } log.appendChild(p); while (log.children.length > 60) log.firstChild.remove(); log.scrollTop = log.scrollHeight; }
-  function ask(t) { t = t.trim(); if (!t || !D) return; say(t, 'u'); var a = answer(t); if (typeof a === 'string') a = [a]; say(a[0], 'k', a[1]); box.classList.remove('hop'); void box.offsetWidth; box.classList.add('hop'); }
+  function say(t, who, L) { var p = document.createElement('div'); p.className = 'hm ' + who; p.textContent = t; if (L) { var d = document.createElement('div'); d.className = 'hl'; L.forEach(function (l) { var b = document.createElement('button'); b.type = 'button'; b.textContent = l[1]; b.onclick = function () { if (/^https:/.test(l[0])) return void window.open(l[0], '_blank', 'noopener,noreferrer'); shut(); if (l[0] === 'tut') return KST.play(D); location.hash = l[0] === 'ask' ? 'chat' : l[0]; if (l[0] === 'ask') setTimeout(function () { var i = document.querySelector('[data-f=chat] input'); if (i) { i.value = l[2]; i.focus(); } }, 60); }; d.appendChild(b); }); p.appendChild(d); } log.appendChild(p); while (log.children.length > 60) log.firstChild.remove(); log.scrollTop = log.scrollHeight; }
+  function ask(t) { t = t.trim(); if (!t || !D) return; say(t, 'u'); var a = answer(t); if (typeof a === 'string') a = [a]; if (a) say(a[0], 'k', a[1]); else { if (wait) return say('앞의 질문을 먼저 찾고 있어요. 조금만 기다려 주세요.', 'k'); wait = true; say('생각하는 중이에요…', 'k'); var w = log.lastChild, who = D; deep(t).then(function (r) { wait = false; w.remove(); if (D && who.me === D.me) say(r[0], 'k', r[1]); }); } box.classList.remove('hop'); void box.offsetWidth; box.classList.add('hop'); }
   function shut() { box.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
-  box = $('<div id="hp" hidden><section role="dialog" aria-label="도우미 콕이"><header>' + ART + '<div><b>콕이</b><small>업무방 도우미</small></div><button type="button" class="hx">닫기</button></header><div class="hg" role="log" aria-live="polite"></div><div class="hq"></div><form><input maxlength="100" placeholder="궁금한 것을 적어요" aria-label="콕이에게 물어보기" autocomplete="off"><button class="pri">묻기</button></form></section><button type="button" class="hb" aria-label="도우미 콕이에게 물어보기" aria-expanded="false">' + ART + '</button></div>');
+  box = $('<div id="hp" hidden><section role="dialog" aria-label="도우미 콕이"><header>' + ART + '<div><b>콕이</b><small>업무방 도우미</small></div><button type="button" class="hx">닫기</button></header><div class="hg" role="log" aria-live="polite"></div><div class="hq"></div><form><input maxlength="200" placeholder="궁금한 것을 적어요" aria-label="콕이에게 물어보기" autocomplete="off"><button class="pri">묻기</button></form></section><button type="button" class="hb" aria-label="도우미 콕이에게 물어보기" aria-expanded="false">' + ART + '</button></div>');
   document.body.appendChild(box); log = box.querySelector('.hg'); inp = box.querySelector('input'); var btn = box.querySelector('.hb');
-  ['내 할 일이 뭐야?', '급한 일 있어?', '보고는 어떻게 해?', '누가 일하고 있어?'].forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { ask(t); }; box.querySelector('.hq').appendChild(b); });
-  btn.onclick = function () { if (!D) return; var on = box.classList.toggle('on'); btn.setAttribute('aria-expanded', on); if (!on) return; if (!hi) { hi = true; say('안녕하세요, ' + call(me()) + '! 저는 콕이예요. 업무방에서 궁금한 것을 물어보세요.', 'k'); } if (innerWidth > 860) inp.focus(); };
+  ['내 할 일이 뭐야?', '급한 일 있어?', '보고는 어떻게 해?', '누가 일하고 있어?', '설명 영상 다시 보여 줘'].forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { ask(t); }; box.querySelector('.hq').appendChild(b); });
+  btn.onclick = function () { if (!D) return; var on = box.classList.toggle('on'); btn.setAttribute('aria-expanded', on); if (!on) return; if (!hi) { hi = true; say('안녕하세요, ' + call(me()) + '! 저는 콕이예요. 업무방 이야기도, 다른 궁금한 것도 물어보세요. 이름이나 주소, 비밀번호는 적지 마세요.', 'k'); } if (innerWidth > 860) inp.focus(); };
   box.querySelector('.hx').onclick = function () { shut(); btn.focus(); }; box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { shut(); btn.focus(); } });
   box.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); ask(inp.value); inp.value = ''; });
-  window.KSH = { on: function (d) { D = d; box.hidden = false; }, off: function () { D = null; box.hidden = true; shut(); log.textContent = ''; hi = false; }, answer: answer };
+  window.KSH = { on: function (d) { D = d; box.hidden = false; }, off: function () { D = null; box.hidden = true; shut(); log.textContent = ''; hi = false; OLD = []; }, answer: answer, words: words, art: ART };
 })();
