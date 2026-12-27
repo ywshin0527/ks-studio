@@ -81,6 +81,22 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     const again = await call('POST', '/api/reward', { n: 10 }, b);
     assert.strictEqual(again.s, 429); assert.ok(/오늘/.test(again.j.error));
   });
+  await t('워프 게이트: 최고 기록보다 10점 높으면 하루 한 번 15개', async () => {
+    const day = 864e5, real = Date.now; let off = 0; Date.now = () => real() + off;
+    try {
+      const get = async () => (await call('GET', '/api/warp', null, a)).j, post = (score, ticket) => call('POST', '/api/warp', { score, ticket }, a);
+      const coins = async () => (await call('GET', '/api/data', null, a)).j.data.wallets[0].coins;
+      assert.strictEqual((await call('GET', '/api/warp')).s, 401);
+      let v = await get(), c = await coins(); assert.strictEqual(v.goal, 10); assert.strictEqual(v.done, false);
+      assert.strictEqual((await post(500, v.ticket)).s, 400); assert.strictEqual((await post(5, 'x.y')).s, 400);
+      off += 60000; let r = (await post(7, v.ticket)).j; assert.strictEqual(r.got, 0); assert.strictEqual(r.goal, 10); assert.strictEqual(r.best, 7);
+      off += 60000; r = (await post(12, r.ticket)).j; assert.strictEqual(r.got, 15); assert.ok(r.done); assert.strictEqual(await coins(), c + 15 + r.bonus);
+      off += 60000; r = (await post(40, r.ticket)).j; assert.strictEqual(r.got, 0); assert.strictEqual(r.best, 40);
+      off += day; v = await get(); assert.strictEqual(v.goal, 50); assert.strictEqual(v.done, false);
+      off += 60000; r = (await post(49, v.ticket)).j; assert.strictEqual(r.got, 0); assert.strictEqual(r.goal, 50);
+      off += 60000; r = (await post(50, r.ticket)).j; assert.strictEqual(r.got, 15); assert.strictEqual(r.best, 50);
+    } finally { Date.now = real; }
+  });
   await t('일반 유저는 어드민 기능을 못 씀', async () => {
     for (const p of ['/api/admin/give', '/api/admin/gift-all', '/api/admin/reset-password', '/api/admin/official', '/api/admin/import'])
       assert.strictEqual((await call('POST', p, { id: 'alice', coins: 999 }, a)).s, 403, p);
