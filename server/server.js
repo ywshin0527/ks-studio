@@ -190,7 +190,7 @@ const ITEMS = {
   ticket_ltd: { game: 'CATWAR',  n: '한정 뽑기 티켓',    cost: 250 },
   ticket:     { game: 'CATWAR',  n: '일반 뽑기 티켓',    cost: 80 },
 };
-const WARP_REWARD = 15, WARP_STEP = 10; // 별 광산 미니게임
+const WARP_REWARD = 15, WARP_STEP = 10; // 스타더스트 광산 미니게임
 // 게임마다 몇 초 동안 받을 수 있는 가장 높은 점수
 const MINIS = {
   warp: (sec) => { const up = Math.min(sec, 111), k = Math.floor((6 * up + 0.09 * up * up + 26 * (sec - up)) / 7); return k * (k + 3) / 2; }, // 속도 6에서 26까지, 관문은 7칸마다
@@ -677,7 +677,7 @@ async function route(req, method, path, q, body, u, ip) {
     return ok({ bonus, streak: w.streak });
   }
   const mini = path === '/api/warp' ? 'warp' : path.startsWith('/api/mini/') ? path.slice(10) : '';
-  if (mini && Object.prototype.hasOwnProperty.call(MINIS, mini)) { // 미니게임: 어제까지의 최고 기록보다 10점 높으면 게임마다 하루 한 번 별 15개
+  if (mini && Object.prototype.hasOwnProperty.call(MINIS, mini)) { // 미니게임: 어제까지의 최고 기록보다 10점 높으면 게임마다 하루 한 번 스타더스트 15개
     need(); const w = wallet(u), t = kst(), old = (mini === 'warp' ? w.warp : (w.mini || {})[mini]) || { best: 0 };
     const s = old.d === t ? old : { best: old.best, base: old.best, d: t, got: old.got };
     const mac = (at) => crypto.createHmac('sha256', SECRET).update(mini + '|' + u + '|' + at).digest('base64url').slice(0, 22);

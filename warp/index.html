@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* KS STUDIO 별 광산 미니게임: 관문의 구멍을 통과하는 워프 터널 */
+/* KS STUDIO 스타더스트 광산 미니게임: 관문의 구멍을 통과하는 워프 터널 */
 :root{color-scheme:dark;--ink:#fff3ea;--dim:#b9a3c9;--hot:#ff7a2f;--vio:#9b5cff;--gold:#ffd15a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#07030f;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
@@ -71,7 +71,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:default;box-shadow:no
     </ul>
     <div class="goal" id="goal">기록을 불러오고 있어요…</div>
     <button id="start" disabled>출발!</button>
-    <a class="lnk" href="../#mine">← KS STUDIO 별 광산</a>
+    <a class="lnk" href="../#mine">← KS STUDIO 스타더스트 광산</a>
   </div>
 </div>
 <div class="overlay hide" id="over">
@@ -82,7 +82,7 @@ button:disabled{filter:grayscale(.8) brightness(.7);cursor:default;box-shadow:no
     <div class="goal" id="result"></div>
     <button id="resend" hidden>기록 다시 보내기</button>
     <button id="again">다시 출발</button>
-    <a class="lnk" href="../#mine">← KS STUDIO 별 광산</a>
+    <a class="lnk" href="../#mine">← KS STUDIO 스타더스트 광산</a>
   </div>
 </div>
 
@@ -94,7 +94,7 @@ const S = 7, R = 1.15, PR = 0.07, SLOTS = 64;
 
 function fail(msg){
   $('hud').style.display='none';
-  $('menu').innerHTML='<div class="card err"><h1>앗, 실행이 안 돼요</h1><p>'+msg+'</p><p style="font-size:14px">브라우저를 새로 업데이트하거나 다른 기기에서 열어 주세요.</p><a class="lnk" href="../#mine">← KS STUDIO 별 광산</a></div>';
+  $('menu').innerHTML='<div class="card err"><h1>앗, 실행이 안 돼요</h1><p>'+msg+'</p><p style="font-size:14px">브라우저를 새로 업데이트하거나 다른 기기에서 열어 주세요.</p><a class="lnk" href="../#mine">← KS STUDIO 스타더스트 광산</a></div>';
 }
 
 const SHADER = /* wgsl */`
@@ -303,9 +303,9 @@ async function initGPU(){
   }};
 }
 
-/* ───── 기록과 별 15개: 어제까지의 최고 기록보다 10점 높으면 하루 한 번 받아요 ───── */
+/* ───── 기록과 스타더스트 15개: 어제까지의 최고 기록보다 10점 높으면 하루 한 번 받아요 ───── */
 const API = 'https://ksstudio-server.onrender.com', STEP = 10, REWARD = 15;
-const STAR = '<i class="ci" role="img" aria-label="별"></i>';
+const STAR = '<i class="ci" role="img" aria-label="스타더스트"></i>';
 let token = ''; try { token = localStorage.getItem('ksstudio:token')||''; } catch(e){}
 let me = null, ready = false, left = 0, readMsg = '', unsent = 0, sending = false;
 async function api(method, body){
@@ -320,8 +320,8 @@ async function api(method, body){
 const goalOf = () => me && !me.done ? me.goal : 0;
 function goalText(){
   if (me) return me.done
-    ? '<strong>오늘 별은 받았어요!</strong>내 최고 기록 <b>'+me.best+'점</b><br>내일은 <b>'+(me.best+STEP)+'점</b>에 도전해요'
-    : '<strong>오늘 목표 '+me.goal+'점 → '+STAR+' '+REWARD+'개</strong>매일 내 최고 기록보다 <b>'+STEP+'점 높게</b> 받으면<br>하루에 한 번 별 '+REWARD+'개를 줘요';
+    ? '<strong>오늘 스타더스트는 받았어요!</strong>내 최고 기록 <b>'+me.best+'점</b><br>내일은 <b>'+(me.best+STEP)+'점</b>에 도전해요'
+    : '<strong>오늘 목표 '+me.goal+'점 → '+STAR+' '+REWARD+'개</strong>매일 내 최고 기록보다 <b>'+STEP+'점 높게</b> 받으면<br>하루에 한 번 스타더스트 '+REWARD+'개를 줘요';
   return '<strong>매일 '+STAR+' '+REWARD+'개</strong>내 최고 기록보다 <b>'+STEP+'점 높게</b> 받으면 하루에 한 번!<br>'+readMsg;
 }
 function drawMenu(){
@@ -331,13 +331,13 @@ function drawMenu(){
   $('start').textContent = left>0 ? '설명을 읽어 주세요 '+left : ready ? (token && !me ? '연습하기' : '출발!') : '기록 불러오는 중…';
 }
 async function loadMe(){
-  if (!token){ readMsg = '<a href="../#home">KS STUDIO에 로그인</a>하고 오면 별을 받을 수 있어요'; ready = true; return drawMenu(); }
+  if (!token){ readMsg = '<a href="../#home">KS STUDIO에 로그인</a>하고 오면 스타더스트를 받을 수 있어요'; ready = true; return drawMenu(); }
   readMsg = '서버를 깨우고 있어요. 1분쯤 걸릴 수 있어요'; drawMenu();
   for (let i=0; i<3 && !me; i++){
     try { me = await api('GET'); }
     catch(e){
       if (e.code===401){ token=''; return loadMe(); }
-      ready = true; readMsg = '지금은 기록을 불러오지 못했어요. 이대로 하면 별은 못 받아요'; drawMenu();
+      ready = true; readMsg = '지금은 기록을 불러오지 못했어요. 이대로 하면 스타더스트는 못 받아요'; drawMenu();
       await new Promise(f => setTimeout(f, 4000));
     }
   }
@@ -354,7 +354,7 @@ async function send(sc){
       const need = goalOf(), j = await api('POST', {score:sc, ticket:me.ticket}); me = j;
       if (unsent===sc) unsent = 0;
       box.innerHTML = j.got ? '<strong>목표 달성! '+STAR+' +'+(j.got+j.bonus)+'</strong>'+(j.bonus?'연속 '+j.streak+'일 보너스 +'+j.bonus+'이 들어 있어요<br>':'')+'내일은 <b>'+(j.best+STEP)+'점</b>에 도전해요'
-        : j.done ? goalText() : '<strong>별까지 '+Math.max(1, need-sc)+'점!</strong>오늘 목표는 <b>'+j.goal+'점</b>이에요';
+        : j.done ? goalText() : '<strong>스타더스트까지 '+Math.max(1, need-sc)+'점!</strong>오늘 목표는 <b>'+j.goal+'점</b>이에요';
       break;
     } catch(e){
       if (i<2 && !e.code){ await new Promise(f => setTimeout(f, 1500)); continue; }
