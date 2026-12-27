@@ -243,13 +243,13 @@ async function createDoc(u, col, id, d) {
   }
   if (col === 'posts') {
     const title = str(d.title, 60); if (!title) throw bad('제목을 적어 주세요');
-    return put('posts', id, { title, body: str(d.body, 2000), author: u, authorName: wallet(u).name, notice: !!(admin && d.notice), created: now() });
+    return put('posts', id, { title, body: str(d.body, 2000), author: u, authorName: wallet(u).name, bd: wearOf(wallet(u)).bd, notice: !!(admin && d.notice), created: now() });
   }
   if (col === 'comments') {
     if (!C.posts[d.p] && !isBuiltinPost(d.p)) throw bad('없는 글이에요');
     const memo = d.p === 'xmas-gift', text = str(d.text, memo ? 60 : 200).trim(); if (!text) throw bad('내용이 없어요');
     if (memo && Object.values(C.comments).filter((c) => c.p === 'xmas-gift' && c.u === u).length >= 3) throw bad('메모는 한 사람당 3장까지 붙일 수 있어요', 409);
-    return put('comments', id, { p: String(d.p), u, name: wallet(u).name, text, created: now() });
+    return put('comments', id, { p: String(d.p), u, name: wallet(u).name, bd: wearOf(wallet(u)).bd, text, created: now() });
   }
   if (col === 'mines') {
     if (!admin) throw bad('어드민만 할 수 있어요', 403);
@@ -325,6 +325,41 @@ const SAYS = ['안녕하세요!', '오늘도 신나게 놀아요!', '만나서 �
 const STAMP = [20, 20, 30, 30, 40, 40, 300]; // 출석 도장 7칸
 const LETTERS = ['항상 고마워!', '같이 놀아서 재밌었어!', '올해도 잘 부탁해!', '너 정말 멋져!', '힘내! 응원할게!', '깜짝 선물이야!'];
 const MAIL_COINS = 30, MAIL_BOX = 30, MAIL_KEEP = 30 * 864e5;
+/* ───── 선물 달력: 하루에 문 하나씩. 놓친 문도 달력이 닫히기 전까지 열 수 있어요. 문마다 선물 서너 개 중 하나를 골라요 ───── */
+const CALS = [
+  { id: 'c_ny27', name: '새해 선물 달력', theme: 'newyear', start: KT(2027, 1, 1), n: 12, end: KT(2027, 2, 1), deco: ['b_bok', 'b_sheep', 'u_sun', 'b_sunrise', 'b_kite'] },
+  { id: 'c_seol27', name: '설날 선물 달력', theme: 'newyear', start: KT(2027, 2, 3), n: 5, end: KT(2027, 2, 14), deco: ['b_soup', 'b_kite', 'u_gold'] },
+  { id: 'c_kid27', name: '어린이날 선물 달력', theme: 'spring', start: KT(2027, 5, 1), n: 5, end: KT(2027, 5, 12), deco: ['b_balloon', 'b_candy', 'u_candy'] },
+  { id: 'c_moon27', name: '추석 선물 달력', theme: 'halloween', start: KT(2027, 9, 11), n: 5, end: KT(2027, 9, 22), deco: ['b_moon', 'b_rabbit', 'u_night'] },
+  { id: 'c_hw27', name: '핼러윈 선물 달력', theme: 'halloween', start: KT(2027, 10, 25), n: 7, end: KT(2027, 11, 7), deco: ['b_pumpkin', 'b_ghost', 'u_night'] },
+  { id: 'c_xmas27', name: '크리스마스 선물 달력', theme: 'xmas', start: KT(2027, 12, 1), n: 25, end: KT(2028, 1, 1), deco: ['b_tree', 'b_snow', 'u_xmas', 'b_santa', 'b_bell', 'b_star'] },
+];
+const DECO = { b_bok: ['🧧', '복주머니 배지'], b_sheep: ['🐏', '양의 해 배지'], b_sunrise: ['🌅', '해돋이 배지'], b_kite: ['🪁', '연날리기 배지'], b_soup: ['🥣', '떡국 배지'], b_balloon: ['🎈', '풍선 배지'], b_candy: ['🍭', '막대사탕 배지'], b_moon: ['🌕', '보름달 배지'], b_rabbit: ['🐰', '달토끼 배지'], b_pumpkin: ['🎃', '호박 배지'], b_ghost: ['👻', '꼬마 유령 배지'], b_tree: ['🎄', '트리 배지'], b_snow: ['⛄', '눈사람 배지'], b_santa: ['🎅', '산타 배지'], b_bell: ['🔔', '종 배지'], b_star: ['⭐', '별 배지'], b_clover: ['🍀', '네잎클로버 배지'], b_rainbow: ['🌈', '무지개 배지'], b_gem: ['💎', '보석 배지'], b_crown: ['👑', '왕관 배지'],
+  u_sun: ['🌇', '해돋이 말풍선'], u_gold: ['🏆', '황금 말풍선'], u_candy: ['🍬', '솜사탕 말풍선'], u_night: ['🌌', '밤하늘 말풍선'], u_xmas: ['🎁', '크리스마스 말풍선'], u_mint: ['🌿', '민트 말풍선'], u_rain: ['🎨', '무지개 말풍선'] };
+const DECO_ANY = ['b_star', 'u_mint', 'b_clover', 'b_rainbow', 'u_rain', 'b_gem', 'b_crown'], CAL_FURN = ['bench', 'bear', 'sakura', 'aqua', 'tent', 'piano', 'swing', 'bean', 'slide', 'lamp'];
+const calsNow = () => teamList('e_').filter((e) => e.cal).map((e) => ({ id: e.id, name: e.name + ' 선물 달력', theme: e.theme, start: dayStart(e.start), n: e.cal, end: e.end, open: e.start, deco: DECO_ANY })).concat(CALS).filter((c) => (c.open || c.start) <= now() && now() < c.end).slice(0, 2);
+const dayStart = (t) => Math.floor((t + 324e5) / 864e5) * 864e5 - 324e5;
+const wearOf = (w) => { const d = (w && w.deco) || {}, on = d.on || {}; return { bd: on.b && DECO[on.b] ? DECO[on.b][0] : '', bub: on.u && DECO[on.u] ? on.u : '' }; };
+function calOpts(c, i, w) { // [종류, 무엇, 그림, 이름]
+  const last = i === c.n - 1, own = (w.deco && w.deco.own) || [], f = CAL_FURN[(i * 3 + c.n) % CAL_FURN.length], coins = last ? 500 : 50 + (i * 7 % 6) * 10;
+  const O = [['coin', coins, '✦', '스타더스트 ' + coins]];
+  if (last) O.push(['egg', 'egg', '🥚', 'STARLIGHT GO 비밀 알']); else O.push(i % 3 === 1 ? ['furn', f, '🪑', 'STARLIGHT GO 가구: ' + GOC.FURN[f][0]] : ['orb', 'orbbox', '🔮', 'STARLIGHT GO 보주 상자']);
+  const L = c.deco.concat(DECO_ANY), k = Array.from({ length: L.length }, (_, j) => L[(last ? 0 : i) + j < L.length ? (last ? 0 : i) + j : ((last ? 0 : i) + j) % L.length]).find((x) => !own.includes(x)); if (k) O.push(['deco', k, DECO[k][0], '꾸미기: ' + DECO[k][1]]);
+  const it = last ? 'ticket_ltd' : i % 3 === 2 || !k ? 'ticket' : ''; if (it) O.push(['item', it, '🎫', ITEMS[it].game + ' ' + ITEMS[it].n]); return O;
+}
+function calView(u) {
+  const w = u ? wallet(u) : {}; return calsNow().map((c) => { const got = (w.cal && w.cal[c.id]) || {}; return { id: c.id, name: c.name, theme: c.theme, end: c.end, doors: Array.from({ length: c.n }, (_, i) => { const t = c.start + i * 864e5; return got[i] ? { t, got: got[i] } : t > now() ? { t, lock: 1 } : { t, opts: calOpts(c, i, w).map((o) => [o[2], o[3]]) }; }) }; });
+}
+function calPick(b, u, w) {
+  const c = calsNow().find((x) => x.id === str(b.cal, 40)), i = Math.floor(+b.i); if (!c) throw bad('달력이 닫혔어요', 404); if (!(i >= 0 && i < c.n)) throw bad('없는 문이에요'); if (c.start + i * 864e5 > now()) throw bad('아직 열 수 없는 문이에요');
+  const all = w.cal || (w.cal = {}), g = all[c.id] || {}; if (g[i]) throw bad('이미 연 문이에요', 409); const o = calOpts(c, i, w)[Math.floor(+b.c)]; if (!o || (b.n && b.n !== o[3])) throw bad('선물을 다시 골라 주세요'); let name = o[3], e = o[2], pet = '';
+  if (o[0] === 'coin') w.coins += o[1];
+  else if (o[0] === 'deco') { const d = w.deco || (w.deco = { own: [], on: {} }); d.own.push(o[1]); if (!d.on[o[1][0]]) d.on[o[1][0]] = o[1]; }
+  else if (o[0] === 'item') { w.items = w.items || {}; w.items[o[1]] = (w.items[o[1]] || 0) + 1; }
+  else if (o[0] === 'furn') { if (!w.mascot) throw bad('STARLIGHT GO에서 케스몬을 먼저 골라 주세요. 다른 선물도 있어요!', 409); const h = GO.G(u).home; if ((h.own[o[1]] || 0) + h.it.filter((x) => x.k === o[1]).length >= 12) throw bad('이 가구는 벌써 12개나 있어요. 다른 선물을 골라요!', 409); h.own[o[1]] = (h.own[o[1]] || 0) + 1; }
+  else { const cost = GOC.SHOP[o[1]][1]; w.coins += cost; let r; try { r = GO.call(u, 'shop', { id: o[1] }); } catch (x) { w.coins -= cost; throw x; } /* 게임 상점과 똑같이 뽑고 값은 우리가 내요 */ if (r.got && r.got.pet) pet = r.got.pet.s; if (r.got && r.got.orb) name = GOC.ORBS[r.got.orb.k]; }
+  g[i] = pet ? [e, name, pet] : [e, name]; delete all[c.id]; all[c.id] = g; Object.keys(all).slice(0, -4).forEach((k) => { delete all[k]; }); return { won: g[i], kind: o[0] };
+}
 const teamList = (k) => Object.keys(C.team).filter((id) => id.startsWith(k)).map((id) => C.team[id]);
 const eventNow = () => teamList('e_').concat(EVENTS).find((e) => e.start <= now() && now() < e.end) || null; // 직접 연 이벤트가 먼저예요
 const isTeam = (u) => !!u && (isAdmin(u) || Object.prototype.hasOwnProperty.call(C.team, 'm_' + u));
@@ -333,8 +368,8 @@ const savePlaza = (id) => store.put('plaza', id, C.plaza[id]);
 const myMail = (u) => Object.keys(C.mail).filter((k) => C.mail[k].to === u);
 function plazaView(u) {
   const e = eventNow(), says = e ? e.says : SAYS, d = C.plaza[e ? e.id : 'daily'] || { n: 0, by: {} }, w = u ? wallet(u) : null, c = (w && w.claims) || {}, st = (w && w.stamp) || { n: 0, d: '' };
-  const people = Object.keys(d.by).filter((id) => C.wallets[id]).sort((a, b) => d.by[b].t - d.by[a].t).slice(0, 14).map((id) => ({ id, n: str(C.wallets[id].name, 16) || id, m: isMascot(C.wallets[id].mascot) ? C.wallets[id].mascot : '', k: d.by[id].k }));
-  return { ok: true, now: now(), team: isTeam(u), look: u ? lookOf(u) : null, soon: teamList('e_').filter((x) => x.show && x.start > now()).map((x) => ({ name: x.name, start: x.start })), ev: e && { id: e.id, theme: e.theme || '', name: e.name, end: e.end, gift: e.gift, got: !!c['ev_' + e.id], goals: e.goals.map((g, i) => ({ n: g.n, coins: g.coins, got: !!c['ev_' + e.id + '_' + i] })) },
+  const people = Object.keys(d.by).filter((id) => C.wallets[id]).sort((a, b) => d.by[b].t - d.by[a].t).slice(0, 14).map((id) => ({ id, n: str(C.wallets[id].name, 16) || id, m: isMascot(C.wallets[id].mascot) ? C.wallets[id].mascot : '', k: d.by[id].k, ...wearOf(C.wallets[id]) }));
+  return { ok: true, cals: calView(u), deco: u ? { own: ((w.deco && w.deco.own) || []).filter((k) => DECO[k]).map((k) => [k, ...DECO[k]]), on: (w.deco && w.deco.on) || {} } : { own: [], on: {} }, now: now(), team: isTeam(u), look: u ? lookOf(u) : null, soon: teamList('e_').filter((x) => x.show && x.start > now()).map((x) => ({ name: x.name, start: x.start })), ev: e && { id: e.id, theme: e.theme || '', name: e.name, end: e.end, gift: e.gift, got: !!c['ev_' + e.id], goals: e.goals.map((g, i) => ({ n: g.n, coins: g.coins, got: !!c['ev_' + e.id + '_' + i] })) },
     says, n: d.n, people, hi: !!(u && d.by[u] && d.by[u].d === kst()), stamp: { n: st.d === kst() || st.n < STAMP.length ? st.n : 0, today: st.d === kst(), list: STAMP }, letters: LETTERS, mailCoins: MAIL_COINS, sent: !!(w && w.mailDay === kst()),
     mail: u ? myMail(u).map((k) => ({ id: k, n: C.mail[k].n, k: C.mail[k].k, t: C.mail[k].t })).sort((a, b) => b.t - a.t) : [] };
 }
@@ -345,6 +380,10 @@ async function plazaPost(act, body, u) {
     const id = e ? e.id : 'daily', d = plazaDoc(id), k = Math.floor(+body.k); if (!((e ? e.says : SAYS)[k])) throw bad('없는 인사예요');
     if (d.by[u] && d.by[u].d === kst()) throw bad('오늘은 이미 인사했어요. 내일 또 인사해요!', 409);
     d.by[u] = { d: kst(), k, t: now() }; d.n++; await savePlaza(id); return plazaView(u);
+  }
+  if (act === 'door') { const x = calPick(body, u, w); await put('wallets', u, w); return Object.assign(plazaView(u), x); }
+  if (act === 'wear') { // 꾸미기 달기, 떼기
+    const k = str(body.k, 20), d = w.deco; if (!d || !d.own.includes(k) || !Object.prototype.hasOwnProperty.call(DECO, k)) throw bad('가진 꾸미기가 아니에요', 404); if (d.on[k[0]] === k) delete d.on[k[0]]; else d.on[k[0]] = k; await put('wallets', u, w); return plazaView(u);
   }
   if (act === 'gift') { // 이벤트 선물: 인사한 사람만, 이벤트마다 한 번
     if (!e) throw bad('지금은 열린 이벤트가 없어요');
@@ -400,7 +439,7 @@ function teamView(u) {
     links: teamList('k_').sort((a, b) => b.t - a.t).map((x) => ({ id: x.id, name: x.name, url: x.url, by: x.by, n: who(x.by) })), log: ((C.team.l_log || {}).list || []).slice(-60).reverse().map((x) => ({ t: x.t, n: who(x.by), by: x.by, k: x.k, x: x.x, to: x.to })) };
   return { ok: true, now: now(), me: u, boss: isOwner(u), ...more, members: ids.map((id) => ({ id, n: nameOf(id), m: isMascot(C.wallets[id].mascot) ? C.wallets[id].mascot : '', boss: isOwner(id), fix: isAdmin(id), w: workOf(id) })),
     tasks: teamList('t_').sort(byT).map((x) => Object.assign({}, x, { whoN: x.who ? nameOf(x.who) : '', cm: (x.cm || []).map((c) => Object.assign({ n: who(c.by) }, c)) })), ideas: teamList('i_').map((x) => ({ id: x.id, text: x.text, t: x.t, by: x.by, byN: nameOf(x.by), up: x.ups.length, mine: x.ups.includes(u) })).sort((a, b) => b.up - a.up || b.t - a.t),
-    chat: teamList('c_').sort(byT).slice(-80).map((x) => ({ id: x.id, by: x.by, n: nameOf(x.by), text: x.text, t: x.t })), events: teamList('e_').sort((a, b) => a.start - b.start).map((e) => ({ id: e.id, name: e.name, start: e.start, end: e.end, coins: e.gift.coins, theme: e.theme, n: (C.plaza[e.id] || { n: 0 }).n })) };
+    chat: teamList('c_').sort(byT).slice(-80).map((x) => ({ id: x.id, by: x.by, n: nameOf(x.by), text: x.text, t: x.t })), events: teamList('e_').sort((a, b) => a.start - b.start).map((e) => ({ id: e.id, name: e.name, start: e.start, end: e.end, coins: e.gift.coins, theme: e.theme, cal: e.cal || 0, n: (C.plaza[e.id] || { n: 0 }).n })) };
 }
 async function teamPost(act, b, u) {
   const save = async (k, d) => { if (!C.team[k] && teamList(k.slice(0, 2)).length >= TEAM_MAX[k.slice(0, 2)]) throw bad('꽉 찼어요. 오래된 것을 지워 주세요'); C.team[k] = d; await store.put('team', k, d); };
@@ -451,8 +490,9 @@ async function teamPost(act, b, u) {
     if (!(start > 0 && end > start && end > now())) throw bad('날짜를 다시 봐 주세요'); if (end - start > 62 * 864e5) throw bad('이벤트는 두 달까지 열 수 있어요'); if (start > now() + 400 * 864e5) throw bad('너무 먼 날이에요');
     if (!(coins >= 1 && coins <= 3000)) throw bad('선물은 1~3000 스타더스트로 정해 주세요');
     const hit = teamList('e_').find((e) => e.start < end && start < e.end); if (hit) throw bad('그때는 이미 「' + hit.name + '」이 있어요', 409);
+    const cal = Math.floor(+(b.cal || 0)); if (!(cal >= 0 && cal <= 25)) throw bad('선물 달력 문은 25개까지예요'); if (cal && dayStart(start) + (cal - 1) * 864e5 >= end) throw bad('선물 달력 문이 이벤트 날보다 많아요. 끝나는 날을 늘려 주세요');
     const says = (Array.isArray(b.says) ? b.says : []).map((x) => line(x, 24)).filter(Boolean).slice(0, 6), id = 'x' + rid();
-    await save('e_' + id, { id, name, start, end, theme: THEMES.includes(b.theme) ? b.theme : 'party', show: b.show !== false, gift: { n: line(b.gift, 12) || '이벤트 선물', coins }, goals: [{ n: 10, coins: 50 }, { n: 30, coins: 100 }, { n: 60, coins: 200 }, { n: 100, coins: 300 }], says: says.length ? says : SAYS });
+    await save('e_' + id, { id, name, start, end, cal, theme: THEMES.includes(b.theme) ? b.theme : 'party', show: b.show !== false, gift: { n: line(b.gift, 12) || '이벤트 선물', coins }, goals: [{ n: 10, coins: 50 }, { n: 30, coins: 100 }, { n: 60, coins: 200 }, { n: 100, coins: 300 }], says: says.length ? says : SAYS });
   } else if (act === 'event-del') { boss(); const x = get('e_'); await drop('e_' + x.id); if (C.plaza[x.id]) { delete C.plaza[x.id]; await store.del('plaza', x.id); } }
   else throw bad('없는 주소예요', 404);
   return teamView(u);
@@ -464,7 +504,7 @@ const lookOf = (id) => { const w = C.wallets[id] || {}, g = w.go, p = g && Array
 function hqMove(b, u) {
   const f = +b.f === 2 && isTeam(u) ? 2 : 1, t = now(); if (b.bye) { HQ.delete(u); return { ok: true, list: [] }; }
   HQ.set(u, { f, x: num(b.x, -20, 20), z: num(b.z, -20, 20), r: num(b.r, -10, 10), t }); const list = [];
-  for (const [id, p] of HQ) { if (t - p.t > 9000 || !C.wallets[id]) { HQ.delete(id); continue; } if (id !== u && p.f === f && list.length < 14) list.push(Object.assign({ id, n: nameOf(id), x: p.x, z: p.z, r: p.r }, lookOf(id))); }
+  for (const [id, p] of HQ) { if (t - p.t > 9000 || !C.wallets[id]) { HQ.delete(id); continue; } if (id !== u && p.f === f && list.length < 14) list.push(Object.assign({ id, n: nameOf(id), x: p.x, z: p.z, r: p.r, bd: wearOf(C.wallets[id]).bd }, lookOf(id))); }
   return { ok: true, f, list };
 }
 
@@ -819,4 +859,4 @@ async function boot() {
   console.log('ksstudio server on ' + PORT + ' · store=' + store.kind + ' · docs=' + rows.length);
 }
 if (require.main === module) boot().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { boot, server, C, store, GO, EVENTS };
+module.exports = { boot, server, C, store, GO, EVENTS, CALS };

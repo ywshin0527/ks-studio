@@ -807,8 +807,8 @@ function drawCommunity(){
     var cs=S.comments.filter(function(c){return c.p===p.id}).sort(function(a,b){return a.created-b.created});
     var open=S.openPost===p.id,canDel=!p.builtin&&(S.admin||p.author===S.uid);
     return '<div class="post'+(p.notice?" notice":"")+'" data-pid="'+esc(p.id)+'"><h4 data-ptoggle>'+(p.notice?"📢 ":"")+esc(p.title)+' <small style="font-weight:400;color:var(--muted)">💬 '+cs.length+'</small></h4>'+
-      '<div class="meta">'+(p.notice?"공지 · ":"")+'👤 '+esc(p.authorName||"")+' · '+fdate(p.created)+'</div>'+
-      (open?'<div class="body">'+esc(p.body)+'</div>'+cs.map(function(c){return '<div class="cmt"><b>'+esc(c.name)+'</b> '+esc(c.text)+' <small>'+fdate(c.created)+'</small>'+((S.admin||c.u===S.uid)?' <button class="danger" data-cdel="'+esc(c.id)+'" style="padding:0 6px">×</button>':"")+'</div>'}).join("")+
+      '<div class="meta">'+(p.notice?"공지 · ":"")+'👤 '+(p.bd?esc(p.bd)+" ":"")+esc(p.authorName||"")+' · '+fdate(p.created)+'</div>'+
+      (open?'<div class="body">'+esc(p.body)+'</div>'+cs.map(function(c){return '<div class="cmt"><b>'+(c.bd?esc(c.bd)+" ":"")+esc(c.name)+'</b> '+esc(c.text)+' <small>'+fdate(c.created)+'</small>'+((S.admin||c.u===S.uid)?' <button class="danger" data-cdel="'+esc(c.id)+'" style="padding:0 6px">×</button>':"")+'</div>'}).join("")+
         '<div class="cform"><input class="cin" maxlength="200" placeholder="댓글을 남겨요"><button class="go" data-csend>등록</button></div>'+(canDel?'<div style="margin-top:8px"><button class="danger" data-pdel="'+esc(p.id)+'">🗑 글 지우기</button></div>':""):"")+'</div>';
   }).join("")||'<p class="note">아직 글이 없어요. 첫 글을 남겨 보세요!</p>';
 }

@@ -5,7 +5,7 @@ process.env.STORE = 'memory'; process.env.PORT = '0'; process.env.ADMIN_ID = 'bo
 { const Z = require('./gocore'), mk = Z.create; Z.create = (e) => mk(Object.assign({ xmas: false, morph: 0 }, e)); } // 날짜와 우연에 흔들리지 않게
 process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0'; process.env.BATTLE_DAILY = '2'; process.env.WRITE_LIMIT = '2000'; process.env.GO_LUCK = '1'; process.env.SUB_ADMINS = 'lk_studio'; // 보조 어드민 기능 시험용
 const assert = require('assert');
-const { boot, server, C, EVENTS } = require('./server');
+const { boot, server, C, EVENTS, CALS, GO } = require('./server');
 let base, pass = 0;
 async function call(method, path, body, tok) {
   const r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -475,6 +475,17 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     let pz = (await call('GET', '/api/plaza', null, y)).j; assert.strictEqual(pz.ev.name, '번개 파티'); assert.deepStrictEqual(pz.says, ['번개!']); await call('POST', '/api/plaza/hi', { k: 0 }, y); assert.strictEqual((await call('POST', '/api/plaza/gift', {}, y)).j.coins, 100); assert.strictEqual((await call('POST', '/api/plaza/gift', {}, y)).s, 409);
     assert.strictEqual((await P('event-del', { id: j.events[0].id }, admin)).j.events.length, 0); j = (await P('member-del', { id: 'tm1' }, admin)).j; assert.ok(j.tasks.every((q) => !q.who)); assert.strictEqual((await G(x)).s, 403);
     assert.ok(!JSON.stringify((await call('GET', '/api/data', null, y)).j).includes('보스 그리기'));
+  });
+  await t('선물 달력: 날마다 문 하나, 선물 고르기, 꾸미기', async () => {
+    const P = (x, b2, tok) => call('POST', '/api/plaza/' + x, b2 || {}, tok), y = (await call('POST', '/api/signup', { id: 'adv1', pw: 'pw1234' })).j.token, K = CALS[0], real = [K.start, K.end], w = () => C.wallets.adv1; K.start = Date.now() - 2.5 * 864e5; K.end = Date.now() + 30 * 864e5;
+    let j = (await call('GET', '/api/plaza', null, y)).j, c = j.cals.find((q) => q.id === K.id); assert.strictEqual(c.doors.filter((d) => d.opts).length, 3); assert.ok(c.doors[3].lock && !c.doors[3].opts); const at = (i, s) => j.cals.find((q) => q.id === K.id).doors[i].opts.findIndex((o) => o[1].includes(s));
+    assert.strictEqual((await P('door', { cal: K.id, i: 3, c: 0 }, y)).s, 400); assert.strictEqual((await P('door', { cal: K.id, i: 0, c: 9 }, y)).s, 400); assert.strictEqual((await P('door', { cal: '__proto__', i: 0, c: 0 }, y)).s, 404); assert.strictEqual((await P('door', { cal: K.id, i: 0, c: 0 })).s, 401);
+    const m0 = w().coins; assert.ok((await P('door', { cal: K.id, i: 0, c: at(0, '보주') }, y)).s >= 400); assert.strictEqual(w().coins, m0); await call('POST', '/api/mascot', { id: 'hexa' }, y); const o0 = GO.G('adv1').orbs.length;
+    j = (await P('door', { cal: K.id, i: 0, c: at(0, '보주') }, y)).j; assert.strictEqual(j.kind, 'orb'); assert.strictEqual(GO.G('adv1').orbs.length, o0 + 1); assert.strictEqual(w().coins, m0); assert.strictEqual((await P('door', { cal: K.id, i: 0, c: 0 }, y)).s, 409);
+    j = (await P('door', { cal: K.id, i: 1, c: at(1, '꾸미기') }, y)).j; const d = j.deco.own[0][0]; assert.strictEqual(j.deco.on[d[0]], d); await P('hi', { k: 0 }, y); assert.ok((await P('wear', { k: d }, y)).j.deco.on[d[0]] === undefined); assert.strictEqual((await P('wear', { k: 'b_crown' }, y)).s, 404);
+    j = (await P('door', { cal: K.id, i: 2, c: at(2, '티켓') }, y)).j; assert.strictEqual(w().items.ticket, 1);
+    K.start = Date.now() - 11.5 * 864e5; j = (await call('GET', '/api/plaza', null, y)).j; assert.strictEqual(j.cals[0].doors[11].opts.length, 4); const p0 = GO.G('adv1').pets.length; j = (await P('door', { cal: K.id, i: 11, c: at(11, '비밀 알') }, y)).j; assert.ok(j.won[2]); assert.strictEqual(GO.G('adv1').pets.length, p0 + 1); assert.strictEqual(w().coins, m0); for (let i = 3; i < 11; i++) assert.strictEqual((await P('door', { cal: K.id, i, c: 0 }, y)).s, 200); assert.ok(w().coins > m0 + 300);
+    [K.start, K.end] = real; const n = Date.now(), ev = { name: '달력 파티', start: n - 1000, end: n + 5 * 864e5, coins: 10 }; assert.strictEqual((await call('POST', '/api/team/event-add', { ...ev, cal: 25 }, admin)).s, 400); const e = (await call('POST', '/api/team/event-add', { ...ev, cal: 5 }, admin)).j.events.find((q) => q.name === '달력 파티'); j = (await call('GET', '/api/plaza', null, y)).j; assert.ok(j.cals.some((q) => q.id === e.id && q.doors.length === 5 && q.doors[0].opts)); await call('POST', '/api/team/event-del', { id: e.id }, admin);
   });
   await t('업무방: 공지, 프로젝트, 체크리스트, 댓글, 문서, 투표, 자료, 근무 상태, 기록', async () => {
     const P = (x, b2, tok) => call('POST', '/api/team/' + x, b2 || {}, tok), mk = async (id) => (await call('POST', '/api/signup', { id, pw: 'pw1234' })).j.token, x = await mk('wk1'), y = await mk('wk2'); await P('member-add', { id: 'wk1' }, admin); await P('member-add', { id: 'wk2' }, admin);
