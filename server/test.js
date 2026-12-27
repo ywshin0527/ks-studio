@@ -508,6 +508,24 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     j = (await P('title', { id: 'ti_a', title: '과장' }, admin)).j; assert.strictEqual(of('ti_a'), '과장'); await m.firstTitles([[K('ti_a'), '부장']], R); j = (await P('title', { id: 'ti_c', title: '' }, admin)).j; assert.deepStrictEqual([of('ti_a'), of('ti_c')], ['과장', '']); assert.strictEqual((await P('event-x', {}, a)).s, 404);
     for (const id of ['ti_a', 'ti_c', 'ti_typo']) await P('member-del', { id }, admin); assert.ok(!Object.keys(T).some((k) => /^j_ti/.test(k)));
   });
+  await t('업무방 첫 할 일은 한 번만 넣고, 설명 영상은 사람마다 한 번', async () => {
+    const m = require('./server.js'), T = m.C.team, K = m.roleKey, mk = async (id) => (await call('POST', '/api/signup', { id, pw: 'pw1234' })).j.token, P = (x, b, k) => call('POST', '/api/team/' + x, b, k), V = async (k) => (await call('GET', '/api/team', null, k)).j, a = await mk('ft_a'); await mk('ft_c'); delete T.l_first; delete T.l_tasks; const before = Object.keys(T).filter((k) => /^t_/.test(k));
+    const R = [[K('ft_a'), ['그림']], [K('ft_x'), ['춤']]], W = [[K('ft_a'), '새 그림', '2027-01-10', 0], [K('ft_a'), '지난 일', '', 3], [K('ft_x'), '춤추기', '', 0]]; await m.firstRoles(R); await m.firstTasks(W, R); await m.firstTasks(W, R); let j = await V(a); const of = (x) => j.tasks.filter((q) => q.text === x);
+    assert.deepStrictEqual([of('새 그림').length, of('새 그림')[0].who, of('새 그림')[0].due, of('지난 일')[0].st, of('지난 일')[0].doneBy, of('춤추기')[0].who], [1, 'ft_a', '2027-01-10', 3, 'ft_a', '']); await P('roles', { text: 'ft_c: 춤' }, admin); j = await V(a); assert.strictEqual(of('춤추기')[0].who, 'ft_c');
+    assert.strictEqual(j.tut, false); assert.strictEqual((await P('tut-done', {}, a)).j.tut, true); assert.strictEqual((await V(a)).tut, true); assert.strictEqual((await V(admin)).tut, false);
+    for (const id of ['ft_a', 'ft_c']) await P('member-del', { id }, admin); for (const k of Object.keys(T)) if (/^t_/.test(k) && !before.includes(k)) delete T[k]; assert.ok(!T.s_ft_a);
+  });
+  await t('콕이 AI: 팀원만, 열쇠와 팀 자료는 안 나가고, 막히면 다음 모델', async () => {
+    const { AI } = require('./server.js'), k = (await call('POST', '/api/signup', { id: 'ai_a', pw: 'pw1234' })).j.token, P = (b, x) => call('POST', '/api/team/ask', b, x), got = []; assert.strictEqual((await P({ q: '안녕' }, k)).s, 403); assert.strictEqual((await P({ q: '안녕' }, admin)).s, 503);
+    const sv = require('http').createServer((q, r) => { let d = ''; q.on('data', (c) => { d += c; }); q.on('end', () => { const b = JSON.parse(d); got.push([q.url, q.headers.authorization, b]); if (b.model === 'no') { r.statusCode = 403; return r.end('{"errors":[{"code":5035}]}'); } r.end(JSON.stringify({ choices: [{ message: { content: '<think>음</think>**하늘**은 파래요.' } }] })); }); }); await new Promise((r) => sv.listen(0, r));
+    const was = Object.assign({}, AI); Object.assign(AI, { acc: 'a'.repeat(32), key: 'SECRET', base: 'http://127.0.0.1:' + sv.address().port + '/', models: ['no', 'yes'] });
+    let r = await P({ q: '하늘은 왜 파래?', old: [{ me: true, t: '안녕' }, { t: '안녕하세요' }, { me: 1, t: 5 }] }, admin); assert.strictEqual(r.j.a, '하늘은 파래요.'); assert.strictEqual(got.length, 2); assert.strictEqual(got[1][0], '/' + 'a'.repeat(32) + '/ai/v1/chat/completions'); assert.strictEqual(got[1][1], 'Bearer SECRET'); assert.deepStrictEqual(got[1][2].messages.map((m) => m.role), ['system', 'user', 'assistant', 'user']); assert.ok(!JSON.stringify(got[1][2]).includes('boss'));
+    const v = await call('GET', '/api/team', null, admin); assert.strictEqual(v.j.ai, true); assert.ok(!JSON.stringify(v.j).includes('SECRET')); assert.strictEqual((await P({ q: ' ' }, admin)).s, 400); AI.models = ['no']; assert.strictEqual((await P({ q: 'a' }, admin)).s, 503); AI.max = 1; assert.strictEqual((await P({ q: 'a' }, admin)).s, 429); Object.assign(AI, was); sv.close();
+  });
+  await t('첫 화면 문: 팀원인지 아닌지 알려 줘요', async () => {
+    const k = (await call('POST', '/api/signup', { id: 'gate_a', pw: 'pw1234' })).j.token, T = async (x) => (await call('GET', '/api/data', null, x)).j.data.me.team; assert.deepStrictEqual([await T(), await T(k), await T(admin)], [false, false, true]);
+    await call('POST', '/api/team/member-add', { id: 'gate_a' }, admin); assert.strictEqual(await T(k), true); await call('POST', '/api/team/member-del', { id: 'gate_a' }, admin); assert.strictEqual(await T(k), false);
+  });
   await t('내보내기/불러오기, 변경 없으면 same 응답', async () => {
     const ex = await call('GET', '/api/admin/export', null, admin); assert.ok(ex.j.docs.length > 3);
     assert.strictEqual((await call('POST', '/api/admin/import', { docs: ex.j.docs }, admin)).j.count, ex.j.docs.length);
