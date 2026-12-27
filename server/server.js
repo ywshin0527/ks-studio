@@ -188,6 +188,7 @@ const ITEMS = {
   ticket_ltd: { game: 'CATWAR',  n: '한정 뽑기 티켓',    cost: 250 },
   ticket:     { game: 'CATWAR',  n: '일반 뽑기 티켓',    cost: 80 },
 };
+const WARP_REWARD = 15, WARP_STEP = 10; // 워프 게이트
 const VOUCHER_MS = 7 * 864e5;
 function newWallet(id) { return { coins: START_COINS, name: id, claims: {} }; }
 function wallet(u) { const w = C.wallets[u]; if (!w) throw bad('지갑이 없어요', 404); return w; }
@@ -546,6 +547,24 @@ async function route(req, method, path, q, body, u, ip) {
     if (w.kart.n >= KART_DAILY_MAX) throw bad('오늘 카트 보상은 이미 받았어요. 내일 또 도전해요!', 429);
     w.kart.n++; const bonus = mineRecord(w, n); await put('wallets', u, w);
     return ok({ bonus, streak: w.streak });
+  }
+  if (path === '/api/warp') { // 워프 게이트: 어제까지의 최고 기록보다 10점 높으면 하루 한 번 별 15개
+    need(); const w = wallet(u), t = kst(), old = w.warp || { best: 0 };
+    const s = old.d === t ? old : { best: old.best, base: old.best, d: t, got: old.got };
+    const mac = (at) => crypto.createHmac('sha256', SECRET).update('warp|' + u + '|' + at).digest('base64url').slice(0, 22);
+    const view = (x) => { const at = now().toString(36); return ok(Object.assign({ best: s.best, goal: s.base + WARP_STEP, done: s.got === t, ticket: at + '.' + mac(at) }, x)); };
+    if (method === 'GET') return view();
+    if (method === 'POST') {
+      const n = Math.floor(+body.score || 0), [at, m] = str(body.ticket, 60).split('.'); if (n < 0) throw bad('점수가 올바르지 않아요');
+      if (!at || m !== mac(at)) throw bad('기록을 확인하지 못했어요. 새로고침해 주세요');
+      // 그 시간 동안 날아갈 수 있는 거리보다 점수가 높으면 받지 않아요 (속도 6에서 시작해 26까지, 관문은 7칸마다)
+      const sec = Math.max(0, now() - parseInt(at, 36)) / 1000 + 3, up = Math.min(sec, 111), k = Math.floor((6 * up + 0.09 * up * up + 26 * (sec - up)) / 7);
+      if (n > k * (k + 3) / 2) throw bad('점수가 올바르지 않아요');
+      let bonus = 0, got = 0;
+      if (n >= s.base + WARP_STEP && s.got !== t) { s.got = t; got = WARP_REWARD; bonus = mineRecord(w, got); }
+      if (n > s.best || got) { s.best = Math.max(s.best, n); w.warp = s; await put('wallets', u, w); }
+      return view({ got, bonus, streak: w.streak || 0 });
+    }
   }
   if (method === 'POST' && path === '/api/rename') {
     need(); const name = str(body.name, 16); if (!name) throw bad('이름을 적어 주세요');

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>워프 게이트 · KS STUDIO</title>
+<link rel="icon" href="../icons/warp.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* KS STUDIO 별 광산 미니게임: 관문의 구멍을 통과하는 워프 터널 */
+:root{color-scheme:dark;--ink:#fff3ea;--dim:#b9a3c9;--hot:#ff7a2f;--vio:#9b5cff;--gold:#ffd15a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#07030f;color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
+.hud{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none;gap:12px}
+.score{font:clamp(30px,5vw,46px)/1 Audiowide,sans-serif;text-shadow:0 0 20px rgba(255,122,47,.7)}
+.sub{font-size:13px;color:var(--dim);margin-top:6px}
+.right{text-align:right}
+.spd{font:22px/1 Audiowide,sans-serif}
+.combo{font:15px Audiowide,sans-serif;color:var(--gold);min-height:22px;margin-top:6px}
+.pop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);font:clamp(28px,6vw,48px)/1 Audiowide,sans-serif;color:var(--gold);text-shadow:0 0 24px rgba(255,209,90,.8);pointer-events:none;opacity:0;white-space:nowrap}
+.pop.show{animation:pop .7s ease-out}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,rgba(7,3,15,.2),rgba(7,3,15,.75));transition:opacity .3s}
+.overlay.hide{opacity:0;pointer-events:none}
+.card{max-width:440px;width:100%;text-align:center;padding:32px 28px;border-radius:20px;background:rgba(22,10,38,.72);border:1px solid rgba(255,122,47,.3);box-shadow:0 0 60px rgba(155,92,255,.2),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+h1{font:clamp(38px,8vw,52px)/1.05 Audiowide,sans-serif;margin:0 0 10px;background:linear-gradient(90deg,var(--gold),var(--hot),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{margin:0 0 18px;color:var(--dim)}
+.rules{text-align:left;margin:0 auto 22px;padding:0;list-style:none;font-size:15px;display:grid;gap:8px}
+.rules li{display:flex;gap:10px;align-items:center}
+.dot{flex:none;width:12px;height:12px;border-radius:50%}
+button{font:17px Audiowide,"Noto Sans KR",sans-serif;min-height:52px;padding:0 34px;border:0;border-radius:14px;cursor:pointer;color:#200a00;background:linear-gradient(90deg,var(--gold),var(--hot));box-shadow:0 0 30px rgba(255,122,47,.4)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:hover{filter:brightness(1.1)}
+.big{font:clamp(48px,10vw,68px)/1 Audiowide,sans-serif;margin:6px 0 4px;color:#fff;text-shadow:0 0 24px var(--hot)}
+.err h1{font-size:30px}
+.overlay{overflow:auto}
+.card{margin:auto;word-break:keep-all}
+.goal{margin:0 0 18px;padding:13px 14px;border-radius:14px;background:rgba(255,209,90,.1);border:1px solid rgba(255,209,90,.4);font-size:15px;line-height:1.6}
+.goal b{color:var(--gold)}
+.ci{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYmFlNmZkIi8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2M0YThmYSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y0NzJiNiIvPjwvbGluZWFyR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNlOWQ1ZmYiIHN0b3Atb3BhY2l0eT0iLjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlOWQ1ZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPgo8Y2lyY2xlIGN4PSIxMjgiIGN5PSIxMjgiIHI9IjEyNCIgZmlsbD0idXJsKCNyKSIvPgo8cGF0aCBkPSJNMTI4IDE0UTE0NiA5OCAyNDIgMTI4UTE0NiAxNTggMTI4IDI0MlExMTAgMTU4IDE0IDEyOFExMTAgOTggMTI4IDE0WiIgZmlsbD0idXJsKCNiKSIgc3Ryb2tlPSIjM2IyNDc4IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xMjggNjBRMTM4IDExMiAxOTAgMTI4UTEzOCAxNDQgMTI4IDE5NlExMTggMTQ0IDY2IDEyOFExMTggMTEyIDEyOCA2MFoiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii40NSIvPgo8cGF0aCBkPSJNMjA0IDM2UTIwNiA1MiAyMjIgNTRRMjA2IDU4IDIwNCA3NFEyMDIgNTggMTg2IDU0UTIwMiA1MiAyMDQgMzZaIiBmaWxsPSIjZmZmNmMyIiBzdHJva2U9IiMzYjI0NzgiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSI0NiIgY3k9IjIwNiIgcj0iOSIgZmlsbD0iI2ZmZjZjMiIgc3Ryb2tlPSIjM2IyNDc4IiBzdHJva2Utd2lkdGg9IjQiLz48L3N2Zz4=) center/contain no-repeat}
+.goal strong{display:block;font-size:20px;color:#fff}
+.goal a{color:var(--gold);font-weight:700}
+button:disabled{filter:grayscale(.8) brightness(.7);cursor:default;box-shadow:none}
+.lnk{display:block;width:fit-content;margin:16px auto 0;color:var(--dim);font-size:14px;padding:6px 10px;text-decoration:none}
+.lnk:hover{color:#fff}
+#resend{display:block;margin:0 auto 12px;background:#fff}
+[hidden]{display:none!important}
+@media (max-width:480px){.overlay{padding:12px}.card{padding:22px 18px}.card p{margin-bottom:12px}.rules{font-size:14px;gap:6px;margin-bottom:14px}.goal{font-size:14px;padding:10px;margin-bottom:14px}.lnk{margin-top:8px}}
+@media (max-height:620px){.card{padding:18px 20px}.card p,.rules,.goal{margin-bottom:12px}h1{font-size:34px}.big{font-size:44px}}
+@media (prefers-reduced-motion:reduce){.pop.show{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="hud">
+  <div><div class="score" id="score">0</div><div class="sub" id="best">최고 0</div><div class="sub" id="goalhud"></div><div class="combo" id="combo"></div></div>
+  <div class="right"><div class="spd" id="spd">0</div><div class="sub">속도</div></div>
+</div>
+<div class="pop" id="pop">PERFECT</div>
+
+<div class="overlay" id="menu">
+  <div class="card">
+    <h1>WARP GATE</h1>
+    <p>끝없는 워프 터널을 날아가요. 이렇게 하면 돼요!</p>
+    <ul class="rules">
+      <li><span class="dot" style="background:var(--hot);box-shadow:0 0 10px var(--hot)"></span><span><b>조종</b> 컴퓨터는 마우스나 방향키, 폰은 화면을 손가락으로 끌기</span></li>
+      <li><span class="dot" style="background:var(--vio);box-shadow:0 0 10px var(--vio)"></span><span><b>통과</b> 관문의 구멍을 지나면 1점. 벽에 닿으면 끝!</span></li>
+      <li><span class="dot" style="background:var(--gold);box-shadow:0 0 10px var(--gold)"></span><span><b>퍼펙트</b> 구멍 한가운데를 지나면 점수를 더 줘요. 이어서 하면 점점 커져요</span></li>
+    </ul>
+    <div class="goal" id="goal">기록을 불러오고 있어요…</div>
+    <button id="start" disabled>출발!</button>
+    <a class="lnk" href="../#mine">← KS STUDIO 별 광산</a>
+  </div>
+</div>
+<div class="overlay hide" id="over">
+  <div class="card">
+    <p style="margin:0">CRASH</p>
+    <div class="big" id="final">0</div>
+    <p id="overmsg">최고 기록</p>
+    <div class="goal" id="result"></div>
+    <button id="resend" hidden>기록 다시 보내기</button>
+    <button id="again">다시 출발</button>
+    <a class="lnk" href="../#mine">← KS STUDIO 별 광산</a>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const canvas = $('c');
+const S = 7, R = 1.15, PR = 0.07, SLOTS = 64;
+
+function fail(msg){
+  $('hud').style.display='none';
+  $('menu').innerHTML='<div class="card err"><h1>앗, 실행이 안 돼요</h1><p>'+msg+'</p><p style="font-size:14px">브라우저를 새로 업데이트하거나 다른 기기에서 열어 주세요.</p><a class="lnk" href="../#mine">← KS STUDIO 별 광산</a></div>';
+}
+
+const SHADER = /* wgsl */`
+struct U { res: vec2f, time: f32, z: f32, px: f32, py: f32, flash: f32, speed: f32, dead: f32, roll: f32, p0: f32, p1: f32 };
+@group(0) @binding(0) var<uniform> u: U;
+@group(0) @binding(1) var<storage, read> gates: array<vec4f>;
+const S: f32 = 7.0;
+const R: f32 = 1.15;
+
+fn hue(h: f32) -> vec3f { return 0.5 + 0.5 * cos(6.2832 * (h + vec3f(0.0, 0.33, 0.67))); }
+fn gIdx(z: f32) -> f32 { return round(z / S); }
+fn gate(gi: f32) -> vec4f { return gates[u32(max(gi, 0.0)) & 63u]; }
+fn gCol(gi: f32, st: f32) -> vec3f {
+  if (st > 1.5) { return vec3f(2.2, 1.5, 0.35); }
+  let c = mix(vec3f(2.4, 0.7, 0.15), vec3f(1.2, 0.4, 2.6), 0.5 + 0.5 * sin(gi * 0.9));
+  if (st > 0.5) { return c * 0.18; }
+  return c;
+}
+fn ppos() -> vec3f { return vec3f(u.px, u.py, u.z); }
+
+struct Hit { d: f32, m: f32 };
+fn map(p: vec3f) -> Hit {
+  let tun = R - length(p.xy);
+  let gi = gIdx(p.z);
+  let g = gate(gi);
+  let dz = abs(p.z - gi * S);
+  let slab = dz - 0.05;
+  let hole = length(p.xy - g.xy) - g.z;
+  let gd = min(max(slab, -hole), S - dz - 0.05);
+  let pl = length(p - ppos()) - PRr();
+  var h = Hit(tun, 0.0);
+  if (gd < h.d) { h = Hit(gd, 1.0); }
+  if (pl < h.d) { h = Hit(pl, 2.0); }
+  return h;
+}
+fn PRr() -> f32 { return 0.07 * (1.0 - u.dead); }
+
+struct VO { @builtin(position) pos: vec4f };
+@vertex fn vs(@builtin(vertex_index) i: u32) -> VO {
+  var q = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
+  var o: VO; o.pos = vec4f(q[i], 0.0, 1.0); return o;
+}
+
+@fragment fn fs(v: VO) -> @location(0) vec4f {
+  var uv = (v.pos.xy - 0.5 * u.res) / min(u.res.y, u.res.x * 1.25);
+  uv.y = -uv.y;
+  let ro = vec3f(u.px * 0.55, u.py * 0.55 + 0.1, u.z - 1.7);
+  let ta = vec3f(u.px * 0.8, u.py * 0.8, u.z + 4.0);
+  let fw = normalize(ta - ro);
+  let upv = vec3f(sin(u.roll), cos(u.roll), 0.0);
+  let rt = normalize(cross(upv, fw));
+  let up = cross(fw, rt);
+  let rd = normalize(fw * 1.25 + uv.x * rt + uv.y * up);
+
+  var t = 0.0;
+  var m = -1.0;
+  var glow = vec3f(0.0);
+  for (var i = 0; i < 110; i++) {
+    let p = ro + rd * t;
+    let h = map(p);
+    let gi = gIdx(p.z);
+    let g = gate(gi);
+    let rim = length(vec2f(abs(p.z - gi * S), length(p.xy - g.xy) - g.z));
+    glow += gCol(gi, g.w) * 0.010 / (1.0 + rim * rim * 700.0);
+    let pd = length(p - ppos());
+    glow += vec3f(0.6, 0.9, 1.4) * 0.018 / (1.0 + pd * pd * 500.0) * (1.0 - u.dead);
+    if (h.d < 0.0006 * t + 0.0004) { m = h.m; break; }
+    t += h.d * 0.9;
+    if (t > 70.0) { break; }
+  }
+
+  var col = vec3f(0.0);
+  let p = ro + rd * t;
+  if (m == 0.0) {
+    let a = atan2(p.y, p.x);
+    let ring = pow(1.0 - abs(fract(p.z * 0.25) - 0.5) * 2.0, 50.0);
+    let line = pow(1.0 - abs(fract(a / 6.2832 * 16.0) - 0.5) * 2.0, 40.0);
+    let wave = 0.5 + 0.5 * sin(a * 3.0 + p.z * 0.15 - u.time * 0.5);
+    col = mix(vec3f(0.015, 0.008, 0.04), vec3f(0.07, 0.02, 0.12), wave);
+    col += hue(0.78 + 0.08 * sin(p.z * 0.02)) * ring * 1.3;
+    col += vec3f(0.5, 0.2, 1.0) * line * 0.35;
+    let near = exp(-pow(p.z - u.z, 2.0) * 0.6) * exp(-length(p.xy - vec2f(u.px, u.py)) * 2.0);
+    col += vec3f(0.3, 0.6, 1.0) * near * 0.6 * (1.0 - u.dead);
+  } else if (m == 1.0) {
+    let gi = gIdx(p.z);
+    let g = gate(gi);
+    let dh = length(p.xy - g.xy);
+    let hole = dh - g.z;
+    let gc = gCol(gi, g.w);
+    let edge = exp(-abs(hole) * 22.0);
+    let rings = 0.5 + 0.5 * sin(dh * 38.0 - u.time * 3.0);
+    col = gc * (0.05 + 0.05 * rings) + gc * edge * 2.2;
+  } else if (m == 2.0) {
+    col = vec3f(1.6, 2.2, 3.0);
+  }
+  let fog = exp(-t * 0.05);
+  col = col * fog + glow;
+  col += vec3f(2.0, 0.6, 0.3) * u.flash;
+  var o = vec3f(1.0) - exp(-col * 1.3);
+  let q = v.pos.xy / u.res - 0.5;
+  o *= 1.0 - dot(q, q) * 0.8;
+  return vec4f(o, 1.0);
+}`;
+
+/* WebGPU가 없는 기기에서는 같은 그림을 WebGL2로 그려요 */
+const GLSL = `#version 300 es
+precision highp float; precision highp int;
+uniform float U[12]; uniform vec4 gates[64]; out vec4 frag;
+#define RES vec2(U[0],U[1])
+#define TIME U[2]
+#define PP vec3(U[4],U[5],U[3])
+#define DEAD U[8]
+const float S = 7.0, R = 1.15;
+vec3 hue(float h){ return 0.5 + 0.5*cos(6.2832*(h + vec3(0.0,0.33,0.67))); }
+float gIdx(float z){ return floor(z/S + 0.5); }
+vec4 gate(float gi){ return gates[int(max(gi,0.0)) & 63]; }
+vec3 gCol(float gi, float st){
+  if (st > 1.5) return vec3(2.2,1.5,0.35);
+  vec3 c = mix(vec3(2.4,0.7,0.15), vec3(1.2,0.4,2.6), 0.5 + 0.5*sin(gi*0.9));
+  return st > 0.5 ? c*0.18 : c;
+}
+vec2 map(vec3 p){
+  float gi = gIdx(p.z); vec4 g = gate(gi); float dz = abs(p.z - gi*S);
+  float gd = min(max(dz - 0.05, g.z - length(p.xy - g.xy)), S - dz - 0.05);
+  float pl = length(p - PP) - 0.07*(1.0 - DEAD);
+  vec2 h = vec2(R - length(p.xy), 0.0);
+  if (gd < h.x) h = vec2(gd, 1.0);
+  if (pl < h.x) h = vec2(pl, 2.0);
+  return h;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - 0.5*RES)/min(RES.y, RES.x*1.25);
+  vec3 ro = vec3(U[4]*0.55, U[5]*0.55 + 0.1, U[3] - 1.7), ta = vec3(U[4]*0.8, U[5]*0.8, U[3] + 4.0);
+  vec3 fw = normalize(ta - ro), rt = normalize(cross(vec3(sin(U[9]), cos(U[9]), 0.0), fw)), up = cross(fw, rt);
+  vec3 rd = normalize(fw*1.25 + uv.x*rt + uv.y*up), glow = vec3(0.0);
+  float t = 0.0, m = -1.0;
+  for (int i = 0; i < 110; i++){
+    vec3 p = ro + rd*t; vec2 h = map(p); float gi = gIdx(p.z); vec4 g = gate(gi);
+    float rim = length(vec2(abs(p.z - gi*S), length(p.xy - g.xy) - g.z));
+    glow += gCol(gi, g.w)*0.010/(1.0 + rim*rim*700.0);
+    float pd = length(p - PP);
+    glow += vec3(0.6,0.9,1.4)*0.018/(1.0 + pd*pd*500.0)*(1.0 - DEAD);
+    if (h.x < 0.0006*t + 0.0004){ m = h.y; break; }
+    t += h.x*0.9;
+    if (t > 70.0) break;
+  }
+  vec3 col = vec3(0.0), p = ro + rd*t;
+  if (m == 0.0){
+    float a = atan(p.y, p.x);
+    float ring = pow(max(0.0, 1.0 - abs(fract(p.z*0.25) - 0.5)*2.0), 50.0);
+    float line = pow(max(0.0, 1.0 - abs(fract(a/6.2832*16.0) - 0.5)*2.0), 40.0);
+    float wave = 0.5 + 0.5*sin(a*3.0 + p.z*0.15 - TIME*0.5);
+    col = mix(vec3(0.015,0.008,0.04), vec3(0.07,0.02,0.12), wave);
+    col += hue(0.78 + 0.08*sin(p.z*0.02))*ring*1.3 + vec3(0.5,0.2,1.0)*line*0.35;
+    float dz = p.z - U[3];
+    col += vec3(0.3,0.6,1.0)*exp(-dz*dz*0.6)*exp(-length(p.xy - vec2(U[4],U[5]))*2.0)*0.6*(1.0 - DEAD);
+  } else if (m == 1.0){
+    float gi = gIdx(p.z); vec4 g = gate(gi); float dh = length(p.xy - g.xy); vec3 gc = gCol(gi, g.w);
+    col = gc*(0.05 + 0.05*(0.5 + 0.5*sin(dh*38.0 - TIME*3.0))) + gc*exp(-abs(dh - g.z)*22.0)*2.2;
+  } else if (m == 2.0) col = vec3(1.6,2.2,3.0);
+  col = col*exp(-t*0.05) + glow + vec3(2.0,0.6,0.3)*U[6];
+  vec3 o = vec3(1.0) - exp(-col*1.3);
+  vec2 q = gl_FragCoord.xy/RES - 0.5;
+  frag = vec4(o*(1.0 - dot(q,q)*0.8), 1.0);
+}`;
+function initGL(){
+  const gl = canvas.getContext('webgl2', {alpha:false, antialias:false, powerPreference:'high-performance'});
+  if (!gl) return null;
+  const pr = gl.createProgram();
+  for (const [ty, src] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 p = vec2(gl_VertexID==1?3.:-1., gl_VertexID==2?3.:-1.); gl_Position = vec4(p,0.,1.); }'], [gl.FRAGMENT_SHADER, GLSL]]){
+    const sh = gl.createShader(ty); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(pr, sh);
+  }
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr); gl.bindVertexArray(gl.createVertexArray());
+  const uU = gl.getUniformLocation(pr, 'U'), uG = gl.getUniformLocation(pr, 'gates');
+  canvas.addEventListener('webglcontextlost', () => fail('그림 연결이 끊겼어요. 새로고침해 주세요.'));
+  return {max:gl.getParameter(gl.MAX_TEXTURE_SIZE), draw(u, g){ gl.viewport(0,0,canvas.width,canvas.height); gl.uniform1fv(uU, u); gl.uniform4fv(uG, g); gl.drawArrays(gl.TRIANGLES, 0, 3); }};
+}
+async function initGPU(){
+  if (!navigator.gpu || location.search==='?gl') return null;
+  let device;
+  try {
+    const adapter = await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+    if (!adapter) return null;
+    device = await adapter.requestDevice();
+  } catch(e){ return null; }
+
+  const fmt = navigator.gpu.getPreferredCanvasFormat();
+  device.pushErrorScope('validation');
+  const module = device.createShaderModule({code:SHADER});
+  const pipe = device.createRenderPipeline({layout:'auto', vertex:{module, entryPoint:'vs'}, fragment:{module, entryPoint:'fs', targets:[{format:fmt}]}, primitive:{topology:'triangle-list'}});
+  if (await device.popErrorScope()) return null;
+  const ctx = canvas.getContext('webgpu');
+  ctx.configure({device, format:fmt, alphaMode:'opaque'});
+  const ubuf = device.createBuffer({size:48, usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  const gbuf = device.createBuffer({size:SLOTS*16, usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+  const bind = device.createBindGroup({layout:pipe.getBindGroupLayout(0), entries:[{binding:0,resource:{buffer:ubuf}},{binding:1,resource:{buffer:gbuf}}]});
+  device.lost.then(i => { if (i.reason!=='destroyed') location.replace('?gl'); });
+  return {max:device.limits.maxTextureDimension2D, draw(u, g){
+    device.queue.writeBuffer(gbuf, 0, g); device.queue.writeBuffer(ubuf, 0, u);
+    const enc = device.createCommandEncoder();
+    const rp = enc.beginRenderPass({colorAttachments:[{view:ctx.getCurrentTexture().createView(), loadOp:'clear', storeOp:'store', clearValue:{r:0,g:0,b:0,a:1}}]});
+    rp.setPipeline(pipe); rp.setBindGroup(0, bind); rp.draw(3); rp.end();
+    device.queue.submit([enc.finish()]);
+  }};
+}
+
+/* ───── 기록과 별 15개: 어제까지의 최고 기록보다 10점 높으면 하루 한 번 받아요 ───── */
+const API = 'https://ksstudio-server.onrender.com', STEP = 10, REWARD = 15;
+const STAR = '<i class="ci" role="img" aria-label="별"></i>';
+let token = ''; try { token = localStorage.getItem('ksstudio:token')||''; } catch(e){}
+let me = null, ready = false, left = 0, readMsg = '', unsent = 0, sending = false;
+async function api(method, body){
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 70000);
+  try {
+    const q = await fetch(API+'/api/warp', {method, signal:c.signal, headers:Object.assign({Authorization:'Bearer '+token}, body?{'Content-Type':'application/json'}:{}), body:body?JSON.stringify(body):undefined});
+    const j = await q.json().catch(() => ({}));
+    if (!q.ok){ const e = new Error(j.error||'서버가 대답하지 않아요'); e.code = q.status; throw e; }
+    return j;
+  } finally { clearTimeout(tm); }
+}
+const goalOf = () => me && !me.done ? me.goal : 0;
+function goalText(){
+  if (me) return me.done
+    ? '<strong>오늘 별은 받았어요!</strong>내 최고 기록 <b>'+me.best+'점</b><br>내일은 <b>'+(me.best+STEP)+'점</b>에 도전해요'
+    : '<strong>오늘 목표 '+me.goal+'점 → '+STAR+' '+REWARD+'개</strong>매일 내 최고 기록보다 <b>'+STEP+'점 높게</b> 받으면<br>하루에 한 번 별 '+REWARD+'개를 줘요';
+  return '<strong>매일 '+STAR+' '+REWARD+'개</strong>내 최고 기록보다 <b>'+STEP+'점 높게</b> 받으면 하루에 한 번!<br>'+readMsg;
+}
+function drawMenu(){
+  if (!$('goal')) return;
+  $('goal').innerHTML = goalText();
+  $('start').disabled = !ready || left>0;
+  $('start').textContent = left>0 ? '설명을 읽어 주세요 '+left : ready ? (token && !me ? '연습하기' : '출발!') : '기록 불러오는 중…';
+}
+async function loadMe(){
+  if (!token){ readMsg = '<a href="../#home">KS STUDIO에 로그인</a>하고 오면 별을 받을 수 있어요'; ready = true; return drawMenu(); }
+  readMsg = '서버를 깨우고 있어요. 1분쯤 걸릴 수 있어요'; drawMenu();
+  for (let i=0; i<3 && !me; i++){
+    try { me = await api('GET'); }
+    catch(e){
+      if (e.code===401){ token=''; return loadMe(); }
+      ready = true; readMsg = '지금은 기록을 불러오지 못했어요. 이대로 하면 별은 못 받아요'; drawMenu();
+      await new Promise(f => setTimeout(f, 4000));
+    }
+  }
+  ready = true; drawMenu();
+}
+async function send(sc){
+  const box = $('result'); $('resend').hidden = true;
+  if (!token || !me){ box.innerHTML = goalText(); return; }
+  if (sending){ unsent = Math.max(unsent, sc); return; }
+  sending = true; sc = Math.max(sc, unsent); unsent = sc;
+  box.innerHTML = '기록을 보내고 있어요…';
+  for (let i=0; ; i++){
+    try {
+      const need = goalOf(), j = await api('POST', {score:sc, ticket:me.ticket}); me = j;
+      if (unsent===sc) unsent = 0;
+      box.innerHTML = j.got ? '<strong>목표 달성! '+STAR+' +'+(j.got+j.bonus)+'</strong>'+(j.bonus?'연속 '+j.streak+'일 보너스 +'+j.bonus+'이 들어 있어요<br>':'')+'내일은 <b>'+(j.best+STEP)+'점</b>에 도전해요'
+        : j.done ? goalText() : '<strong>별까지 '+Math.max(1, need-sc)+'점!</strong>오늘 목표는 <b>'+j.goal+'점</b>이에요';
+      break;
+    } catch(e){
+      if (i<2 && !e.code){ await new Promise(f => setTimeout(f, 1500)); continue; }
+      if (e.code===401 || e.code===400){ unsent = 0; box.textContent = e.code===401 ? '로그인이 풀렸어요. KS STUDIO에서 다시 로그인해 주세요' : e.message; }
+      else { box.innerHTML = '기록을 보내지 못했어요. 인터넷을 확인해 주세요'; $('resend').hidden = false; }
+      break;
+    }
+  }
+  sending = false;
+  if (unsent>sc) send(unsent);
+}
+$('resend').onclick = () => send(unsent);
+{ /* 처음 온 날에는 설명을 읽을 시간을 줘요 */
+  let seen = ''; try { seen = localStorage.getItem('warpgate-read'); } catch(e){}
+  if (!seen){ left = 6; const iv = setInterval(() => { left--; if (!left){ clearInterval(iv); try { localStorage.setItem('warpgate-read','1'); } catch(e){} } drawMenu(); }, 1000); }
+}
+loadMe(); drawMenu();
+
+async function init(){
+  const rend = await initGPU().catch(() => null) || initGL();
+  if (!rend) return fail('이 기기에서는 3D 그림을 그릴 수 없어요.');
+  const gdata = new Float32Array(SLOTS*4);
+
+  let W=1, H=1, qual=1, slowT=0, slowN=0;
+  function resize(){
+    const dpr = Math.min(devicePixelRatio||1, 1.25)*qual;
+    W = Math.max(1, Math.min(Math.floor(innerWidth*dpr), rend.max));
+    H = Math.max(1, Math.min(Math.floor(innerHeight*dpr), rend.max));
+    canvas.width=W; canvas.height=H;
+  }
+  resize(); addEventListener('resize', resize);
+
+  // ---------- audio ----------
+  let ac = null;
+  function beep(f, dur, type='sine', vol=0.08, f2=null){
+    if (!ac) return;
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t+dur);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur);
+  }
+  function noise(dur, vol){
+    if (!ac) return;
+    const b = ac.createBuffer(1, ac.sampleRate*dur, ac.sampleRate), d = b.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length)**2;
+    const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value=vol;
+    s.buffer=b; s.connect(g).connect(ac.destination); s.start();
+  }
+
+  // ---------- state ----------
+  let local=0, hit=false; try{ local = +localStorage.getItem('warpgate-best')||0; }catch(e){}
+  const bestNow = () => me ? me.best : local;
+  let best=0;
+  let state='menu', score=0, combo=0, z=0, speed=5, time=0, flash=0, dead=0, deadT=0, roll=0;
+  const pl = {x:0, y:0, vx:0}, target = {x:0, y:0};
+  const keys = {};
+  let info = [], nextGate = 2;
+
+  function openAll(){ info = []; for (let i=0;i<SLOTS;i++){ info[i]=null; gdata[i*4]=0; gdata[i*4+1]=0; gdata[i*4+2]=3; gdata[i*4+3]=0; } }
+  function genGate(gi){
+    const lvl = state==='play' ? score : 0;
+    const r = Math.max(0.25, 0.47 - lvl*0.006);
+    const maxOff = R - 0.06 - r;
+    const spin = (state==='play' && lvl>10 && Math.random()<Math.min(0.75, (lvl-10)*0.04)) ? (Math.random()<.5?-1:1)*(0.5+Math.random()*Math.min(1.2, lvl*0.02)) : 0;
+    info[gi & 63] = {gi, ang:Math.random()*Math.PI*2, off:Math.sqrt(Math.random())*maxOff, r, spin, st:0};
+  }
+  function gateXY(g){ const a = g.ang + g.spin*time; return [Math.cos(a)*g.off, Math.sin(a)*g.off]; }
+  function reset(){
+    openAll(); z=0; speed=6; score=0; hit=false; combo=0; dead=0; flash=0; nextGate=2;
+    pl.x=pl.y=pl.vx=0; target.x=target.y=0;
+    for (let gi=nextGate; gi<nextGate+12; gi++) genGate(gi);
+  }
+  reset();
+
+  function popup(txt){ const p=$('pop'); p.textContent=txt; p.classList.remove('show'); void p.offsetWidth; p.classList.add('show'); }
+  function crash(){
+    state='dead'; dead=1; deadT=0; flash=1.2; combo=0;
+    noise(0.8, 0.25); beep(180, 0.8, 'sawtooth', 0.1, 40);
+    best = bestNow();
+    if (score>local){ local=score; try{ localStorage.setItem('warpgate-best', local); }catch(e){} }
+    send(score);
+  }
+  function start(){
+    if ($('start').disabled) return;
+    try { if (!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); } catch(e){}
+    state='play'; reset();
+    $('menu').classList.add('hide'); $('over').classList.add('hide');
+    beep(330, 0.2, 'triangle', 0.08, 990);
+  }
+  $('start').onclick=start; $('again').onclick=start;
+
+  /* 마우스는 가리키는 곳으로, 손가락은 끄는 만큼 (손가락이 구멍을 가리지 않게) */
+  let fx=0, fy=0, fid=null;
+  function setTarget(e){
+    const r = canvas.getBoundingClientRect(), k = Math.min(r.width, r.height);
+    if (e.pointerType==='mouse'){
+      target.x=(e.clientX-r.left-r.width/2)/k*2.6; target.y=-(e.clientY-r.top-r.height/2)/k*2.6;
+    } else {
+      if (e.type==='pointerdown') fid=e.pointerId;
+      else if (e.pointerId===fid){ target.x+=(e.clientX-fx)/k*3.2; target.y-=(e.clientY-fy)/k*3.2; }
+      else return;
+      fx=e.clientX; fy=e.clientY;
+    }
+  }
+  canvas.addEventListener('pointermove', setTarget);
+  canvas.addEventListener('pointerdown', setTarget);
+  addEventListener('keydown', e => {
+    keys[e.code]=true;
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+    if ((e.code==='Enter'||e.code==='Space') && !e.repeat && !/BUTTON|A/.test(e.target.tagName) && (state==='menu' || (state==='dead' && deadT>1))) start();
+  });
+  addEventListener('keyup', e => { keys[e.code]=false; });
+
+  const u = new Float32Array(12);
+  let last = performance.now();
+  function frame(now){
+    const raw = (now-last)/1000, dt = Math.min(raw, 1/30); last=now;
+    /* 느린 기기에서는 그림을 조금 작게 그려서 부드럽게 */
+    if (raw<0.5){ slowT+=raw; if (++slowN===40){ if (slowT/40>0.024 && qual>0.35){ qual=Math.max(0.35, qual*0.8); resize(); } slowT=slowN=0; } } time+=dt;
+
+    // steering
+    const kx = (keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);
+    const ky = (keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
+    if (kx||ky){ target.x += kx*dt*2.2; target.y += ky*dt*2.2; }
+    if (state==='menu'){
+      const g = info[nextGate & 63];
+      if (g){ const [gx,gy]=gateXY(g); target.x=gx; target.y=gy; }
+    }
+    const lim = R - PR - 0.04;
+    let tl = Math.hypot(target.x,target.y); if (tl>lim){ target.x*=lim/tl; target.y*=lim/tl; }
+
+    if (state!=='dead'){
+      const k = 1-Math.exp(-dt*(state==='menu'?4:10));
+      const ox = pl.x;
+      pl.x += (target.x-pl.x)*k; pl.y += (target.y-pl.y)*k;
+      pl.vx = (pl.x-ox)/Math.max(dt,1e-4);
+      const pz = z;
+      if (state==='play') speed = Math.min(26, speed + dt*0.18);
+      z += speed*dt;
+      // gate crossing
+      const gz = nextGate*S;
+      if (pz < gz && z >= gz){
+        const g = info[nextGate & 63];
+        if (g){
+          const [gx,gy] = gateXY(g);
+          const d = Math.hypot(pl.x-gx, pl.y-gy);
+          if (state==='play' && d + PR*0.85 > g.r){ crash(); }
+          else {
+            if (state==='play'){
+              if (d < g.r*0.33){ combo++; g.st=2; score += 1+combo; popup(combo>1?'PERFECT ×'+combo:'PERFECT'); beep(520+combo*60, 0.22, 'triangle', 0.09, 1040+combo*120); }
+              else { combo=0; g.st=1; score += 1; beep(440, 0.12, 'sine', 0.07, 660); }
+            } else g.st=1;
+            const goal = goalOf();
+            if (state==='play' && goal && !hit && score>=goal){ hit=true; popup('목표 달성!'); beep(660, 0.5, 'triangle', 0.1, 1980); }
+            genGate(nextGate+12);
+            nextGate++;
+          }
+        } else nextGate++;
+      }
+    } else {
+      deadT += dt; speed *= Math.exp(-dt*3); z += speed*dt;
+      if (deadT>1 && $('over').classList.contains('hide')){
+        $('final').textContent=score;
+        $('overmsg').textContent = score>best ? '신기록!' : '최고 기록 '+best+'점';
+        $('over').classList.remove('hide');
+      }
+    }
+    roll += (-pl.vx*0.12 - roll)*(1-Math.exp(-dt*6));
+    roll = Math.max(-0.5, Math.min(0.5, roll));
+    flash = Math.max(0, flash - dt*2.5);
+
+    // upload gates
+    for (let i=0;i<SLOTS;i++){
+      const g = info[i], o=i*4;
+      if (!g){ gdata[o]=0; gdata[o+1]=0; gdata[o+2]=3; gdata[o+3]=0; continue; }
+      const [gx,gy]=gateXY(g);
+      gdata[o]=gx; gdata[o+1]=gy; gdata[o+2]=g.r; gdata[o+3]=g.st;
+    }
+    u[0]=W; u[1]=H; u[2]=time; u[3]=z; u[4]=pl.x; u[5]=pl.y; u[6]=flash; u[7]=speed; u[8]=dead; u[9]=roll;
+
+    // HUD
+    $('score').textContent=score;
+    $('best').textContent='최고 '+Math.max(bestNow(), score);
+    $('goalhud').textContent=goalOf() ? '오늘 목표 '+goalOf() : '';
+    $('spd').textContent=Math.round(speed*40)+' km/h';
+    $('combo').textContent = combo>1 ? '콤보 ×'+combo : '';
+
+    rend.draw(u, gdata);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+init();
+}
+</script>
+</body>
+</html>
