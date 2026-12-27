@@ -313,7 +313,7 @@ async function removeAccount(id) {
 /* ───── 업무방: 어드민과 대장이 초대한 팀원만 ───── */
 const teamList = (k) => Object.keys(C.team).filter((id) => id.startsWith(k)).map((id) => C.team[id]);
 const isTeam = (u) => !!u && (isAdmin(u) || Object.prototype.hasOwnProperty.call(C.team, 'm_' + u));
-const TEAM_MAX = { t_: 300, i_: 200, c_: 200, m_: 30, n_: 30, p_: 30, d_: 60, v_: 40, k_: 100, w_: 60, r_: 60, l_: 1 }, WORK = ['work', 'rest', 'off'], LOG_MAX = 120;
+const TEAM_MAX = { t_: 300, i_: 200, c_: 200, m_: 30, n_: 30, p_: 30, d_: 60, v_: 40, k_: 100, w_: 60, r_: 60, l_: 2 }, WORK = ['work', 'rest', 'off'], LOG_MAX = 120;
 const line = (v, n) => str(typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ') : '', n);
 const nameOf = (id) => (C.wallets[id] && str(C.wallets[id].name, 16)) || id;
 /* 계정을 지우면 팀 자료에서도 그 사람 흔적을 지워요 */
@@ -333,9 +333,29 @@ function teamView(u) {
     projs: teamList('p_').sort(byT).map((x) => ({ id: x.id, name: x.name, link: x.link })), docs: teamList('d_').sort((a, b) => b.mt - a.mt).map((x) => ({ id: x.id, title: x.title, kind: x.kind, by: x.by, n: who(x.ed || x.by), mt: x.mt })),
     votes: teamList('v_').sort((a, b) => b.t - a.t).map((x) => ({ id: x.id, text: x.text, by: x.by, n: who(x.by), t: x.t, end: !!x.end, my: (x.votes.find((a) => a[0] === u) || [0, -1])[1], opts: x.opts.map((o, i) => ({ o, n: x.votes.filter((a) => a[1] === i).length })) })),
     links: teamList('k_').sort((a, b) => b.t - a.t).map((x) => ({ id: x.id, name: x.name, url: x.url, by: x.by, n: who(x.by) })), log: ((C.team.l_log || {}).list || []).slice(-60).reverse().map((x) => ({ t: x.t, n: who(x.by), by: x.by, k: x.k, x: x.x, to: x.to })) };
-  return { ok: true, now: now(), me: u, boss: isOwner(u), ...more, members: ids.map((id) => ({ id, n: nameOf(id), boss: isOwner(id), fix: isAdmin(id), w: workOf(id), role: (C.team['r_' + id] || { list: [] }).list })),
+  return { ok: true, now: now(), me: u, boss: isOwner(u), wait: isOwner(u) ? (C.team.l_first || {}).wait || [] : [], ...more, members: ids.map((id) => ({ id, n: nameOf(id), boss: isOwner(id), fix: isAdmin(id), w: workOf(id), role: (C.team['r_' + id] || { list: [] }).list })),
     tasks: teamList('t_').sort(byT).map((x) => Object.assign({}, x, { whoN: x.who ? nameOf(x.who) : '', cm: (x.cm || []).map((c) => Object.assign({ n: who(c.by) }, c)) })), ideas: teamList('i_').map((x) => ({ id: x.id, text: x.text, t: x.t, by: x.by, byN: nameOf(x.by), up: x.ups.length, mine: x.ups.includes(u) })).sort((a, b) => b.up - a.up || b.t - a.t),
     chat: teamList('c_').sort(byT).slice(-80).map((x) => ({ id: x.id, by: x.by, n: nameOf(x.by), text: x.text, t: x.t })) };
+}
+/* 대장이 정한 첫 역할. 저장소가 공개라 아이디는 알아볼 수 없게 바꿔 적었어요. 서버가 켜질 때 딱 한 번만 넣고, 그 뒤에는 대장이 업무방에서 고쳐요 */
+const FIRST_ROLES = [
+  ['e2bfe2b4bc6dfe21db', ['유튜브 채널 운영', '로고', '디자인']],
+  ['2c477e61d587d44b3c', ['주 게임 크리에이터 (원할 때)', '한 달에 게임 하나씩 올리기']],
+  ['0eaf6adfc8133341c1', ['게임 꼭 올리기']],
+  ['88a76e5a125498cca3', ['게임 제작', '홍보 조금']],
+  ['a2b3b182bb2a03ebd2', ['게임 제작', '디자인']],
+  ['18b97af7f3719fb9ba', ['게임 제작', '관리', '백업 자주 내려받기', '홍보']],
+  ['d733acb9f08989b2d8', ['홍보']],
+];
+const roleKey = (s) => crypto.scryptSync(String(s).toLowerCase(), 'ks-role-1', 9, { N: 4096 }).toString('hex');
+async function firstRoles(rows) {
+  if (C.team.l_first || !Object.keys(C.accounts).length) return; const byId = {}, byName = {}, wait = [], put2 = (k, d) => { C.team[k] = d; return store.put('team', k, d); };
+  for (const id of Object.keys(C.accounts)) { byId[roleKey(id)] = id; const n = nameOf(id); if (n !== id) (byName[roleKey(n)] = byName[roleKey(n)] || []).push(id); }
+  for (const [k, list] of rows) {
+    const same = byName[k] || [], id = byId[k] || (same.length === 1 && isTeam(same[0]) ? same[0] : ''); // 이름은 누구나 바꿀 수 있어서, 이름만 같은 사람은 대장이 확인해야 들어와요
+    if (!id) { wait.push({ list, ids: same.slice(0, 3) }); continue; } if (!isTeam(id)) await put2('m_' + id, { id, t: now() }); if (!C.team['r_' + id]) await put2('r_' + id, { id, list });
+  }
+  await put2('l_first', { t: now(), wait }); console.log('첫 역할을 넣었어요: ' + (rows.length - wait.length) + '명, 확인 필요 ' + wait.length + '명');
 }
 async function teamPost(act, b, u) {
   const save = async (k, d) => { if (!C.team[k] && teamList(k.slice(0, 2)).length >= TEAM_MAX[k.slice(0, 2)]) throw bad('꽉 찼어요. 오래된 것을 지워 주세요'); C.team[k] = d; await store.put('team', k, d); };
@@ -388,7 +408,7 @@ async function teamPost(act, b, u) {
       if (!id) { miss.push({ line: raw, k, ids: same.slice(0, 3) }); continue; } if (seen.has(id)) throw bad('「' + k + '」이 두 번 있어요'); seen.add(id); rows.push([id, list]);
     }
     if (!rows.length && !miss.length) throw bad('내용을 적어 주세요'); if (teamList('m_').length + rows.filter((q) => !isTeam(q[0])).length > TEAM_MAX.m_) throw bad('팀원이 꽉 찼어요');
-    for (const [id, list] of rows) { if (!isTeam(id)) await save('m_' + id, { id, t: now() }); if (list.length) { await save('r_' + id, { id, list }); await log('역할을 정했어요', list.join(', '), id); } else if (C.team['r_' + id]) await drop('r_' + id); }
+    for (const [id, list] of rows) { if (!isTeam(id)) await save('m_' + id, { id, t: now() }); if (list.length) { await save('r_' + id, { id, list }); const F = C.team.l_first, W = F && F.wait.filter((q) => q.list.join() !== list.join()); if (F && W.length !== F.wait.length) await save('l_first', { t: F.t, wait: W }); await log('역할을 정했어요', list.join(', '), id); } else if (C.team['r_' + id]) await drop('r_' + id); }
     return Object.assign(teamView(u), { done: rows.length, miss });
   }
   else if (act === 'member-del') { boss(); const x = get('m_'); await drop('m_' + x.id); for (const k of ['w_', 'r_']) if (C.team[k + x.id]) await drop(k + x.id); for (const t of teamList('t_')) if (t.who === x.id) { t.who = ''; await save('t_' + t.id, t); } }
@@ -739,8 +759,9 @@ async function boot() {
     await put('wallets', ADMIN_ID, newWallet(ADMIN_ID));
     console.log('어드민 계정을 만들었어요: ' + ADMIN_ID);
   } else if (!C.accounts[ADMIN_ID]) console.warn('[warn] ADMIN_PASSWORD 가 없어서 어드민 계정이 아직 없어요.');
+  await firstRoles(FIRST_ROLES).catch((e) => console.error('첫 역할 넣기 실패', e.message));
   await new Promise((r) => server.listen(PORT, r));
   console.log('ksstudio server on ' + PORT + ' · store=' + store.kind + ' · docs=' + rows.length);
 }
 if (require.main === module) boot().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { boot, server, C, store, GO };
+module.exports = { boot, server, C, store, GO, firstRoles, roleKey };
