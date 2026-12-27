@@ -499,6 +499,15 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     for (let i = 0; i < 35; i++) { delete m.C.team['q_z' + i]; delete m.C.team['h_z' + i]; } await P('report-del', { id }, a); await call('POST', '/api/delete-account', { pw: 'pw1234' }, a); assert.ok(!Object.values(m.C.team).some((q) => q.by === 'rep_a'));
     for (const q of (await V(admin))) await P('report-del', { id: q.id }, admin); assert.ok(!Object.keys(m.C.team).some((k) => /^[hq]_/.test(k))); for (const x of ['rep_a', 'rep_c']) await P('member-del', { id: x }, admin);
   });
+  await t('업무방 직함: 한 번만 넣고, 회장만 바꾸고, 높은 순서로 보여요', async () => {
+    const m = require('./server.js'), T = m.C.team, K = m.roleKey, mk = async (id) => (await call('POST', '/api/signup', { id, pw: 'pw1234' })).j.token, P = (x, b, k) => call('POST', '/api/team/' + x, b, k), a = await mk('ti_a'), c = await mk('ti_c'); await mk('ti_typo'); delete T.l_first; delete T.l_titles;
+    const R = [[K('ti_a'), ['그림']], [K('ti_c'), ['홍보']], [K('ti_tpyo'), ['소리', '음악']]]; await m.firstRoles(R); await m.firstTitles([[K('ti_a'), '부장'], [K('ti_c'), '사장'], [K('ti_tpyo'), '상무', K('ti_typo')]], R);
+    let j = (await call('GET', '/api/team', null, admin)).j; const of = (id) => (j.members.find((q) => q.id === id) || {}).title; assert.deepStrictEqual([of('boss'), of('ti_a'), of('ti_c'), of('ti_typo')], ['회장', '부장', '사장', undefined]); assert.deepStrictEqual(j.wait, [{ list: ['소리', '음악'], ids: ['ti_typo'], title: '상무' }]);
+    const L = j.members.map((q) => q.id); assert.ok(L.indexOf('boss') < L.indexOf('ti_c') && L.indexOf('ti_c') < L.indexOf('ti_a'));
+    j = (await P('roles', { text: 'ti_typo: 소리, 음악' }, admin)).j; assert.strictEqual(of('ti_typo'), '상무'); assert.strictEqual((await P('title', { id: 'ti_a', title: '사장' }, c)).s, 403); assert.strictEqual((await P('title', { id: 'ti_a', title: '왕' }, admin)).s, 400); assert.strictEqual((await P('title', { id: 'nobody9', title: '부장' }, admin)).s, 400);
+    j = (await P('title', { id: 'ti_a', title: '과장' }, admin)).j; assert.strictEqual(of('ti_a'), '과장'); await m.firstTitles([[K('ti_a'), '부장']], R); j = (await P('title', { id: 'ti_c', title: '' }, admin)).j; assert.deepStrictEqual([of('ti_a'), of('ti_c')], ['과장', '']); assert.strictEqual((await P('event-x', {}, a)).s, 404);
+    for (const id of ['ti_a', 'ti_c', 'ti_typo']) await P('member-del', { id }, admin); assert.ok(!Object.keys(T).some((k) => /^j_ti/.test(k)));
+  });
   await t('내보내기/불러오기, 변경 없으면 same 응답', async () => {
     const ex = await call('GET', '/api/admin/export', null, admin); assert.ok(ex.j.docs.length > 3);
     assert.strictEqual((await call('POST', '/api/admin/import', { docs: ex.j.docs }, admin)).j.count, ex.j.docs.length);
