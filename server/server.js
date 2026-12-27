@@ -313,13 +313,13 @@ async function removeAccount(id) {
 /* ───── 업무방: 어드민과 대장이 초대한 팀원만 ───── */
 const teamList = (k) => Object.keys(C.team).filter((id) => id.startsWith(k)).map((id) => C.team[id]);
 const isTeam = (u) => !!u && (isAdmin(u) || Object.prototype.hasOwnProperty.call(C.team, 'm_' + u));
-const TEAM_MAX = { t_: 300, i_: 200, c_: 200, m_: 30, n_: 30, p_: 30, d_: 60, v_: 40, k_: 100, w_: 60, r_: 60, l_: 2, h_: 200, q_: 36 }, WORK = ['work', 'rest', 'off'], LOG_MAX = 120;
+const TEAM_MAX = { t_: 300, i_: 200, c_: 200, m_: 30, n_: 30, p_: 30, d_: 60, v_: 40, k_: 100, w_: 60, r_: 60, l_: 3, j_: 60, h_: 200, q_: 36 }, WORK = ['work', 'rest', 'off'], LOG_MAX = 120;
 const line = (v, n) => str(typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ') : '', n);
 const nameOf = (id) => (C.wallets[id] && str(C.wallets[id].name, 16)) || id;
 /* 계정을 지우면 팀 자료에서도 그 사람 흔적을 지워요 */
 async function forgetTeam(id) {
   for (const k of Object.keys(C.team)) {
-    const x = C.team[k], p = k.slice(0, 2); if (k === 'm_' + id || k === 'w_' + id || k === 'r_' + id || (/^[ickhq]_/.test(p) && x.by === id)) { delete C.team[k]; await store.del('team', k); continue; }
+    const x = C.team[k], p = k.slice(0, 2); if (k === 'm_' + id || k === 'w_' + id || k === 'r_' + id || k === 'j_' + id || (/^[ickhq]_/.test(p) && x.by === id)) { delete C.team[k]; await store.del('team', k); continue; }
     const old = JSON.stringify(x); if (x.by === id) x.by = ''; if (x.who === id) x.who = ''; if (x.doneBy === id) x.doneBy = ''; if (x.ed === id) x.ed = '';
     if (x.ups) x.ups = x.ups.filter((a) => a !== id); if (x.read) x.read = x.read.filter((a) => a !== id); if (x.votes) x.votes = x.votes.filter((a) => a[0] !== id); if (x.cm) x.cm = x.cm.filter((a) => a.by !== id); if (x.list) x.list = x.list.filter((a) => a.by !== id && a.to !== id);
     if (JSON.stringify(x) !== old) await store.put('team', k, x);
@@ -327,13 +327,13 @@ async function forgetTeam(id) {
 }
 const setSt = (x, st, u) => { if (st === 3 && x.st !== 3) { x.doneT = now(); x.doneBy = x.who || u; } if (st !== 3) { delete x.doneT; delete x.doneBy; } x.st = st; return x; };
 function teamView(u) {
-  const byT = (a, b) => a.t - b.t, ids = [...new Set([...ADMINS, ...SUB_ADMINS, ...teamList('m_').map((m) => m.id)])].filter((id) => C.wallets[id]);
+  const byT = (a, b) => a.t - b.t, ids = [...new Set([...ADMINS, ...SUB_ADMINS, ...teamList('m_').map((m) => m.id)])].filter((id) => C.wallets[id]).sort((a, b) => rank(a) - rank(b));
   const who = (id) => (id ? nameOf(id) : '나간 친구'), workOf = (id) => { const w = C.team['w_' + id]; return w && now() - w.t < 432e5 ? { st: w.st, msg: w.msg, t: w.t } : { st: 'off', msg: '', t: w ? w.t : 0 }; };
   const more = { notes: teamList('n_').sort((a, b) => b.pin - a.pin || b.t - a.t).map((x) => ({ id: x.id, title: x.title, text: x.text, pin: !!x.pin, t: x.t, n: who(x.by), read: x.read.map(who), mine: x.read.includes(u) })),
     projs: teamList('p_').sort(byT).map((x) => ({ id: x.id, name: x.name, link: x.link })), docs: teamList('d_').sort((a, b) => b.mt - a.mt).map((x) => ({ id: x.id, title: x.title, kind: x.kind, by: x.by, n: who(x.ed || x.by), mt: x.mt })),
     votes: teamList('v_').sort((a, b) => b.t - a.t).map((x) => ({ id: x.id, text: x.text, by: x.by, n: who(x.by), t: x.t, end: !!x.end, my: (x.votes.find((a) => a[0] === u) || [0, -1])[1], opts: x.opts.map((o, i) => ({ o, n: x.votes.filter((a) => a[1] === i).length })) })),
     links: teamList('k_').sort((a, b) => b.t - a.t).map((x) => ({ id: x.id, name: x.name, url: x.url, by: x.by, n: who(x.by) })), log: ((C.team.l_log || {}).list || []).slice(-60).reverse().map((x) => ({ t: x.t, n: who(x.by), by: x.by, k: x.k, x: x.x, to: x.to })) };
-  return { ok: true, now: now(), me: u, boss: isOwner(u), reports: teamList('h_').filter((x) => isOwner(u) || x.by === u).sort((a, b) => b.t - a.t).slice(0, 80).map((x) => ({ id: x.id, by: x.by, n: who(x.by), text: x.text, url: x.url, pic: x.pic, t: x.t, read: x.read, re: x.re, msg: x.msg, seen: x.seen })), wait: isOwner(u) ? (C.team.l_first || {}).wait || [] : [], ...more, members: ids.map((id) => ({ id, n: nameOf(id), boss: isOwner(id), fix: isAdmin(id), w: workOf(id), role: (C.team['r_' + id] || { list: [] }).list })),
+  return { ok: true, now: now(), me: u, boss: isOwner(u), reports: teamList('h_').filter((x) => isOwner(u) || x.by === u).sort((a, b) => b.t - a.t).slice(0, 80).map((x) => ({ id: x.id, by: x.by, n: who(x.by), text: x.text, url: x.url, pic: x.pic, t: x.t, read: x.read, re: x.re, msg: x.msg, seen: x.seen })), titles: TITLES, wait: isOwner(u) ? (C.team.l_first || {}).wait || [] : [], ...more, members: ids.map((id) => ({ id, n: nameOf(id), boss: isOwner(id), fix: isAdmin(id), w: workOf(id), role: (C.team['r_' + id] || { list: [] }).list, title: titleOf(id) })),
     tasks: teamList('t_').sort(byT).map((x) => Object.assign({}, x, { whoN: x.who ? nameOf(x.who) : '', cm: (x.cm || []).map((c) => Object.assign({ n: who(c.by) }, c)) })), ideas: teamList('i_').map((x) => ({ id: x.id, text: x.text, t: x.t, by: x.by, byN: nameOf(x.by), up: x.ups.length, mine: x.ups.includes(u) })).sort((a, b) => b.up - a.up || b.t - a.t),
     chat: teamList('c_').sort(byT).slice(-80).map((x) => ({ id: x.id, by: x.by, n: nameOf(x.by), text: x.text, t: x.t })) };
 }
@@ -347,6 +347,9 @@ const FIRST_ROLES = [
   ['18b97af7f3719fb9ba', ['게임 제작', '관리', '백업 자주 내려받기', '홍보']],
   ['d733acb9f08989b2d8', ['홍보']],
 ];
+const TITLES = ['회장', '부회장', '사장', '부사장', '전무', '상무', '이사', '부장', '차장', '과장', '대리', '사원'];
+const FIRST_TITLES = [['18b97af7f3719fb9ba', '회장'], ['0eaf6adfc8133341c1', '사장'], ['2c477e61d587d44b3c', '상무'], ['a2b3b182bb2a03ebd2', '상무'], ['e2bfe2b4bc6dfe21db', '부장'], ['88a76e5a125498cca3', '부장', '98d5374acce322d3f5'], ['d733acb9f08989b2d8', '부장']];
+const titleOf = (id) => (C.team['j_' + id] || {}).title || (isOwner(id) ? '회장' : isAdmin(id) ? '부회장' : ''), rank = (id) => (TITLES.indexOf(titleOf(id)) + 99) % 99;
 const roleKey = (s) => crypto.scryptSync(String(s).toLowerCase(), 'ks-role-1', 9, { N: 4096 }).toString('hex');
 async function firstRoles(rows) {
   if (C.team.l_first || !Object.keys(C.accounts).length) return; const byId = {}, byName = {}, wait = [], put2 = (k, d) => { C.team[k] = d; return store.put('team', k, d); };
@@ -356,6 +359,16 @@ async function firstRoles(rows) {
     if (!id) { wait.push({ list, ids: same.slice(0, 3) }); continue; } if (!isTeam(id)) await put2('m_' + id, { id, t: now() }); if (!C.team['r_' + id]) await put2('r_' + id, { id, list });
   }
   await put2('l_first', { t: now(), wait }); console.log('첫 역할을 넣었어요: ' + (rows.length - wait.length) + '명, 확인 필요 ' + wait.length + '명');
+}
+/* 첫 직함도 한 번만 넣어요. 팀원인 사람에게만 주고, 아이디를 못 찾은 사람은 역할을 정할 때 같이 붙어요 */
+async function firstTitles(titles, roles) {
+  if (C.team.l_titles || !C.team.l_first) return; const byId = {}, put2 = (k, d) => { C.team[k] = d; return store.put('team', k, d); }, F = C.team.l_first; let n = 0; for (const id of Object.keys(C.accounts)) byId[roleKey(id)] = id;
+  for (const [k, title, k2] of titles) {
+    const row = roles.find((q) => q[0] === k), like = row ? teamList('r_').filter((q) => q.list.join() === row[1].join() && isTeam(q.id) && !Object.values(byId).some((z) => z === q.id && titles.some((y) => y[0] === roleKey(z)))) : []; // 회장이 이미 다른 아이디로 맞춰 둔 사람
+    const id = [byId[k], byId[k2]].find((q) => q && isTeam(q)) || (like.length === 1 ? like[0].id : ''); if (id) { if (!C.team['j_' + id]) await put2('j_' + id, { id, title }); n++; continue; }
+    const w = row && F.wait.find((q) => !q.title && q.list.join() === row[1].join()); if (!w) continue; w.title = title; if (byId[k2] && !w.ids.includes(byId[k2])) w.ids.push(byId[k2]);
+  }
+  await put2('l_first', F); await put2('l_titles', { t: now() }); console.log('첫 직함을 넣었어요: ' + n + '명');
 }
 async function teamPost(act, b, u) {
   const save = async (k, d) => { if (!C.team[k] && teamList(k.slice(0, 2)).length >= TEAM_MAX[k.slice(0, 2)]) throw bad('꽉 찼어요. 오래된 것을 지워 주세요'); C.team[k] = d; await store.put('team', k, d); };
@@ -412,6 +425,7 @@ async function teamPost(act, b, u) {
   else if (act === 'report-seen') { for (const x of teamList('h_')) if (x.by === u && !x.seen) await save('h_' + x.id, Object.assign(x, { seen: true })); }
   else if (act === 'report-del') { const x = get('h_'); if (!isOwner(u) && x.by !== u) throw bad('내가 보낸 것만 지울 수 있어요', 403); if (C.team['q_' + x.id]) await drop('q_' + x.id); await drop('h_' + x.id); }
   else if (act === 'member-add') { boss(); const id = str(b.id, 16).toLowerCase(); if (!Object.prototype.hasOwnProperty.call(C.accounts, id)) throw bad('그런 아이디가 없어요', 404); if (isTeam(id)) throw bad('이미 팀원이에요', 409); await save('m_' + id, { id, t: now() }); }
+  else if (act === 'title') { boss(); const id = who(b.id), t = str(b.title, 6); if (!id) throw bad('팀원을 골라 주세요'); if (t && !TITLES.includes(t)) throw bad('없는 직함이에요'); if (t) { await save('j_' + id, { id, title: t }); await log('직함을 정했어요', t, id); } else if (C.team['j_' + id]) await drop('j_' + id); }
   else if (act === 'roles') { // 한 줄에 한 명씩 「아이디: 역할, 역할」. 아이디가 맞으면 초대까지 하고, 이름만 맞으면 대장에게 물어봐요
     boss(); const rows = [], miss = [], seen = new Set(), all = Object.keys(C.accounts);
     for (const raw of (typeof b.text === 'string' ? b.text : '').slice(0, 6000).split('\n').map((q) => line(q, 400)).filter(Boolean).slice(0, 40)) {
@@ -420,10 +434,10 @@ async function teamPost(act, b, u) {
       if (!id) { miss.push({ line: raw, k, ids: same.slice(0, 3) }); continue; } if (seen.has(id)) throw bad('「' + k + '」이 두 번 있어요'); seen.add(id); rows.push([id, list]);
     }
     if (!rows.length && !miss.length) throw bad('내용을 적어 주세요'); if (teamList('m_').length + rows.filter((q) => !isTeam(q[0])).length > TEAM_MAX.m_) throw bad('팀원이 꽉 찼어요');
-    for (const [id, list] of rows) { if (!isTeam(id)) await save('m_' + id, { id, t: now() }); if (list.length) { await save('r_' + id, { id, list }); const F = C.team.l_first, W = F && F.wait.filter((q) => q.list.join() !== list.join()); if (F && W.length !== F.wait.length) await save('l_first', { t: F.t, wait: W }); await log('역할을 정했어요', list.join(', '), id); } else if (C.team['r_' + id]) await drop('r_' + id); }
+    for (const [id, list] of rows) { if (!isTeam(id)) await save('m_' + id, { id, t: now() }); if (list.length) { await save('r_' + id, { id, list }); const F = C.team.l_first, T = F && F.wait.find((q) => q.title && q.list.join() === list.join()); if (T && !C.team['j_' + id]) await save('j_' + id, { id, title: T.title }); const W = F && F.wait.filter((q) => q.list.join() !== list.join()); if (F && W.length !== F.wait.length) await save('l_first', { t: F.t, wait: W }); await log('역할을 정했어요', list.join(', '), id); } else if (C.team['r_' + id]) await drop('r_' + id); }
     return Object.assign(teamView(u), { done: rows.length, miss });
   }
-  else if (act === 'member-del') { boss(); const x = get('m_'); await drop('m_' + x.id); for (const k of ['w_', 'r_']) if (C.team[k + x.id]) await drop(k + x.id); for (const t of teamList('t_')) if (t.who === x.id) { t.who = ''; await save('t_' + t.id, t); } }
+  else if (act === 'member-del') { boss(); const x = get('m_'); await drop('m_' + x.id); for (const k of ['w_', 'r_', 'j_']) if (C.team[k + x.id]) await drop(k + x.id); for (const t of teamList('t_')) if (t.who === x.id) { t.who = ''; await save('t_' + t.id, t); } }
   else throw bad('없는 주소예요', 404);
   return teamView(u);
 }
@@ -771,9 +785,9 @@ async function boot() {
     await put('wallets', ADMIN_ID, newWallet(ADMIN_ID));
     console.log('어드민 계정을 만들었어요: ' + ADMIN_ID);
   } else if (!C.accounts[ADMIN_ID]) console.warn('[warn] ADMIN_PASSWORD 가 없어서 어드민 계정이 아직 없어요.');
-  await firstRoles(FIRST_ROLES).catch((e) => console.error('첫 역할 넣기 실패', e.message));
+  await firstRoles(FIRST_ROLES).then(() => firstTitles(FIRST_TITLES, FIRST_ROLES)).catch((e) => console.error('첫 역할 넣기 실패', e.message));
   await new Promise((r) => server.listen(PORT, r));
   console.log('ksstudio server on ' + PORT + ' · store=' + store.kind + ' · docs=' + rows.length);
 }
 if (require.main === module) boot().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { boot, server, C, store, GO, firstRoles, roleKey };
+module.exports = { boot, server, C, store, GO, firstRoles, firstTitles, roleKey };
