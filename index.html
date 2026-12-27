@@ -266,8 +266,7 @@ html.tm body:not([data-tab=home]) .wkb,body:not([data-tab=home]) .gmb,body:not([
 .botm[hidden]{display:none}.botm .bi{width:96px;height:96px;border-radius:18px;overflow:hidden;flex:none;position:relative}.botm .bi .thumb{width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:0}
 .botm small{color:#fcd34d;font-weight:800;letter-spacing:.08em;font-size:12px}.botm h3{margin:2px 0 4px;font-size:22px}.botm p{margin:0;color:var(--muted);font-size:13px}
 #home-only>.row{display:none}
-@media(max-width:600px){.nd{display:none}}
-body[data-tab=home] #official,body[data-tab=home] #games,body[data-tab=official] #official,body[data-tab=games] #games,body[data-tab=community] #community,body[data-tab=mine] #mine,body[data-tab=shop] #shop,body[data-tab=event] #event,body[data-tab=battle] #battle,body[data-tab=admin] #admin{display:block}
+body[data-tab=home] #official,body[data-tab=home] #games,body[data-tab=official] #official,body[data-tab=games] #games,body[data-tab=community] #community,body[data-tab=home] #mine,body[data-tab=shop] #shop,body[data-tab=event] #event,body[data-tab=battle] #battle,body[data-tab=admin] #admin{display:block}
 body[data-tab=admin] #admin[hidden]{display:none}
 .top-links a.on{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff30}
 
@@ -429,7 +428,7 @@ var XMAS=0;(function(){var d=new Date(Date.now()+324e5),m=d.getUTCMonth()+1,n=d.
 <body>
 <header class="top">
     <a class="logo" href="#home"><img class="lmark lxm" alt="" width="40" height="42"><script>if(XMAS||NY)document.querySelector(".lxm").src=NY?"icons/ks-newyear.webp?v=1":"icons/ks-xmas.webp?v=1"</script><svg class="lmark" xmlns="http://www.w3.org/2000/svg" viewBox="270 120 660 690"> <defs> <linearGradient id="Lrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f43f9e"/></linearGradient> <linearGradient id="Lkk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6defc"/><stop offset="1" stop-color="#b9a6f5"/></linearGradient> <linearGradient id="Lss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient> <linearGradient id="Lgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset="1" stop-color="#ffb300"/></linearGradient> <linearGradient id="Lgloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient> <linearGradient id="Lword" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9ccff"/></linearGradient> <filter id="Lglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter> <filter id="Lsoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="30"/></filter> <filter id="Lsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#000" flood-opacity=".55"/></filter> <radialGradient id="Lcore"><stop offset="0" stop-color="#5b21b6" stop-opacity=".7"/><stop offset="1" stop-color="#5b21b6" stop-opacity="0"/></radialGradient> <clipPath id="LhexClip"><polygon points="600,150 880,310 880,630 600,790 320,630 320,310"/></clipPath> </defs> <!-- 엠블럼 번짐 --> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="url(#Lrim)" opacity=".5" filter="url(#Lsoft)"/> <!-- 육각 엠블럼 --> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="#0b0720"/> <g clip-path="url(#LhexClip)"><ellipse cx="600" cy="470" rx="300" ry="260" fill="url(#Lcore)"/></g> <polygon points="600,150 880,310 880,630 600,790 320,630 320,310" fill="none" stroke="url(#Lrim)" stroke-width="14" stroke-linejoin="round" filter="url(#Lglow)"/> <polygon points="600,186 849,328 849,612 600,754 351,612 351,328" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linejoin="round"/> <!-- KS 모노그램 (기울임 + 사선 컷) --> <g transform="translate(600 470) skewX(-9) translate(-600 -470)" filter="url(#Lsh)"> <g> <!-- K --> <g> <polygon points="392,328 482,328 482,402 548,328 650,328 546,438 662,612 556,612 480,484 482,612 392,612" fill="url(#Lkk)"/> <polygon points="392,328 482,328 482,402 548,328 650,328 546,438 662,612 556,612 480,484 482,612 392,612" fill="url(#Lgloss)" opacity=".55"/> </g> <!-- S --> <path d="M826 380 H708 L664 418 V458 L708 488 H770 L826 524 V570 L786 600 H650" fill="none" stroke="url(#Lss)" stroke-width="64" stroke-linejoin="miter" stroke-miterlimit="3"/> <path d="M826 380 H708 L664 418 V458 L708 488 H770 L826 524 V570 L786 600 H650" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="6" stroke-linejoin="miter" transform="translate(0 -22)"/> </g> </g> <!-- 반짝이 별 --> <g filter="url(#Lglow)"><path d="M846 214 Q858 292 936 314 Q858 336 846 414 Q834 336 756 314 Q834 292 846 214Z" fill="url(#Lgold)"/></g> <path d="M846 262 Q850 298 886 314 Q850 330 846 366 Q842 330 806 314 Q842 298 846 262Z" fill="#fffbe6" opacity=".9"/>  </svg><span>KS <i>STUDIO</i></span></a>
-  <nav class="top-links"><a href="#home">홈</a><a href="#official">오리지널</a><a href="#games">친구 게임</a><a href="#community">수다방</a><a href="#event">이벤트</a><a href="#mine"><span class="nd">스타더스트 </span>광산</a><a href="#shop">상점</a><a href="#battle">배틀</a><a href="work/" class="wkn">업무방</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
+  <nav class="top-links"><a href="#home">홈</a><a href="#official">오리지널</a><a href="#games">친구 게임</a><a href="#community">수다방</a><a href="#event">이벤트</a><a href="#shop">상점</a><a href="#battle">배틀</a><a href="work/" class="wkn">업무방</a><a href="#admin" id="topAdmin" hidden>관리</a></nav>
   <label class="search"><span>🔍</span><input id="q" placeholder="게임 검색" autocomplete="off"></label>
   <span class="coin" id="coin" title="스타더스트"><i class=ci></i> <b>—</b></span>
   <button class="me" id="meBtn">🔑 <span id="meName">로그인</span></button>
@@ -474,6 +473,11 @@ return{on:function(){return !g.hidden},team:function(t,u){R.classList.toggle("tm
       <div class="row-h"><h2><em>STUDIO PICKS</em>KS STUDIO 오리지널</h2><span class="row-sub">우리가 직접 만든 게임이에요</span></div>
       <div class="cards" id="officialCards"></div>
     </section>
+    <section class="row" id="mine">
+      <div class="row-h"><h2><em>MINI GAMES</em>미니게임 · 스타더스트 광산</h2><span class="row-sub">하루에 한 번씩 깨고 스타더스트를 캐요. 연달아 캐면 보너스가 붙어요!</span></div>
+      <div class="cards" id="mineCards"></div>
+      <div id="minerPanel" style="margin-top:20px"></div>
+    </section>
     <section class="row" id="games">
       <div class="row-h"><h2><em>FRIENDS' PLAY</em>친구들의 게임</h2><span class="row-sub">플레이와 좋아요가 많을수록 앞쪽에 서요</span><button class="row-btn" id="upBtn">＋ 게임 올리기</button></div>
       <div class="cards" id="gameCards"></div>
@@ -506,11 +510,6 @@ return{on:function(){return !g.hidden},team:function(t,u){R.classList.toggle("tm
     <section class="row" id="battle">
       <div class="row-h"><h2><em>MASCOT BATTLE</em>마스코트 배틀</h2><span class="row-sub">내 마스코트로 AI나 친구의 마스코트와 턴제 대결! 이기면 스타더스트를 받아요</span></div>
       <div id="btBox"></div>
-    </section>
-    <section class="row" id="mine">
-      <div class="row-h"><h2><em>STARDUST MINE</em>스타더스트 광산</h2><span class="row-sub">캘수록 광부 등급이 오르고, 연달아 캐면 보너스 스타더스트가 붙어요!</span></div>
-      <div id="minerPanel"></div>
-      <div class="cards" id="mineCards"></div>
     </section>
     <section class="row" id="admin" hidden>
       <div class="row-h"><h2>🛡 관리</h2><span class="row-sub">어드민만 볼 수 있어요</span></div>
@@ -1752,18 +1751,24 @@ async function giveCoins(id){
   try{await Store.call("/api/admin/give",{id:id,coins:n});toast("✅ "+id+" 에게 스타더스트 "+n+" 지급했어요")}catch(e){toast("❌ "+(e.message||"지급하지 못했어요"))}
 }
 function setTab(){
-  var h=location.hash.slice(1),tabs=["home","official","games","community","event","mine","shop","battle","admin"],tab=tabs.indexOf(h)>=0?h:"home";
+  var h=location.hash.slice(1),tabs=["home","official","games","community","event","mine","shop","battle","admin"],tab=h!=="mine"&&tabs.indexOf(h)>=0?h:"home"; /* 광산은 홈 안에 있어요 */
   document.body.dataset.tab=tab;
   document.querySelectorAll(".top-links a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+tab)});
   return tab;
 }
-setTab();
+/* #mine으로 오면 홈의 미니게임 자리로 내려가요. 목록이 늦게 뜨면 한 번 더 맞춰요 */
+function toMine(){
+  if(location.hash!=="#mine")return;
+  var stop=false,off=function(){stop=true};["wheel","touchstart","keydown","pointerdown"].forEach(function(e){window.addEventListener(e,off,{once:true,passive:true})});
+  [60,500,1500,3000].forEach(function(t){setTimeout(function(){if(!stop&&location.hash==="#mine"){var y=$("mine").getBoundingClientRect().top-90;if(Math.abs(y)>8)window.scrollBy(0,y)}},t)});
+}
+setTab();toMine();
 window.addEventListener("hashchange",function(){
   var tab=setTab();if(tab==="community")setTimeout(function(){var L=$("chatL");if(L){L.scrollTop=L.scrollHeight}chatRead&&chatRead()},50);
   var h=location.hash;document.title="KS STUDIO · 게임 광장";
   if(!/^#g-/.test(h)){document.body.classList.remove("viewing");window.scrollTo(0,0)}
   else window.scrollTo(0,0);
-  drawHome();
+  drawHome();toMine();
   if(/^#g-/.test(h))openingFor();
 });
 
