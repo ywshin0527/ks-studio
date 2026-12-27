@@ -30,6 +30,8 @@ COLS.forEach((c) => { C[c] = {}; });
 C.vouchers = {}; // 게임에서 쓰는 아이템 코드
 C.chat = {}; // 수다방 채팅 (화면 데이터와 따로 저장해서, 새 글이 올 때마다 전체를 다시 받지 않게 해요)
 let chatSeq = 0; const CHAT_MAX = 200;
+C.plaza = {}; // 이벤트 광장: 이벤트마다 누가 인사했는지
+C.mail = {}; // 친구가 보낸 선물
 let ver = 0;
 const BOOT = crypto.randomBytes(4).toString('hex');
 
@@ -305,7 +307,70 @@ async function removeAccount(id) {
   for (const k of Object.keys(C.likes)) if (C.likes[k].u === id) await del('likes', k);
   for (const k of Object.keys(C.buys)) if (C.buys[k].u === id) await del('buys', k);
   for (const k of Object.keys(C.games)) if (C.games[k].owner === id) await removeGameData(k);
+  for (const k of Object.keys(C.mail)) if (C.mail[k].to === id || C.mail[k].u === id) { delete C.mail[k]; await store.del('mail', k); }
+  for (const k of Object.keys(C.plaza)) if (C.plaza[k].by[id]) { delete C.plaza[k].by[id]; await savePlaza(k); }
   await del('wallets', id); await del('accounts', id);
+}
+
+/* ───── 이벤트 광장 (본부 1층) ───── */
+const KT = (y, m, d) => Date.UTC(y, m - 1, d) - 9 * 36e5; // 한국 시간 0시
+const EVENTS = [
+  { id: 'newyear27', name: '2027 새해 잔치', start: KT(2027, 1, 1), end: KT(2027, 2, 1), gift: { n: '세뱃돈', coins: 2027 },
+    goals: [{ n: 10, coins: 100 }, { n: 30, coins: 300 }, { n: 60, coins: 500 }, { n: 100, coins: 1000 }],
+    says: ['새해 복 많이 받으세요!', '올해도 같이 놀아요!', '건강하고 행복하세요!', '떡국 맛있게 먹어요!', '소원 다 이루어져라!', '메에~ 양의 해 만세!'] },
+];
+const SAYS = ['안녕하세요!', '오늘도 신나게 놀아요!', '만나서 반가워요!', '같이 게임할래요?', '좋은 하루 보내요!', '메에~'];
+const STAMP = [20, 20, 30, 30, 40, 40, 300]; // 출석 도장 7칸
+const LETTERS = ['항상 고마워!', '같이 놀아서 재밌었어!', '올해도 잘 부탁해!', '너 정말 멋져!', '힘내! 응원할게!', '깜짝 선물이야!'];
+const MAIL_COINS = 30, MAIL_BOX = 30, MAIL_KEEP = 30 * 864e5;
+const eventNow = () => EVENTS.find((e) => e.start <= now() && now() < e.end) || null;
+const plazaDoc = (id) => C.plaza[id] || (C.plaza[id] = { n: 0, by: {} });
+const savePlaza = (id) => store.put('plaza', id, C.plaza[id]);
+const myMail = (u) => Object.keys(C.mail).filter((k) => C.mail[k].to === u);
+function plazaView(u) {
+  const e = eventNow(), says = e ? e.says : SAYS, d = C.plaza[e ? e.id : 'daily'] || { n: 0, by: {} }, w = u ? wallet(u) : null, c = (w && w.claims) || {}, st = (w && w.stamp) || { n: 0, d: '' };
+  const people = Object.keys(d.by).filter((id) => C.wallets[id]).sort((a, b) => d.by[b].t - d.by[a].t).slice(0, 14).map((id) => ({ id, n: str(C.wallets[id].name, 16) || id, m: isMascot(C.wallets[id].mascot) ? C.wallets[id].mascot : '', k: d.by[id].k }));
+  return { ok: true, now: now(), ev: e && { id: e.id, name: e.name, end: e.end, gift: e.gift, got: !!c['ev_' + e.id], goals: e.goals.map((g, i) => ({ n: g.n, coins: g.coins, got: !!c['ev_' + e.id + '_' + i] })) },
+    says, n: d.n, people, hi: !!(u && d.by[u] && d.by[u].d === kst()), stamp: { n: st.d === kst() || st.n < STAMP.length ? st.n : 0, today: st.d === kst(), list: STAMP }, letters: LETTERS, mailCoins: MAIL_COINS, sent: !!(w && w.mailDay === kst()),
+    mail: u ? myMail(u).map((k) => ({ id: k, n: C.mail[k].n, k: C.mail[k].k, t: C.mail[k].t })).sort((a, b) => b.t - a.t) : [] };
+}
+async function plazaPost(act, body, u) {
+  const e = eventNow(), w = wallet(u); w.claims = w.claims || {};
+  const pay = async (coins, extra) => { w.coins += coins; await put('wallets', u, w); return Object.assign(plazaView(u), { coins }, extra || {}); };
+  if (act === 'hi') { // 인사: 하루에 한 번, 모두의 인사가 모여요
+    const id = e ? e.id : 'daily', d = plazaDoc(id), k = Math.floor(+body.k); if (!((e ? e.says : SAYS)[k])) throw bad('없는 인사예요');
+    if (d.by[u] && d.by[u].d === kst()) throw bad('오늘은 이미 인사했어요. 내일 또 인사해요!', 409);
+    d.by[u] = { d: kst(), k, t: now() }; d.n++; await savePlaza(id); return plazaView(u);
+  }
+  if (act === 'gift') { // 이벤트 선물: 인사한 사람만, 이벤트마다 한 번
+    if (!e) throw bad('지금은 열린 이벤트가 없어요');
+    if (!(plazaDoc(e.id).by[u])) throw bad('먼저 인사를 해 주세요!');
+    if (w.claims['ev_' + e.id]) throw bad('이미 받았어요', 409);
+    w.claims['ev_' + e.id] = true; return pay(e.gift.coins);
+  }
+  if (act === 'goal') { // 다 같이 모으기 선물
+    if (!e) throw bad('지금은 열린 이벤트가 없어요');
+    const i = Math.floor(+body.i), g = e.goals[i], d = plazaDoc(e.id); if (!g) throw bad('없는 선물이에요');
+    if (d.n < g.n) throw bad('인사가 아직 모자라요'); if (!d.by[u]) throw bad('먼저 인사를 해 주세요!');
+    if (w.claims['ev_' + e.id + '_' + i]) throw bad('이미 받았어요', 409);
+    w.claims['ev_' + e.id + '_' + i] = true; return pay(g.coins);
+  }
+  if (act === 'stamp') { // 출석 도장: 하루 빠져도 사라지지 않아요
+    const s = w.stamp || { n: 0, d: '' }; if (s.d === kst()) throw bad('오늘은 이미 찍었어요. 내일 또 와요!', 409);
+    const n = (s.n >= STAMP.length ? 0 : s.n) + 1; w.stamp = { n, d: kst() }; return pay(STAMP[n - 1], { full: n === STAMP.length });
+  }
+  if (act === 'send') { // 친구에게 선물: 하루 한 번, 편지는 정해진 말만
+    const to = str(body.to, 16).toLowerCase(), k = Math.floor(+body.k); if (!LETTERS[k]) throw bad('편지를 골라 주세요');
+    if (!Object.prototype.hasOwnProperty.call(C.wallets, to)) throw bad('그런 아이디가 없어요', 404); if (to === u) throw bad('나한테는 못 보내요');
+    if (w.mailDay === kst()) throw bad('오늘은 이미 보냈어요. 내일 또 보내요!', 409);
+    if (myMail(to).length >= MAIL_BOX) throw bad('친구 선물함이 꽉 찼어요');
+    w.mailDay = kst(); await put('wallets', u, w); const id = rid(); C.mail[id] = { to, u, n: str(w.name, 16) || u, k, t: now() }; await store.put('mail', id, C.mail[id]); return plazaView(u);
+  }
+  if (act === 'open') {
+    const id = str(body.id, 40), m = Object.prototype.hasOwnProperty.call(C.mail, id) ? C.mail[id] : null; if (!m || m.to !== u) throw bad('없는 선물이에요', 404);
+    delete C.mail[id]; await store.del('mail', id); return pay(MAIL_COINS);
+  }
+  throw bad('없는 주소예요', 404);
 }
 
 /* ───── 요청 처리 ───── */
@@ -386,6 +451,8 @@ async function route(req, method, path, q, body, u, ip) {
     need(); const name = str(body.name, 16); if (!name) throw bad('이름을 적어 주세요');
     const w = wallet(u); w.name = name; await put('wallets', u, w); return ok();
   }
+  if (method === 'GET' && path === '/api/plaza') return plazaView(u);
+  if (method === 'POST' && path.startsWith('/api/plaza/')) { need(); if (!limit(hits, 'plaza|' + u, 30, 60000)) throw bad('조금 천천히 해 주세요', 429); return plazaPost(path.slice(11), body, u); }
   if (method === 'GET' && path === '/api/chat') {
     const after = Math.max(0, Math.floor(+q.get('after') || 0));
     const msgs = Object.keys(C.chat).map((id) => C.chat[id]).filter((m) => m.s > after).sort((a, b) => a.s - b.s).slice(-100);
@@ -588,10 +655,10 @@ async function route(req, method, path, q, body, u, ip) {
     adm(); const g = C.games[str(body.g, 80)]; if (!g) throw bad('없는 게임이에요', 404);
     g.official = !!body.official; if (g.official) g.ownerName = 'KS STUDIO'; await put('games', body.g, g); return ok();
   }
-  if (method === 'GET' && path === '/api/admin/export') { adm(); return { docs: COLS.flatMap((col) => Object.keys(C[col]).map((id) => ({ col, id, data: C[col][id] }))) }; }
+  if (method === 'GET' && path === '/api/admin/export') { adm(); return { docs: COLS.concat('plaza', 'mail').flatMap((col) => Object.keys(C[col]).map((id) => ({ col, id, data: C[col][id] }))) }; }
   if (method === 'POST' && path === '/api/admin/import') { // 백업 파일 불러오기 (같은 id는 덮어써요)
     adm(); if (!isOwner(u)) throw bad('백업 불러오기는 메인 어드민만 할 수 있어요', 403); const docs = Array.isArray(body.docs) ? body.docs : []; let n = 0;
-    for (const d of docs) if (d && COLS.indexOf(d.col) >= 0 && typeof d.id === 'string' && d.data && typeof d.data === 'object') { await put(d.col, d.id, d.data); n++; }
+    for (const d of docs) if (d && COLS.concat('plaza', 'mail').indexOf(d.col) >= 0 && typeof d.id === 'string' && d.data && typeof d.data === 'object') { await put(d.col, d.id, d.data); n++; }
     return ok({ count: n });
   }
   throw bad('없는 주소예요', 404);
@@ -639,6 +706,7 @@ async function boot() {
   /* 새 규칙(신화 돌려보내기, 레벨 25쯤으로)을 접속 안 한 사람에게도 한 번만 적용해요 */
   let fixed = 0; for (const [u, w] of Object.entries(C.wallets)) if (w && w.go && !(w.go.mz && w.go.lz)) try { GO.G(u); await put('wallets', u, w); fixed++; } catch (e) { console.error('새 규칙 적용 실패', e.message); }
   if (fixed) console.log('새 규칙을 ' + fixed + '명에게 적용했어요');
+  for (const k of Object.keys(C.mail)) if (now() - C.mail[k].t > MAIL_KEEP) { delete C.mail[k]; await store.del('mail', k); }
   for (const k of Object.keys(C.chat)) chatSeq = Math.max(chatSeq, C.chat[k].s || 0);
   if (ADMIN_PASSWORD && !C.accounts[ADMIN_ID]) {
     const salt = crypto.randomBytes(8).toString('hex');
@@ -650,4 +718,4 @@ async function boot() {
   console.log('ksstudio server on ' + PORT + ' · store=' + store.kind + ' · docs=' + rows.length);
 }
 if (require.main === module) boot().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { boot, server, C, store, GO };
+module.exports = { boot, server, C, store, GO, EVENTS };

@@ -5,7 +5,7 @@ process.env.STORE = 'memory'; process.env.PORT = '0'; process.env.ADMIN_ID = 'bo
 { const Z = require('./gocore'), mk = Z.create; Z.create = (e) => mk(Object.assign({ xmas: false, morph: 0 }, e)); } // 날짜와 우연에 흔들리지 않게
 process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0'; process.env.BATTLE_DAILY = '2'; process.env.WRITE_LIMIT = '2000'; process.env.GO_LUCK = '1'; process.env.SUB_ADMINS = 'lk_studio'; // 보조 어드민 기능 시험용
 const assert = require('assert');
-const { boot, server, C } = require('./server');
+const { boot, server, C, EVENTS } = require('./server');
 let base, pass = 0;
 async function call(method, path, body, tok) {
   const r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -446,6 +446,21 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     T = Date.UTC(2027, 5, 1); c.L('a').list = []; for (let i = 0; i < 30; i++) { c.L('a').list = []; c.call('a', 'look', { x: 0, z: 90 }).list.forEach((s) => assert.ok(!K.SP[s.s].xm)); } assert.throws(() => c.call('a', 'xmas', { k: 'gift', ...at }), /끝났/);
     /* 200번에 한 번 일어나는 변신: 확률을 1로 두고 확인 */
     const q = mk({ morph: 1, luck: 1 }); W.z = { name: 'z', coins: 0, mascot: 'hexa' }; const s = q.call('z', 'look', { x: 0, z: 90 }).list[0], ty = K.SP[s.s].type; q.call('z', 'wild', { i: s.i }); for (let i = 0; i < 9 && q.G('z').pets.length < 2; i++) q.call('z', 'act', { k: 'link', q: 3 }); const p = q.G('z').pets[1]; assert.ok(p && K.SP[p.s].rar === 4 && K.SP[p.s].type === ty, p && p.s);
+  });
+  await t('이벤트 광장: 인사, 세뱃돈 한 번, 같이 모으기, 출석 도장, 친구 선물', async () => {
+    const P = (x, b2, tok) => call('POST', '/api/plaza/' + x, b2 || {}, tok), E = EVENTS[0], real = [E.start, E.end], coins = (id) => C.wallets[id].coins;
+    const mk = async (id) => (await call('POST', '/api/signup', { id, pw: 'pw1234' })).j.token, x = await mk('plz1'), y = await mk('plz2');
+    assert.strictEqual(new Date(E.start).toISOString(), '2026-12-31T15:00:00.000Z');
+    E.start = Date.now() + 1e6; E.end = E.start + 1; assert.strictEqual((await call('GET', '/api/plaza')).j.ev, null); assert.strictEqual((await P('gift', {}, x)).s, 400);
+    E.start = 0; E.end = Date.now() + 1e9; assert.strictEqual((await P('hi', { k: 0 })).s, 401); assert.strictEqual((await P('gift', {}, x)).s, 400); assert.strictEqual((await P('hi', { k: 99 }, x)).s, 400);
+    assert.strictEqual((await P('hi', { k: 1 }, x)).j.n, 1); assert.strictEqual((await P('hi', { k: 1 }, x)).s, 409);
+    const two = await Promise.all([P('gift', {}, x), P('gift', {}, x)]); assert.deepStrictEqual(two.map((r) => r.s).sort(), [200, 409]); assert.strictEqual(coins('plz1'), 2127);
+    assert.strictEqual((await P('goal', { i: 0 }, x)).s, 400); C.plaza[E.id].n = 10; assert.strictEqual((await P('goal', { i: 0 }, y)).s, 400); assert.strictEqual((await P('goal', { i: 0 }, x)).s, 200); assert.strictEqual((await P('goal', { i: 0 }, x)).s, 409); assert.strictEqual(coins('plz1'), 2227);
+    assert.strictEqual((await P('stamp', {}, x)).j.stamp.n, 1); assert.strictEqual((await P('stamp', {}, x)).s, 409);
+    for (let i = 2; i <= 7; i++) { C.wallets.plz1.stamp.d = 'x'; const j = (await P('stamp', {}, x)).j; assert.strictEqual(j.stamp.n, i); assert.strictEqual(!!j.full, i === 7); } assert.strictEqual(coins('plz1'), 2227 + 480); C.wallets.plz1.stamp.d = 'x'; assert.strictEqual((await P('stamp', {}, x)).j.stamp.n, 1);
+    assert.strictEqual((await P('send', { to: 'plz1', k: 0 }, x)).s, 400); assert.strictEqual((await P('send', { to: 'constructor', k: 0 }, x)).s, 404); assert.strictEqual((await P('send', { to: 'plz2', k: 2 }, x)).s, 200); assert.strictEqual((await P('send', { to: 'plz2', k: 2 }, x)).s, 409);
+    const m = (await call('GET', '/api/plaza', null, y)).j.mail; assert.strictEqual(m.length, 1); assert.strictEqual((await P('open', { id: m[0].id }, x)).s, 404); const op = await Promise.all([P('open', { id: m[0].id }, y), P('open', { id: m[0].id }, y)]); assert.deepStrictEqual(op.map((r) => r.s).sort(), [200, 404]); assert.strictEqual(coins('plz2'), 130);
+    [E.start, E.end] = real;
   });
   await t('내보내기/불러오기, 변경 없으면 same 응답', async () => {
     const ex = await call('GET', '/api/admin/export', null, admin); assert.ok(ex.j.docs.length > 3);
