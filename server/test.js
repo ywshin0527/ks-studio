@@ -502,6 +502,14 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     j = (await P('proj-del', { id: pj }, admin)).j; assert.strictEqual(find(j).proj, ''); assert.ok(j.log.length > 5); assert.ok(!JSON.stringify((await call('GET', '/api/data', null, null)).j).includes('지도 넓히기'));
     await P('member-del', { id: 'wk1' }, admin); await P('member-del', { id: 'wk2' }, admin);
   });
+  await t('업무방 역할: 대장만 나누고, 아이디가 맞으면 초대, 각자에게 보여요', async () => {
+    const mk = async (id, name) => { const k = (await call('POST', '/api/signup', { id, pw: 'pw1234' })).j.token; if (name) await call('POST', '/api/rename', { name }, k); return k; }, a = await mk('role_a'), c = await mk('role_c', '역할이'), P = (x, b, k) => call('POST', '/api/team/' + x, b, k);
+    let q = await P('roles', { text: 'ROLE_A: 로고, 디자인, 로고\n\n역할이：홍보\n없는이: 그림' }, admin); assert.strictEqual(q.s, 200); assert.strictEqual(q.j.done, 1); assert.deepStrictEqual(q.j.miss.map((m) => [m.k, m.ids]), [['역할이', ['role_c']], ['없는이', []]]);
+    const v = (await call('GET', '/api/team', null, a)).j; assert.deepStrictEqual(v.members.find((m) => m.id === 'role_a').role, ['로고', '디자인']); assert.ok(v.log.some((g) => g.to === 'role_a' && g.k === '역할을 정했어요'));
+    assert.strictEqual((await call('GET', '/api/team', null, c)).s, 403); assert.strictEqual((await P('roles', { text: 'role_a: 대장' }, a)).s, 403); assert.strictEqual((await P('roles', { text: '그냥 글' }, admin)).s, 400);
+    q = await P('roles', { text: 'role_c: 홍보' }, admin); assert.strictEqual((await call('GET', '/api/team', null, c)).s, 200); q = await P('roles', { text: '역할이: 테스트' }, admin); assert.deepStrictEqual(q.j.members.find((m) => m.id === 'role_c').role, ['테스트']);
+    await P('roles', { text: 'role_c:' }, admin); q = await P('member-del', { id: 'role_a' }, admin); assert.deepStrictEqual(q.j.members.find((m) => m.id === 'role_c').role, []); assert.ok(!q.j.members.some((m) => m.id === 'role_a')); await P('member-del', { id: 'role_c' }, admin);
+  });
   await t('내보내기/불러오기, 변경 없으면 same 응답', async () => {
     const ex = await call('GET', '/api/admin/export', null, admin); assert.ok(ex.j.docs.length > 3);
     assert.strictEqual((await call('POST', '/api/admin/import', { docs: ex.j.docs }, admin)).j.count, ex.j.docs.length);
