@@ -25,5 +25,7 @@ progress{appearance:none;-webkit-appearance:none;display:block;width:min(320px,1
 .dh select{flex:none;width:auto;min-width:104px}
 @media(max-width:860px){.pj{flex-wrap:wrap}.pj>div{flex:1 1 100%}table{min-width:0}th,td{padding:10px 4px;font-size:13.5px}thead th{font-size:12px}}
 /* 역할 */
-.ro{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.ro li{background:var(--acs);color:#1b46bf;border-radius:8px;padding:4px 10px;font-size:13.5px;font-weight:700;overflow-wrap:anywhere}.my{margin-bottom:26px}.my h2{font-size:17px}.my li{font-size:15.5px;padding:7px 14px}#rM{color:var(--mut);font-size:13.5px;margin:0;overflow-wrap:anywhere}
+.ro{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px}.ro li{background:var(--acs);color:#1b46bf;border-radius:8px;padding:4px 10px;font-size:13.5px;font-weight:700;overflow-wrap:anywhere}.my{margin-bottom:26px}.my h2{font-size:17px;margin-bottom:10px}.my li{font-size:15.5px;padding:7px 14px}#rM{color:var(--mut);font-size:13.5px;margin:0;overflow-wrap:anywhere}
 @media(max-width:860px){.row:has(.ro),.row:has([data-ro]){flex-wrap:wrap}.row:has([data-ro])>div{flex:1 1 100%}}
+#meN small{display:block;font-size:12px;line-height:1.4;font-weight:600;color:#1b46bf}#meN b{display:block}.wt{background:#fff8e8;padding-left:12px;padding-right:12px;border-radius:10px;margin-bottom:8px;border:0}
+@media(max-width:860px){.br,.ft>*{white-space:nowrap}.br,#out{flex:none}.ft{min-width:0;margin-left:12px}#meN{min-width:0;text-align:right}#meN small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
