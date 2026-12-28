@@ -74,3 +74,7 @@ main:has(.ch){padding-bottom:24px}@media(min-width:861px){main:has(.ch) .ch form
 
 /* 비밀 디자인 */
 .pvb{display:grid;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft)}.pvb[hidden]{display:none}.pvb p{color:var(--mut);font-size:13.5px}.pvb fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}.pvb legend{font-weight:700;font-size:14px;margin-bottom:8px}.pvb fieldset label{display:flex;align-items:center;gap:7px}.pvb input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}.as .pr{border-color:var(--ac)}.lk{justify-self:start;background:var(--ink);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-bottom:3px}.as figcaption .sub{margin-top:6px;padding:8px 10px}
+
+/* 투표 기간, 로고 바꾸기 */
+.own{color:var(--mut);font-weight:600;font-size:14px;padding:9px 0}.mk button:disabled{background:var(--soft);color:var(--mut);cursor:default;border-color:var(--line)}
+.tl{margin:12px 0 2px;color:var(--ac)}.lgn{color:var(--ac)!important;font-weight:700}.pvb .ck{display:flex;align-items:center;gap:8px}#ldl{border:0;border-radius:18px;padding:22px;width:min(420px,calc(100vw - 28px));box-shadow:0 18px 60px #17203344}#ldl::backdrop{background:#0f162699}#ldl form{margin:0}#ldl img{max-width:100%;max-height:170px;justify-self:center;object-fit:contain}#ldl p{color:var(--mut);font-size:13.5px;margin-top:-6px}
