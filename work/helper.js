@@ -10,7 +10,7 @@
   function open_() { return D.tasks.filter(function (t) { return t.st < 3; }); }
   function list(A, f) { return A.slice(0, 6).map(function (x) { return '· ' + f(x); }).join('\n') + (A.length > 6 ? '\n그리고 ' + (A.length - 6) + '개 더 있어요.' : ''); }
   function task(t) { return t.text + (t.whoN ? ' (' + t.whoN + ')' : '') + (t.due ? ', ' + md(t.due) + '까지' : ''); }
-  var go = function (h, n) { return [h, n]; };
+  var go = function (h, n) { return [h, n]; }, room = function (p, n) { return [new URL('../' + p + '/', location.href).href, n]; };
   /* 답: 글 또는 [글, 화면들] */
   function person(m) { var A = open_().filter(function (t) { return t.who === m.id; }); return [nm(m) + '이에요.\n' + (m.role.length ? '맡은 역할: ' + m.role.join(', ') + '\n' : '아직 정해진 역할은 없어요.\n') + WS[m.w.st] + (m.w.st !== 'off' && m.w.msg ? ' (' + m.w.msg + ')' : '') + '.\n' + (A.length ? '맡은 일 ' + A.length + '개\n' + list(A, function (t) { return t.text; }) : '지금 맡은 일은 없어요.'), [go('team', '팀원 보기')]]; }
   function find(q) { var B = null, n = 0; D.members.forEach(function (m) { [m.n, m.id].forEach(function (k) { k = k.toLowerCase().replace(/\s/g, ''); if (k.length > n && k.length > 1 && q.indexOf(k) >= 0) { B = m; n = k.length; } }); }); return B; }
@@ -34,14 +34,14 @@
     [/일정|달력|캘린더/, function () { return ['할 일에 날짜를 적으면 일정 달력에 보여요. 날짜가 있는 남은 일은 ' + open_().filter(function (t) { return t.due; }).length + '개예요.', [go('cal', '일정 열기')]]; }],
     [/프로젝트/, function () { return [D.projs.length ? '지금 프로젝트예요.\n' + list(D.projs, function (p) { var A = D.tasks.filter(function (t) { return t.proj === p.id; }); return p.name + ': ' + (A.length ? '일 ' + A.length + '개 중 ' + A.filter(function (t) { return t.st === 3; }).length + '개 완료' : '아직 일이 없어요'); }) : '아직 프로젝트가 없어요. 회장이나 부회장이 만들 수 있어요.', [go('projs', '프로젝트 열기')]]; }],
     [/문서|기획서|회의록/, function () { return ['문서 화면에서 메모, 회의록, 기획서를 같이 쓸 수 있어요. 지금 ' + D.docs.length + '개가 있어요.', [go('docs', '문서 열기')]]; }],
-    [/버그|고장|오류|이상해/, function () { var A = (D.bugs || []).filter(function (b) { return b.st < 2; }); return ['게임하다 이상한 걸 찾으면 버그 신고에 적어요. 고치면 신고한 친구에게 소식이 가요. 지금 고칠 버그는 ' + A.length + '개예요.', [go('bugs', '버그 신고 열기')]]; }],
+    [/버그|고장|오류|이상해/, function () { var A = (D.bugs || []).filter(function (b) { return b.st < 2; }); return ['게임하다 이상한 걸 찾으면 버그 신고함에 적어요. 고치면 신고한 친구에게 소식이 가요. 지금 고칠 버그는 ' + A.length + '개예요.', [room('bug', '버그 신고함 열기')]]; }],
     [/이달|직원|1등|일등/, function () { var b = (D.best || [])[0]; return [(b ? '가장 최근 이달의 직원은 ' + b.n + '이에요. ' : '아직 이달의 직원을 안 뽑았어요. ') + '끝낸 할 일과 버그로 점수가 쌓이고, 마지막에 회장이 뽑아요.', [go('best', '이달의 직원 보기')]]; }],
-    [/디자인|창고|그림/, function () { return ['로고나 캐릭터처럼 디자인한 그림은 자료 창고에 넣어요. 누구나 내려받을 수 있어요.', [go('links', '자료 창고 열기')]]; }],
-    [/누가만들|게임.*(정하|투표)|새게임/, function () { return ['투표 화면에서 만들고 싶은 게임을 올리고 투표해요. 게임이 정해지면 누가 만들지도 투표로 정해요.', [go('votes', '투표 열기')]]; }],
+    [/디자인|창고|그림/, function () { return ['로고나 캐릭터처럼 디자인한 그림은 자료 창고에 넣어요. 팀원 누구나 내려받을 수 있어요.', [room('storage', '자료 창고 열기')]]; }],
+    [/누가만들|게임.*(정하|투표)|새게임/, function () { return ['게임 투표에서 만들고 싶은 게임을 올리고 투표해요. 게임이 정해지면 누가 만들지도 투표로 정해요.', [room('vote', '게임 투표 열기')]]; }],
     [/투표/, function () { return ['투표 화면에서 질문과 고를 것을 적으면 투표가 열려요. 지금 하고 있는 투표는 ' + D.votes.filter(function (v) { return !v.end; }).length + '개예요.', [go('votes', '투표 열기')]]; }],
     [/아이디어/, function () { return ['떠오른 생각은 아이디어 화면에 올려요. 마음에 드는 아이디어는 할 일로 옮길 수 있어요.', [go('ideas', '아이디어 열기')]]; }],
     [/게임.*(올리|올려|올릴|등록)|올(리|려|릴).*게임/, function () { return ['KS STUDIO 첫 화면의 친구들의 게임에서 게임 올리기를 눌러요. 다 올린 다음에는 보고에 게임 링크를 보내 주세요.', [go('reports', '보고하기')]]; }],
-    [/링크|자료|주소/, function () { return ['모두 같이 볼 링크는 자료 창고에, 회장에게 보여 줄 링크는 보고에 넣어요. https:// 로 시작해야 해요.', [go('links', '자료 창고 열기'), go('reports', '보고 열기')]]; }],
+    [/링크|자료|주소/, function () { return ['모두 같이 볼 링크는 자료에, 회장에게 보여 줄 링크는 보고에 넣어요. https:// 로 시작해야 해요.', [go('links', '자료 열기'), go('reports', '보고 열기')]]; }],
     [/통계|얼마나|몇개.*(완료|끝)/, function () { return ['지금까지 끝낸 일은 ' + D.tasks.filter(function (t) { return t.st === 3; }).length + '개, 남은 일은 ' + open_().length + '개예요.', [go('stats', '통계 보기')]]; }],
     [/끝(내|냈|났|나)|완료|다했/, function () { return ['할 일을 눌러서 상태를 완료로 바꾸고 저장해요. 컴퓨터에서는 완료 칸으로 끌어다 놓아도 돼요. 그다음 보고에 보내면 회장이 볼 수 있어요.', [go('tasks', '할 일 열기'), go('reports', '보고하기')]]; }],
     [/대화|채팅|수다/, function () { return ['팀원끼리 이야기하는 곳은 대화예요.', [go('chat', '대화 열기')]]; }],
@@ -87,7 +87,7 @@
     for (var i = 0; i < R.length; i++) if (R[i][0].test(q)) return R[i][1](q);
     return null;
   }
-  function say(t, who, L) { var p = document.createElement('div'); p.className = 'hm ' + who; p.textContent = t; if (L) { var d = document.createElement('div'); d.className = 'hl'; L.forEach(function (l) { var b = document.createElement('button'); b.type = 'button'; b.textContent = l[1]; b.onclick = function () { if (/^https:/.test(l[0])) return void window.open(l[0], '_blank', 'noopener,noreferrer'); shut(); if (l[0] === 'tut') return KST.play(D); location.hash = l[0] === 'ask' ? 'chat' : l[0]; if (l[0] === 'ask') setTimeout(function () { var i = document.querySelector('[data-f=chat] input'); if (i) { i.value = l[2]; i.focus(); } }, 60); }; d.appendChild(b); }); p.appendChild(d); } log.appendChild(p); while (log.children.length > 60) log.firstChild.remove(); log.scrollTop = log.scrollHeight; }
+  function say(t, who, L) { var p = document.createElement('div'); p.className = 'hm ' + who; p.textContent = t; if (L) { var d = document.createElement('div'); d.className = 'hl'; L.forEach(function (l) { var b = document.createElement('button'); b.type = 'button'; b.textContent = l[1]; b.onclick = function () { if (/^https?:/.test(l[0])) return void window.open(l[0], '_blank', 'noopener,noreferrer'); shut(); if (l[0] === 'tut') return KST.play(D); location.hash = l[0] === 'ask' ? 'chat' : l[0]; if (l[0] === 'ask') setTimeout(function () { var i = document.querySelector('[data-f=chat] input'); if (i) { i.value = l[2]; i.focus(); } }, 60); }; d.appendChild(b); }); p.appendChild(d); } log.appendChild(p); while (log.children.length > 60) log.firstChild.remove(); log.scrollTop = log.scrollHeight; }
   function ask(t) { t = t.trim(); if (!t || !D) return; say(t, 'u'); var a = answer(t); if (typeof a === 'string') a = [a]; if (a) say(a[0], 'k', a[1]); else { if (wait) return say('앞의 질문을 먼저 찾고 있어요. 조금만 기다려 주세요.', 'k'); wait = true; say('생각하는 중이에요…', 'k'); var w = log.lastChild, who = D; deep(t).then(function (r) { wait = false; w.remove(); if (D && who.me === D.me) say(r[0], 'k', r[1]); }); } box.classList.remove('hop'); void box.offsetWidth; box.classList.add('hop'); }
   function shut() { box.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
   box = $('<div id="hp" hidden><section role="dialog" aria-label="도우미 콕이"><header>' + ART + '<div><b>콕이</b><small>업무방 도우미</small></div><button type="button" class="hx">닫기</button></header><div class="hg" role="log" aria-live="polite"></div><div class="hq"></div><form><input maxlength="200" placeholder="궁금한 것을 적어요" aria-label="콕이에게 물어보기" autocomplete="off"><button class="pri">묻기</button></form></section><button type="button" class="hb" aria-label="도우미 콕이에게 물어보기" aria-expanded="false">' + ART + '</button></div>');
