@@ -504,6 +504,20 @@ async function firstTasks(rows, roles) {
   }
   await put2('l_first', F); await put2('l_tasks', { t: now() }); console.log('첫 할 일을 넣었어요: ' + rows.length + '개');
 }
+/* 회장이 채팅으로 맡긴 일: [번호, 누구, 역할에 붙일 말, 할 일, 마감일, 메모]. 번호마다 한 번만 넣고, 역할과 할 일과 소식에 같이 올려요 */
+const JOBS = [
+  ['1228a', 'e2bfe2b4bc6dfe21db', '새해 로고 (1월 1일)', '1월 1일 새해 로고 만들어서 회장에게 보내기', '2027-01-01', '1월 1일 0시에 올릴 수 있게 그 전에 보내 주세요. 비밀이면 자료 창고에 비밀로 올려도 돼요.'],
+  ['1228b', 'e2bfe2b4bc6dfe21db', 'GAMEPLAZA 로고 (1월 4일까지)', 'GAMEPLAZA 로고 만들어서 회장에게 보내기', '2027-01-04', '1월 4일(1·4 후퇴날)까지예요.'],
+];
+async function addJobs(rows, roles) {
+  if (!C.team.l_first || Object.keys(C.accounts).length < 2) return; const J = C.team.l_jobs || { done: [] }, byId = {}, boss = [...ADMINS][0] || '', put2 = (k, d) => { C.team[k] = d; return store.put('team', k, d); }; if (rows.every((q) => J.done.includes(q[0]))) return; for (const id of Object.keys(C.accounts)) byId[roleKey(id)] = id;
+  for (const [no, k, role, text, due, memo] of rows) {
+    if (J.done.includes(no)) continue; const row = roles.find((q) => q[0] === k), like = row ? teamList('r_').filter((q) => isTeam(q.id) && row[1].every((z) => q.list.includes(z)) && !roles.some((y) => y[0] === roleKey(q.id))) : [], who = byId[k] && isTeam(byId[k]) ? byId[k] : like.length === 1 ? like[0].id : '', id = rid();
+    await put2('t_' + id, { id, text, who, st: 0, due, memo, by: boss, t: now(), pri: 1, proj: '', subs: [] });
+    if (who) { const r = C.team['r_' + who] || { id: who, list: [] }; if (!r.list.includes(role)) await put2('r_' + who, Object.assign({}, r, { list: r.list.concat(role) })); }
+    await put2('l_log', { list: ((C.team.l_log || {}).list || []).slice(1 - LOG_MAX).concat({ t: now(), by: boss, k: '일을 추가했어요', x: text.slice(0, 60), to: who }) }); J.done.push(no); await put2('l_jobs', J); console.log('맡긴 일을 넣었어요: ' + no + (who ? '' : ' (맡을 사람을 못 찾았어요)'));
+  }
+}
 /* 콕이의 AI: Render 환경 변수 AI_ACCOUNT, AI_KEY(Cloudflare Workers AI)를 넣으면 켜져요. 열쇠는 서버에만 있고, 팀 자료나 아이디는 AI로 보내지 않아요 */
 const AI = { acc: process.env.AI_ACCOUNT || '', key: process.env.AI_KEY || '', base: process.env.AI_BASE || 'https://api.cloudflare.com/client/v4/accounts/', models: (process.env.AI_MODEL || '@cf/google/gemma-3-12b-it,@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/meta/llama-3.1-8b-instruct-fast').split(',').map((s) => s.trim()).filter(Boolean), day: '', n: 0, max: +process.env.AI_DAY_MAX || 300 };
 const aiOn = () => !!(AI.key && /^[a-f0-9]{32}$/i.test(AI.acc));
@@ -1039,9 +1053,9 @@ async function boot() {
     await put('wallets', ADMIN_ID, newWallet(ADMIN_ID));
     console.log('어드민 계정을 만들었어요: ' + ADMIN_ID);
   } else if (!C.accounts[ADMIN_ID]) console.warn('[warn] ADMIN_PASSWORD 가 없어서 어드민 계정이 아직 없어요.');
-  await firstRoles(FIRST_ROLES).then(() => firstTitles(FIRST_TITLES, FIRST_ROLES)).then(() => firstTasks(FIRST_TASKS, FIRST_ROLES)).catch((e) => console.error('첫 역할 넣기 실패', e.message));
+  await firstRoles(FIRST_ROLES).then(() => firstTitles(FIRST_TITLES, FIRST_ROLES)).then(() => firstTasks(FIRST_TASKS, FIRST_ROLES)).then(() => addJobs(JOBS, FIRST_ROLES)).catch((e) => console.error('첫 역할 넣기 실패', e.message));
   await new Promise((r) => server.listen(PORT, r));
   console.log('ksstudio server on ' + PORT + ' · store=' + store.kind + ' · docs=' + rows.length);
 }
 if (require.main === module) boot().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { boot, server, C, store, GO, firstRoles, firstTitles, firstTasks, AI, roleKey, EVENTS, CALS };
+module.exports = { boot, server, C, store, GO, firstRoles, firstTitles, firstTasks, addJobs, AI, roleKey, EVENTS, CALS };
