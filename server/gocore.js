@@ -81,8 +81,9 @@ const ORBV = [6, 10, 15, 21, 30], OKEYS = Object.keys(ORBS);
 const orbText = (o) => (o.k === 'xp' ? '경험치 +' + ORBV[o.r] * 2 : { atk: '공격', def: '방어', hp: '체력', spd: '속도' }[o.k] ? { atk: '공격', def: '방어', hp: '체력', spd: '속도' }[o.k] + ' +' + ORBV[o.r] : '이 속성 기술 +' + ORBV[o.r]) + '%';
 /* ───── 지도 (m). 가운데 광장, 둘레에 다섯 지역, 그리고 비밀 ───── */
 const R0 = 52, R1 = 1000, SX = 3000;
+const hidOf = (x, z) => (x > 1500 && x < 5000 && z > 1200 ? (z < 2350 ? 'deep' : z < 3450 ? 'sky' : 'flip') : '');
 function zoneAt(x, z) {
-  if (x > 1500) return 'secret'; const r = Math.hypot(x, z); if (r < R0) return 'plaza';
+  if (x > 1500) return hidOf(x, z) || 'secret'; const r = Math.hypot(x, z); if (r < R0) return 'plaza';
   let a = Math.atan2(z, x) + .13 * Math.sin(r * .021) + .06 * Math.sin(r * .057 + 1); a = (a / (Math.PI * 2) + 2.1) % 1; return TYPES[Math.floor(a * 5)];
 }
 const pol = (k, r, da) => { const a = (k + .5) * Math.PI * 2 / 5 - .2 * Math.PI + (da || 0); return { x: Math.round(Math.cos(a) * r), z: Math.round(Math.sin(a) * r) }; };
@@ -146,6 +147,29 @@ const BADGES = {
   love: ['단짝', '💞', '친밀도 하트 5개', (m) => m.pets.some((p) => p.f >= 100)], win: ['배틀 챔피언', '🏆', '배틀 50번 이기기', (m) => m.win >= 50], fish: ['낚시왕', '🎣', '30번 낚기', (m) => m.fun.t.fish >= 30], dig: ['보물 사냥꾼', '💰', '보물 30개', (m) => m.fun.t.dig >= 30], race: ['별똥별 발', '💫', '별고리 45초 안에', (m) => m.fun.t.best > 0 && m.fun.t.best <= 45], hero: ['별빛 영웅', '🌟', '큰별 되돌리기', (m) => m.story.end || m.story.ch > 6], end: ['전설의 탐험가', '✨', '2부 끝까지', (m) => m.story.end || m.story.ch > 12],
   town5: ['마을의 벗', '🏘️', '가까운 마을 빛씨 5개', (m) => [0, 1, 2, 3, 4].every((v) => m.bg.includes(v))], town10: ['꽉 찬 여행 등불', '🏮', '빛씨 10개', (m) => m.bg.length >= 10], champ: ['별빛 길잡이', '🏮', '축제에서 하루에게 이기기', (m) => m.top],
 };
+/* ───── 히든맵 셋: 바다 소용돌이, 아주 높은 하늘, 고장 난 신호등 ─────
+   세상 밖 따로 떨어진 자리에 있어요. 자리는 가운데(x, z)에서 잰 거리. 화면(go/hid.js)과 서버가 같이 써요 */
+const HID = {
+  deep: { n: '가라앉은 신전', i: '🔱', x: 3000, z: 1800, t: 'water', gate: { x: 820, z: 860 }, start: [0, 66], chest: [0, -14], it: [[-52, 30], [55, 22], [-60, -34], [50, -46], [6, -62]], w: ['진주', '🦪'] },
+  sky: { n: '구름 위 하늘섬', i: '🌈', x: 3000, z: 2900, t: '', gate: pol(4, 600, .3), start: [0, 22], chest: [0, -12], it: [[64, -30], [50, 48], [-20, 68], [-68, 14], [-40, -56]], w: ['바람 종', '🔔'] },
+  flip: { n: '거꾸로 도시', i: '🙃', x: 3000, z: 4000, t: 'elec', gate: pol(3, 180, .12), start: [0, 62], chest: [17.5, -52.5], it: [[-35, 44], [66, 35], [-64, -6], [35, -20], [-30, -70]], w: ['거꾸로 번호', '🔢'] },
+};
+/* 거꾸로 도시로 가는 신호등: 깜빡이는 횟수(1~4)가 적은 것부터 눌러요 */
+const BELL = 120000, SIG = [[140, .34, 3], [205, -.4, 1], [280, .38, 4], [330, -.42, 2]].map(([r, d, b]) => Object.assign(pol(3, r, d), { b }));
+/* 하늘섬: [x, z, 반지름, 높이], 무지개다리: [어느 섬, 어느 섬] */
+const SKYI = [[0, 0, 32, 40], [64, -30, 15, 45], [50, 48, 14, 37], [-20, 68, 14, 43], [-68, 14, 15, 47], [-40, -56, 17, 52]], SKYB = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [4, 5]];
+const skyR = (i, a) => SKYI[i][2] * (1 + .07 * Math.sin(a * 5 + i * 2) + .05 * Math.sin(a * 3 - i));
+const skyB = SKYB.map(([a, b]) => { const A = SKYI[a], B = SKYI[b], L = Math.hypot(B[0] - A[0], B[1] - A[1]); return { a, b, x: A[0], z: A[1], ux: (B[0] - A[0]) / L, uz: (B[1] - A[1]) / L, s: A[2] * .84, e: L - B[2] * .84, ha: A[3], hb: B[3] }; }), skyArc = (b, k) => b.ha + .3 + (b.hb - b.ha) * k + Math.sin(k * Math.PI) * 3.6;
+/* 땅 높이. 하늘섬 바깥은 허공(-60) */
+function hidH(k, X, Z) {
+  if (k === 'deep') { const r = Math.hypot(X, Z), d = Math.hypot(X, Z + 14); let h = 3.4 + 1.3 * Math.sin(X * .07) * Math.cos(Z * .06) + .45 * Math.sin(X * .19 + Z * .13); if (d < 24) h = Math.max(h, 8.2 - Math.max(0, Math.ceil((d - 15) / 3)) * 1.1); if (r > 74) h += ((r - 74) / 14) ** 2 * 15; return h; }
+  if (k === 'flip') return 5;
+  let h = -60; SKYI.forEach((s, i) => { const dx = X - s[0], dz = Z - s[1], d = Math.hypot(dx, dz), R = skyR(i, Math.atan2(dz, dx)); if (d < R) h = Math.max(h, s[3] + (1 - (d / R) ** 2) * 1.1 + .25 * Math.sin(X * .3) * Math.cos(Z * .27)); });
+  for (const b of skyB) { const t = (X - b.x) * b.ux + (Z - b.z) * b.uz, o = Math.abs((X - b.x) * b.uz - (Z - b.z) * b.ux); if (o < 2.1 && t > b.s && t < b.e) h = Math.max(h, skyArc(b, (t - b.s) / (b.e - b.s))); } return h;
+}
+const hidFloor = (x, z) => { const k = hidOf(x, z), H = HID[k]; return hidH(k, x - H.x, z - H.z); };
+/* 걸어갈 수 있는 자리인지 (히든맵 밖에서는 늘 참) */
+const hidOk = (x, z) => { const k = hidOf(x, z); if (!k) return true; const X = x - HID[k].x, Z = z - HID[k].z; return k === 'deep' ? Math.hypot(X, Z) < 87 : k === 'flip' ? Math.max(Math.abs(X), Math.abs(Z)) < 76 : hidH(k, X, Z) > 0; };
 const HOLE = pol(4, 398, .1), TRADER = { x: -26, z: 12 };
 /* ───── 기술: 케스몬마다 자기만의 필살기와 특기가 있어요 ───── */
 /* 상태: 한 번에 하나만 걸려요. n = 이어지는 턴 */
@@ -400,7 +424,7 @@ const MYW = { fire: '불꽃', water: '파도', grass: '숲', elec: '번개', sta
 const MYV = { slam: '내려치기', beam: '꿰뚫는 빛줄기', rain: '소나기', rush: '돌진', fan: '부채 바람', waves: '세 겹 해일', ring: '고리', cross: '열십자 베기', chase: '끈질긴 추적', wall: '성벽', spiral: '소용돌이', meteor: '유성', check: '바둑판', clones: '세 분신', sweep: '휩쓸기', dark: '어둠의 장막', shield: '보호막' };
 /* 신화는 13가지, 전설은 8가지 */
 const mythMv = (s) => { const ks = Object.keys(MYV).slice(1), R = SP[s].rar, i = Object.keys(SP).filter((x) => SP[x].rar === R).indexOf(s); return ['slam', ...Array.from({ length: R === 5 ? 11 : 6 }, (_, j) => ks[(i * 5 + j * 3) % 16])].map((k) => ({ k, n: MYW[SP[s].type] + ' ' + MYV[k] })).concat({ k: 'ult', n: SK[s].n }); };
-const VER = 26; // go/index.html 의 gocore.js?v= 숫자와 같아야 해요. 서버가 더 새것이면 화면이 스스로 새로고침해요
+const VER = 27; // go/index.html 의 gocore.js?v= 숫자와 같아야 해요. 서버가 더 새것이면 화면이 스스로 새로고침해요
 const CAVEN = 10; // 동굴에 함께 들어갈 수 있는 사람 수
 const legendsOf = (t) => Object.keys(SP).filter((s) => SP[s].type === t && SP[s].rar === 4 && !SP[s].xm);
 /* ───── 우리 집 ───── */
@@ -471,7 +495,7 @@ function create(env) {
     g.pets.forEach((p) => { if (p.e === undefined) { const e = SP[p.s].evo; p.e = e === 2 ? (p.lv >= 32 ? 2 : p.lv >= 15 ? 1 : 0) : e === 1 && p.lv >= 20 ? 1 : 0; } if (p.f === undefined) p.f = 0; if (p.lv > LV) p.lv = LV; if (p.lv >= LV) p.xp = 0; });
     g.fun = g.fun || { d: 0, t: { fish: 0, dig: 0, shoot: 0, best: 0 }, sn: 0, sd: 0 }; if (g.fun.d !== day()) Object.assign(g.fun, { d: day(), c: {}, got: [], dug: [], isl: [], fish: 0, shoot: 0, race: 0 });
     g.buf = g.buf || {}; g.co = g.co || {}; g.bg = g.bg || {}; g.tv = g.tv || {}; g.sk = g.sk || {}; g.med = g.med || {}; g.csd = g.csd || {}; { const q = g.xm = g.xm || { c: 0, hat: 0, days: 0, gd: 0, d: 0, got: [], bell: 0 }; if (q.d !== day()) { q.d = day(); q.got = []; } } if (g.cs && g.cs.d !== day()) g.cs = null;
-    g.cv = g.cv || {}; g.cvd = g.cvd || {}; g.myd = g.myd || {}; g.co = { fire: 1, water: 1, grass: 1, elec: 1, star: 1 }; /* 동굴은 처음부터 모두 열려 있어요 */ g.home = g.home || { it: [], own: { mat: 1, flower: 2, fire: 1 }, d: 0, pat: {} };
+    g.hid = g.hid || { f: {}, sq: 0, open: 0, c: {}, d: 0, got: {} }; if (g.hid.d !== day()) { g.hid.d = day(); g.hid.got = {}; } g.cv = g.cv || {}; g.cvd = g.cvd || {}; g.myd = g.myd || {}; g.co = { fire: 1, water: 1, grass: 1, elec: 1, star: 1 }; /* 동굴은 처음부터 모두 열려 있어요 */ g.home = g.home || { it: [], own: { mat: 1, flower: 2, fire: 1 }, d: 0, pat: {} };
     /* 레벨 다시 맞추기 (한 번만): 레벨이 높은 케스몬은 25쯤(20~30, 저마다 달라요)이 돼요. 예전 레벨은 lvbak에 남겨요 */
     if (!g.lz) { g.lz = 1; if (g.st.ch > 0 || g.n) w.lifted = 1; const hi = g.pets.filter((p) => SP[p.s] && SP[p.s].rar < 5).map((p) => [p, int(RLV - 5, RLV + 5)]).filter((x) => x[0].lv > x[1]); if (hi.length) { g.lvbak = Object.fromEntries(hi.map(([p]) => [p.i, p.lv])); hi.forEach(([p, n]) => { p.lv = n; p.xp = 0; p.e = Math.min(p.e || 0, stageOf(p.s, n)); }); g.lgone = hi.length; } }
     /* 신화가 새 규칙(친구와 함께 레이드)으로 바뀌면서, 예전에 데려온 신화는 모두 동굴로 돌아갔어요. 되돌릴 수 있게 mybak에 남겨요 */
@@ -500,7 +524,7 @@ function create(env) {
   const count = (g, ...keys) => { for (const [k, n] of today3(g.fun.d)) if (keys.includes(k)) g.fun.c[k] = Math.min(n, (g.fun.c[k] || 0) + 1); const st = g.st, d = STORY[st.ch]; if (d && st.on) for (const [k, n] of d.m) if (keys.includes(k)) st.c[k] = Math.min(n, (st.c[k] || 0) + 1); };
   function me(u) {
     const w = env.wallet(u), g = G(u), l = lvOf(g), t = now(), stops = {}; for (const k of Object.keys(g.stops)) if (g.stops[k] > t) stops[k] = g.stops[k] - t; else delete g.stops[k];
-    return { uid: u, xm: Object.assign({ on: xmasOn() ? 1 : 0, gift: g.xm.gd === day() ? 1 : 0, pos: xmasOn() ? xgifts(day()) : [] }, { c: g.xm.c, hat: g.xm.hat, days: g.xm.days, got: g.xm.got, bell: g.xm.bell }), name: w.name || u, coins: w.coins || 0, mascot: w.mascot || '', bond: w.bond || 0, tl: l[0], txp: l[1], tneed: l[2], pets: g.pets, team: g.team, main: g.main, dex: g.dex, arms: g.arms, arm: g.arm, orbs: g.orbs, en: g.en, stops, title: g.title || '', fun: { m: today3(g.fun.d).map((m, n) => [m[2], m[1], g.fun.c[m[0]] || 0, g.fun.got.includes(n) ? 1 : 0, m[0]]), dug: g.fun.dug, dig: digs(g.fun.d), t: g.fun.t, sn: g.fun.sn, stamp: g.fun.sd === day() ? 1 : 0, shoot: g.fun.shoot, isl: g.fun.isl || [] }, buf: Object.fromEntries(Object.entries(g.buf).filter((b) => b[1] > t).map((b) => [b[0], b[1] - t])), story: storyPub(g), bg: Object.keys(g.bg).map(Number), tv: Object.keys(g.tv).map(Number), sk: g.sk, wl: TOWNS.map((_, v) => (wallOpen(g, v) ? 1 : 0)), top: g.top || 0, med: g.med, cs: g.cs ? { v: g.cs.v, k: g.cs.k, m: g.cs.m, ok: g.cs.ok || 0 } : null, csn: g.csn || 0, em: TOWNS.map((_, v) => v).filter((v) => caseOf(day(), v) >= 0 && g.csd[v] !== day()), secret: g.secret, npc: Object.keys(g.npc).filter((k) => g.npc[k] === day()), win: g.win, look: g.look, cv: g.cv, cvo: TYPES.map((x) => (g.co[x] ? 2 : caveReady(g, x) ? 1 : 0)), mgone: g.mgone || 0, lgone: g.lgone || 0, cdy: g.cdy && g.cdy.d === day() ? g.cdy.n : 0, myd: Object.keys(g.myd).filter((k) => g.myd[k] === day()), cvd: Object.keys(g.cvd).filter((k) => g.cvd[k] === day()), hurt: Object.fromEntries(g.pets.map((p) => [p.i, Math.round(hurtOf(p) * 100)]).filter((x) => x[1] > 0)), home: { in: homeIn(g), it: g.home.it, own: g.home.own, gift: g.home.gift !== day(), pat: g.home.d === day() ? g.home.pat : {}, sk: g.home.sk || [0, 0, 0], nap: g.home.nap === day() ? 1 : 0 } };
+    return { uid: u, xm: Object.assign({ on: xmasOn() ? 1 : 0, gift: g.xm.gd === day() ? 1 : 0, pos: xmasOn() ? xgifts(day()) : [] }, { c: g.xm.c, hat: g.xm.hat, days: g.xm.days, got: g.xm.got, bell: g.xm.bell }), name: w.name || u, coins: w.coins || 0, mascot: w.mascot || '', bond: w.bond || 0, tl: l[0], txp: l[1], tneed: l[2], pets: g.pets, team: g.team, main: g.main, dex: g.dex, arms: g.arms, arm: g.arm, orbs: g.orbs, en: g.en, stops, title: g.title || '', fun: { m: today3(g.fun.d).map((m, n) => [m[2], m[1], g.fun.c[m[0]] || 0, g.fun.got.includes(n) ? 1 : 0, m[0]]), dug: g.fun.dug, dig: digs(g.fun.d), t: g.fun.t, sn: g.fun.sn, stamp: g.fun.sd === day() ? 1 : 0, shoot: g.fun.shoot, isl: g.fun.isl || [] }, buf: Object.fromEntries(Object.entries(g.buf).filter((b) => b[1] > t).map((b) => [b[0], b[1] - t])), story: storyPub(g), bg: Object.keys(g.bg).map(Number), tv: Object.keys(g.tv).map(Number), sk: g.sk, wl: TOWNS.map((_, v) => (wallOpen(g, v) ? 1 : 0)), top: g.top || 0, med: g.med, cs: g.cs ? { v: g.cs.v, k: g.cs.k, m: g.cs.m, ok: g.cs.ok || 0 } : null, csn: g.csn || 0, em: TOWNS.map((_, v) => v).filter((v) => caseOf(day(), v) >= 0 && g.csd[v] !== day()), secret: g.secret, hid: { f: Object.keys(g.hid.f), sq: g.hid.sq, open: g.hid.open, got: g.hid.got, ch: Object.keys(g.hid.c).filter((k) => g.hid.c[k] === day()) }, npc: Object.keys(g.npc).filter((k) => g.npc[k] === day()), win: g.win, look: g.look, cv: g.cv, cvo: TYPES.map((x) => (g.co[x] ? 2 : caveReady(g, x) ? 1 : 0)), mgone: g.mgone || 0, lgone: g.lgone || 0, cdy: g.cdy && g.cdy.d === day() ? g.cdy.n : 0, myd: Object.keys(g.myd).filter((k) => g.myd[k] === day()), cvd: Object.keys(g.cvd).filter((k) => g.cvd[k] === day()), hurt: Object.fromEntries(g.pets.map((p) => [p.i, Math.round(hurtOf(p) * 100)]).filter((x) => x[1] > 0)), home: { in: homeIn(g), it: g.home.it, own: g.home.own, gift: g.home.gift !== day(), pat: g.home.d === day() ? g.home.pat : {}, sk: g.home.sk || [0, 0, 0], nap: g.home.nap === day() ? 1 : 0 } };
   }
   const dex = (g, p) => { const d = g.dex[p.s] || [0, 1, 0]; g.dex[p.s] = [d[0] + 1, Math.max(d[1], p.lv), d[2] || p.sh ? 1 : 0]; return !d[0]; };
   function own(u, i) { const p = G(u).pets.find((q) => q.i === i); if (!p) throw bad('그 친구를 찾지 못했어요', 404); return p; }
@@ -780,16 +804,16 @@ function create(env) {
     /* 둘레의 야생 친구. 희귀할수록 드물어요 */
     look(u, q) {
       const l = L(u), g = G(u), t = now(), z = zoneAt(+q.x || 0, +q.z || 0), ms = env.spawnMs == null ? 7000 : env.spawnMs; if (!l.sy) { l.x = +q.x || 0; l.z = +q.z || 0; }
-      if (z === 'secret' && !g.secret) throw bad('아직 갈 수 없는 곳이에요', 403);
+      const hz = !!HID[z]; if (z === 'secret' && !g.secret || hz && !g.hid.f[z]) throw bad('아직 갈 수 없는 곳이에요', 403);
       l.list = l.list.filter((s) => s.exp > t && Math.hypot(s.x - q.x, s.z - q.z) < 130);
       let add = l.list.length < 9 && t - l.last >= ms ? (l.list.length < 4 ? 4 - l.list.length : 1) : 0; if (add) l.last = t;
-      const tl = lvOf(g)[0]; while (add-- > 0) {
-        const an = rnd() * 6.283, d = 16 + rnd() * 45, x = +q.x + Math.cos(an) * d, y = +q.z + Math.sin(an) * d, sea = z !== 'secret' && seaAt(x, y); if (sea && Math.hypot(x, y) > SEA - 10) continue;
-        const xm = !sea && z !== 'secret' && xmasOn() && rnd() < .42, ids = xm ? XMAS_IDS.filter((id) => SP[id].rar < 4) : sea ? WILD_IDS.filter((id) => SP[id].type === 'water' && (SP[id].ride || SEAK.includes(id))) : WILD_IDS.filter((id) => (z === 'secret' ? SP[id].rar >= 2 : !SECRET.includes(id))), lure = g.buf.lamp > t, wt = ids.map((id) => WEIGHT[SP[id].rar] * (lure ? [.45, 1.2, 2.6, 4, 1, 1][SP[id].rar] : 1) * (z === 'secret' ? (SECRET.includes(id) ? 6 : WEIGHT[SP[id].rar] ? 1 : 0) : xm ? 1 : SP[id].type === z ? 6 : .5) * (sea && SP[id].ride ? 2.5 : 1)); let r = rnd() * wt.reduce((a, b) => a + b, 0), id = ids[0]; for (let i = 0; i < ids.length; i++) { r -= wt[i]; if (r <= 0) { id = ids[i]; break; } }
-        const rr = Math.hypot(q.x, q.z), far = Math.min(1, rr / 430) + Math.max(0, Math.min(1, (rr - 430) / 500)) * 1.2, lv = Math.max(2, Math.min(50, Math.round(int(2, 6) + SP[id].rar * 3 + far * 9 + Math.min(tl, 25) * .7 + (z === 'secret' ? 10 : 0))));
-        if (z !== 'secret' && !sea && Math.hypot(x, y) > R1 - 15) continue; const p = mk(id, lv, { sh: rnd() < (g.buf.shiny > t ? 5 : 1) / 60 ? 1 : 0 }); l.list.push(Object.assign(p, { x: Math.round(x * 10) / 10, z: Math.round(y * 10) / 10, exp: t + 4 * 60000 }));
+      let tryN = 0; const tl = lvOf(g)[0]; while (add-- > 0) {
+        const an = rnd() * 6.283, d = 16 + rnd() * 45, x = +q.x + Math.cos(an) * d, y = +q.z + Math.sin(an) * d, sea = z !== 'secret' && !hz && seaAt(x, y); if (hz && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => hidOf(x + a, y + b) !== z || !hidOk(x + a, y + b))) { if (tryN++ < 40) add++; continue; } if (sea && Math.hypot(x, y) > SEA - 10) continue;
+        const xm = !sea && z !== 'secret' && !hz && xmasOn() && rnd() < .42, ids = xm ? XMAS_IDS.filter((id) => SP[id].rar < 4) : sea ? WILD_IDS.filter((id) => SP[id].type === 'water' && (SP[id].ride || SEAK.includes(id))) : WILD_IDS.filter((id) => (z === 'secret' ? SP[id].rar >= 2 : hz ? SP[id].rar >= 2 && !SECRET.includes(id) : !SECRET.includes(id))), lure = g.buf.lamp > t, wt = ids.map((id) => WEIGHT[SP[id].rar] * (lure ? [.45, 1.2, 2.6, 4, 1, 1][SP[id].rar] : 1) * (z === 'secret' ? (SECRET.includes(id) ? 6 : WEIGHT[SP[id].rar] ? 1 : 0) : hz ? ((z === 'sky' ? SP[id].ride === 'f' : SP[id].type === HID[z].t) ? 7 : .4) : xm ? 1 : SP[id].type === z ? 6 : .5) * (sea && SP[id].ride ? 2.5 : 1)); let r = rnd() * wt.reduce((a, b) => a + b, 0), id = ids[0]; for (let i = 0; i < ids.length; i++) { r -= wt[i]; if (r <= 0) { id = ids[i]; break; } }
+        const rr = hz ? 430 : Math.hypot(q.x, q.z), far = Math.min(1, rr / 430) + Math.max(0, Math.min(1, (rr - 430) / 500)) * 1.2, lv = Math.max(2, Math.min(50, Math.round(int(2, 6) + SP[id].rar * 3 + far * 9 + Math.min(tl, 25) * .7 + (hz ? 6 : z === 'secret' ? 10 : 0))));
+        if (z !== 'secret' && !hz && !sea && Math.hypot(x, y) > R1 - 15) continue; const p = mk(id, lv, { sh: rnd() < (g.buf.shiny > t ? 5 : 1) / 60 ? 1 : 0 }); l.list.push(Object.assign(p, { x: Math.round(x * 10) / 10, z: Math.round(y * 10) / 10, exp: t + 4 * 60000 }));
       }
-      if (l.star && l.star.t < t) l.star = null; if (l.starAt === undefined) l.starAt = t + 50000; if (!l.star && t > l.starAt && g.fun.shoot < 10 && z !== 'secret') { const a = rnd() * 6.283, d = 26 + rnd() * 16, x = +q.x + Math.cos(a) * d, y = +q.z + Math.sin(a) * d; if (Math.hypot(x, y) < R1 - 20) { l.star = { x: Math.round(x), z: Math.round(y), t: t + 80000 }; l.starAt = t + 180000; } }
+      if (l.star && l.star.t < t) l.star = null; if (l.starAt === undefined) l.starAt = t + 50000; if (!l.star && t > l.starAt && g.fun.shoot < 10 && z !== 'secret' && !hz) { const a = rnd() * 6.283, d = 26 + rnd() * 16, x = +q.x + Math.cos(a) * d, y = +q.z + Math.sin(a) * d; if (Math.hypot(x, y) < R1 - 20) { l.star = { x: Math.round(x), z: Math.round(y), t: t + 80000 }; l.starAt = t + 180000; } }
       return { star: l.star ? { x: l.star.x, z: l.star.z } : null, list: l.list.map((s) => ({ i: s.i, s: s.s, lv: s.lv, sz: s.sz, sh: s.sh, x: s.x, z: s.z })), gates: GATES.map((_, i) => ((i === 5 && !g.secret) || ((i === 5 || i === LOBBY) && !legendOn(t)) ? null : bossAt(i))) };
     },
     stop(u, q) {
@@ -915,6 +939,21 @@ function create(env) {
     evo(u, q) { const g = G(u); (Array.isArray(q.i) ? q.i : [q.i]).slice(0, 300).forEach((i) => { const p = g.pets.find((x) => x.i === i); if (p) p.e = stageOf(p.s, p.lv); }); env.save(u, env.wallet(u)); return {}; },
     /* 숨겨진 곳 */
     secret(u, q) { const g = G(u), w = env.wallet(u), ev = []; if (Math.hypot(+q.x - HOLE.x, +q.z - HOLE.z) > 9) throw bad('아무 일도 일어나지 않았어요', 409); const first = !g.secret; let orb = null; if (first) { g.secret = 1; orb = giveOrb(g, 3); gainTr(g, 80, ev); w.coins += 50; env.save(u, w); } return { first, orb, ev, x: SX, z: 40 }; },
+    /* 히든맵: 신호등 누르기(sig), 들어가기(in), 숨은 것 찾기(get), 보물(chest) */
+    hid(u, q) {
+      const k = Object.prototype.hasOwnProperty.call(HID, q.k) ? q.k : '', H = HID[k], g = G(u), w = env.wallet(u), l = L(u), n = Math.floor(+q.n), ev = [], at = (x, z, r) => { if (!(near(u, x, z) < r)) throw bad('조금 더 가까이 가요', 409); }, sv = () => env.save(u, w); if (!H) throw bad('없는 곳이에요', 404);
+      if (q.a === 'sig') { const s = SIG[n]; if (k !== 'flip' || !s) throw bad('없는 신호등이에요', 404); at(s.x, s.z, 14); if (g.hid.open) return { ok: true, n: 4, open: 1 }; const ok = s.b === g.hid.sq + 1; g.hid.sq = ok ? g.hid.sq + 1 : s.b === 1 ? 1 : 0; if (g.hid.sq === SIG.length) g.hid.open = 1; sv(); return { ok, n: g.hid.sq, open: g.hid.open }; }
+      if (q.a === 'in') {
+        at(H.gate.x, H.gate.z, k === 'sky' ? 45 : 26); if (k === 'sky' && !(l.y > 48)) throw bad('더 높이 올라가야 해요', 409); if (k === 'flip' && !g.hid.open) throw bad('아직 닫혀 있어요', 403);
+        const first = !g.hid.f[k]; let orb = null; if (first) { g.hid.f[k] = 1; orb = giveOrb(g, 3, H.t); gainTr(g, 80, ev); w.coins += 50; } l.x = H.x + H.start[0]; l.z = H.z + H.start[1]; l.list = []; sv(); return { first, orb, ev, x: l.x, z: l.z };
+      }
+      if (!g.hid.f[k]) throw bad('아직 갈 수 없는 곳이에요', 403); const got = g.hid.got[k] = g.hid.got[k] || [];
+      if (q.a === 'get') { const p = H.it[n]; if (!p) throw bad('없는 거예요', 404); if (got.includes(n)) throw bad('이미 찾았어요', 409); at(H.x + p[0], H.z + p[1], 9);
+        /* 바람 종은 다섯 개를 시간 안에 모두 울려야 해요 */
+        if (k === 'sky') { if (!l.rg || now() - l.rg.t > BELL + 6000) l.rg = { t: now(), n: [] }; if (!l.rg.n.includes(n)) l.rg.n.push(n); const c = l.rg.n.length; if (c < H.it.length) return { got, ring: c, ev }; l.rg = null; got.push(...H.it.map((_, i) => i)); gainTr(g, 30, ev); sv(); return { got, ring: c, ev }; } if (k === 'flip' && n !== got.length) throw bad((5 - got.length) + '번부터 찾아요. 여기는 거꾸로니까요!', 409); got.push(n); gainTr(g, 6, ev); sv(); return { got, ev }; }
+      if (q.a === 'chest') { if (g.hid.c[k] === day()) throw bad('오늘은 이미 열었어요. 내일 또 와요!', 409); if (got.length < H.it.length) throw bad('아직 다 못 찾았어요', 409); at(H.x + H.chest[0], H.z + H.chest[1], 12); g.hid.c[k] = day(); w.coins += 20; const orb = giveOrb(g, rnd() < .25 ? 3 : 2, H.t); gainTr(g, 40, ev); sv(); return { coins: 20, orb, ev }; }
+      throw bad('모르는 요청이에요');
+    },
     story(u, q) {
       const w = env.wallet(u), g = G(u), st = g.st, d = STORY[st.ch]; if (!d) throw bad('이야기를 모두 끝냈어요', 409); if (+q.ch !== st.ch) throw bad('이미 지나간 이야기예요', 409); const p = storyPub(g);
       if (q.act === 'start') { if (!st.on) { g.st = { ch: st.ch, on: true, c: {}, g: false }; env.save(u, w); } return {}; }
@@ -950,5 +989,5 @@ function create(env) {
   }
   return { call, G, me, live, battles, rooms, codes, L };
 }
-return { TOUGH, WALL, needS, stonesOf, XM, XMAS_IDS, xmDate, xgifts, BLD, SPOT, MED, CASES, caseOf, TOWNS, FOLK, BADGE, RULE, inTown, townAt, roadDa, npcLv, PONDS, RACE, RINGS, digs, DAILY, STAMP, BADGES, LV, SHOP, SP, REPS, WILD_IDS, SECRET, FX, SFX, SK, TRAIT, CAVES, croom, cmaze, ghostAt, mythAt, mythMv, CGUARD, legendsOf, mythsOf, MYTH, LEGD, CAVEN, VER, RLV, CLV, CDAY, candyCost, HOME, FURN, SKIN, FOOD, heartOf, rivalAt, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, swimOf, SEA, ISLES, seaAt, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, ORBSK, orbFit, orbMove, orbSay, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, LOBBY, LEGEND, RAIDT, legendOn, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
+return { HID, BELL, SIG, SKYI, skyB, skyR, skyArc, hidH, hidOf, hidOk, hidFloor, TOUGH, WALL, needS, stonesOf, XM, XMAS_IDS, xmDate, xgifts, BLD, SPOT, MED, CASES, caseOf, TOWNS, FOLK, BADGE, RULE, inTown, townAt, roadDa, npcLv, PONDS, RACE, RINGS, digs, DAILY, STAMP, BADGES, LV, SHOP, SP, REPS, WILD_IDS, SECRET, FX, SFX, SK, TRAIT, CAVES, croom, cmaze, ghostAt, mythAt, mythMv, CGUARD, legendsOf, mythsOf, MYTH, LEGD, CAVEN, VER, RLV, CLV, CDAY, candyCost, HOME, FURN, SKIN, FOOD, heartOf, rivalAt, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, swimOf, SEA, ISLES, seaAt, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, ORBSK, orbFit, orbMove, orbSay, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, LOBBY, LEGEND, RAIDT, legendOn, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
 });

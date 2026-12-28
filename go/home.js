@@ -1,6 +1,6 @@
 /* 우리 집: 하늘에 떠 있는 작은 섬. 친구들이 놀고, 간식을 주고, 마당을 꾸며요. */
 import { T } from './model.js';
-import { room } from './world.js?v=7';
+import { room } from './world.js?v=8';
 import { treeGeo, present } from './xmas.js?v=1';
 import { makeYard, homeHouse, pathX } from './yard.js?v=1';
 import { inside, inItem, WALLS, FLOORS, ROOFS } from './house.js?v=2';
