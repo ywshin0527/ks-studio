@@ -987,7 +987,12 @@ function create(env) {
     if (act === 'sync') { const l = L(u); if (r.battle && r.battle.over && l.bo !== r.battle.id) { l.bo = r.battle.id; r.me = me(u); } else if (r.raid && r.raid.res && l.ro !== r.raid.id) { l.ro = r.raid.id; r.me = me(u); } else if (r.trade && r.trade.st === 'done' && l.to !== r.trade.id) { l.to = r.trade.id; r.me = me(u); } } else r.me = me(u);
     return r;
   }
-  return { call, G, me, live, battles, rooms, codes, L };
+  /* 회장이 주는 신화 선물: 아직 없는 신화 가운데 아무나 하나. 선물 번호마다 한 번만 */
+  function giftMyth(u, no) {
+    const g = G(u); g.gf = g.gf || []; if (g.gf.includes(no)) return null; const all = Object.keys(SP).filter((s) => SP[s].rar === 5), left = all.filter((s) => !g.pets.some((p) => p.s === s)), L2 = left.length ? left : all, p = mk(L2[Math.min(L2.length - 1, Math.floor(rnd() * L2.length))], LV);
+    g.gf.push(no); g.pets.push(p); if (g.team.length < 3) g.team.push(p.i); dex(g, p); return p;
+  }
+  return { call, G, me, live, battles, rooms, codes, L, giftMyth };
 }
 return { HID, BELL, SIG, SKYI, skyB, skyR, skyArc, hidH, hidOf, hidOk, hidFloor, TOUGH, WALL, needS, stonesOf, XM, XMAS_IDS, xmDate, xgifts, BLD, SPOT, MED, CASES, caseOf, TOWNS, FOLK, BADGE, RULE, inTown, townAt, roadDa, npcLv, PONDS, RACE, RINGS, digs, DAILY, STAMP, BADGES, LV, SHOP, SP, REPS, WILD_IDS, SECRET, FX, SFX, SK, TRAIT, CAVES, croom, cmaze, ghostAt, mythAt, mythMv, CGUARD, legendsOf, mythsOf, MYTH, LEGD, CAVEN, VER, RLV, CLV, CDAY, candyCost, HOME, FURN, SKIN, FOOD, heartOf, rivalAt, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, swimOf, SEA, ISLES, seaAt, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, ORBSK, orbFit, orbMove, orbSay, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, LOBBY, LEGEND, RAIDT, legendOn, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
 });
