@@ -913,10 +913,10 @@ const server = http.createServer((req, res) => {
   });
 });
 
-/* 회장이 부탁한 신화 선물: [번호, 누구]. 아이디는 알아볼 수 없게 바꿔 적었고, 번호마다 한 번만 줘요 */
-const MYTH_GIFTS = [['g1229', 'd733acb9f08989b2d8']];
+/* 회장이 부탁한 신화 선물: [번호, 누구, 레벨]. 아이디는 알아볼 수 없게 바꿔 적었고, 번호마다 한 번만 줘요 */
+const MYTH_GIFTS = [['g1229', 'd733acb9f08989b2d8', 20]];
 async function mythGifts(rows) {
-  for (const [no, k] of rows) { const u = Object.keys(C.accounts).find((id) => roleKey(id) === k); if (!u) { console.warn('신화 선물 받을 사람을 못 찾았어요: ' + no); continue; } const w = wallet(u), p = GO.giftMyth(u, no); if (!p) continue; await put('wallets', u, w); console.log('신화 선물을 줬어요: ' + no); }
+  for (const [no, k, lv] of rows) { const u = Object.keys(C.accounts).find((id) => roleKey(id) === k); if (!u) { console.warn('신화 선물 받을 사람을 못 찾았어요: ' + no); continue; } const w = wallet(u), p = GO.giftMyth(u, no, lv); if (!p) continue; await put('wallets', u, w); console.log('신화 선물을 줬어요: ' + no); }
 }
 async function boot() {
   const rows = await store.load();
