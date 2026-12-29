@@ -608,7 +608,8 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
   await t('신화 선물은 한 사람에게 한 번만, 아직 없는 신화로', async () => {
     const m = require('./server.js'), K = require('./gocore'), tk = (await call('POST', '/api/signup', { id: 'my_a', pw: 'pw1234' })).j.token; assert.ok(tk); const w = m.C.wallets.my_a; w.mascot = 'bulbul'; const n = m.GO.G('my_a').pets.length, J = [['t1', m.roleKey('my_a')], ['t1', m.roleKey('my_none')]]; await m.mythGifts(J); await m.mythGifts(J);
     const g = w.go, my = g.pets.filter((p) => K.SP[p.s].rar === 5); assert.strictEqual(g.pets.length, n + 1); assert.strictEqual(my.length, 1); assert.strictEqual(my[0].lv, K.LV); assert.ok(g.dex[my[0].s] && g.team.includes(my[0].i)); assert.strictEqual(m.GO.G('my_a').pets.length, n + 1);
-    for (let i = 0; i < 29; i++) m.GO.giftMyth('my_a', 'r' + i); assert.strictEqual(new Set(g.pets.filter((p) => K.SP[p.s].rar === 5).map((p) => p.s)).size, 30);
+    const s0 = my[0].s, i0 = my[0].i, K20 = [['t1', m.roleKey('my_a'), 20]]; await m.mythGifts(K20); assert.deepStrictEqual([my[0].s, my[0].i, my[0].lv, my[0].xp, g.pets.length], [s0, i0, 20, 0, n + 1]); my[0].lv = 50; await m.mythGifts(K20); assert.strictEqual(my[0].lv, 50, '나중에 키운 레벨은 안 건드려요'); const nw = m.GO.giftMyth('my_a', 'r0', 20); assert.strictEqual(nw.lv, 20); assert.strictEqual(m.GO.giftMyth('my_a', 'r0', 20), null);
+    for (let i = 1; i < 29; i++) m.GO.giftMyth('my_a', 'r' + i); assert.strictEqual(new Set(g.pets.filter((p) => K.SP[p.s].rar === 5).map((p) => p.s)).size, 30);
   });
   await t('첫 화면 문: 팀원인지 아닌지 알려 줘요', async () => {
     const k = (await call('POST', '/api/signup', { id: 'gate_a', pw: 'pw1234' })).j.token, T = async (x) => (await call('GET', '/api/data', null, x)).j.data.me.team; assert.deepStrictEqual([await T(), await T(k), await T(admin)], [false, false, true]);
