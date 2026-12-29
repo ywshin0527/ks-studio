@@ -913,6 +913,11 @@ const server = http.createServer((req, res) => {
   });
 });
 
+/* 회장이 부탁한 신화 선물: [번호, 누구]. 아이디는 알아볼 수 없게 바꿔 적었고, 번호마다 한 번만 줘요 */
+const MYTH_GIFTS = [['g1229', 'd733acb9f08989b2d8']];
+async function mythGifts(rows) {
+  for (const [no, k] of rows) { const u = Object.keys(C.accounts).find((id) => roleKey(id) === k); if (!u) { console.warn('신화 선물 받을 사람을 못 찾았어요: ' + no); continue; } const w = wallet(u), p = GO.giftMyth(u, no); if (!p) continue; await put('wallets', u, w); console.log('신화 선물을 줬어요: ' + no); }
+}
 async function boot() {
   const rows = await store.load();
   rows.forEach((r) => { if (C[r.col]) C[r.col][r.id] = typeof r.data === 'string' ? JSON.parse(r.data) : r.data; });
@@ -926,9 +931,10 @@ async function boot() {
     await put('wallets', ADMIN_ID, newWallet(ADMIN_ID));
     console.log('어드민 계정을 만들었어요: ' + ADMIN_ID);
   } else if (!C.accounts[ADMIN_ID]) console.warn('[warn] ADMIN_PASSWORD 가 없어서 어드민 계정이 아직 없어요.');
+  await mythGifts(MYTH_GIFTS).catch((e) => console.error('신화 선물 실패', e.message));
   await firstRoles(FIRST_ROLES).then(() => firstTitles(FIRST_TITLES, FIRST_ROLES)).then(() => firstTasks(FIRST_TASKS, FIRST_ROLES)).then(() => addJobs(JOBS, FIRST_ROLES)).catch((e) => console.error('첫 역할 넣기 실패', e.message));
   await new Promise((r) => server.listen(PORT, r));
   console.log('ksstudio server on ' + PORT + ' · store=' + store.kind + ' · docs=' + rows.length);
 }
 if (require.main === module) boot().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { boot, server, C, store, GO, firstRoles, firstTitles, firstTasks, addJobs, AI, roleKey };
+module.exports = { boot, server, C, store, GO, firstRoles, firstTitles, firstTasks, addJobs, mythGifts, AI, roleKey };

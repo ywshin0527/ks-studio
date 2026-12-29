@@ -605,6 +605,11 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.deepStrictEqual([of('로고 만들기').length, of('로고 만들기')[0].who, of('로고 만들기')[0].due, of('노래 만들기')[0].who, of('주인 없는 일')[0].who], [1, 'jb_a', '2027-01-04', 'jb_c', '']); assert.deepStrictEqual(v.members.find((q) => q.id === 'jb_a').role, ['그림', '로고 하나']); assert.ok(v.log.some((q) => q.to === 'jb_a' && q.x === '로고 만들기'));
     for (const x of ['로고 만들기', '노래 만들기', '주인 없는 일']) await call('POST', '/api/team/task-del', { id: of(x)[0].id }, admin); for (const id of ['jb_a', 'jb_c']) await call('POST', '/api/team/member-del', { id }, admin); delete G.l_jobs; if (!had) delete G.l_first;
   });
+  await t('신화 선물은 한 사람에게 한 번만, 아직 없는 신화로', async () => {
+    const m = require('./server.js'), K = require('./gocore'), tk = (await call('POST', '/api/signup', { id: 'my_a', pw: 'pw1234' })).j.token; assert.ok(tk); const w = m.C.wallets.my_a; w.mascot = 'bulbul'; const n = m.GO.G('my_a').pets.length, J = [['t1', m.roleKey('my_a')], ['t1', m.roleKey('my_none')]]; await m.mythGifts(J); await m.mythGifts(J);
+    const g = w.go, my = g.pets.filter((p) => K.SP[p.s].rar === 5); assert.strictEqual(g.pets.length, n + 1); assert.strictEqual(my.length, 1); assert.strictEqual(my[0].lv, K.LV); assert.ok(g.dex[my[0].s] && g.team.includes(my[0].i)); assert.strictEqual(m.GO.G('my_a').pets.length, n + 1);
+    for (let i = 0; i < 29; i++) m.GO.giftMyth('my_a', 'r' + i); assert.strictEqual(new Set(g.pets.filter((p) => K.SP[p.s].rar === 5).map((p) => p.s)).size, 30);
+  });
   await t('첫 화면 문: 팀원인지 아닌지 알려 줘요', async () => {
     const k = (await call('POST', '/api/signup', { id: 'gate_a', pw: 'pw1234' })).j.token, T = async (x) => (await call('GET', '/api/data', null, x)).j.data.me.team; assert.deepStrictEqual([await T(), await T(k), await T(admin)], [false, false, true]);
     await call('POST', '/api/team/member-add', { id: 'gate_a' }, admin); assert.strictEqual(await T(k), true); await call('POST', '/api/team/member-del', { id: 'gate_a' }, admin); assert.strictEqual(await T(k), false);
