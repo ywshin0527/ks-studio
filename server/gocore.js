@@ -988,9 +988,13 @@ function create(env) {
     return r;
   }
   /* 회장이 주는 신화 선물: 아직 없는 신화 가운데 아무나 하나. 선물 번호마다 한 번만 */
-  function giftMyth(u, no) {
-    const g = G(u); g.gf = g.gf || []; if (g.gf.includes(no)) return null; const all = Object.keys(SP).filter((s) => SP[s].rar === 5), left = all.filter((s) => !g.pets.some((p) => p.s === s)), L2 = left.length ? left : all, p = mk(L2[Math.min(L2.length - 1, Math.floor(rnd() * L2.length))], LV);
-    g.gf.push(no); g.pets.push(p); if (g.team.length < 3) g.team.push(p.i); dex(g, p); return p;
+  function giftMyth(u, no, lv = LV) {
+    const g = G(u); g.gf = g.gf || [];
+    if (g.gf.includes(no)) { // 먼저 50레벨로 준 선물은 신화는 그대로 두고 레벨만 한 번 맞춰요
+      if (g.gf.includes(no + ':' + lv) || lv >= LV) return null; g.gf.push(no + ':' + lv); const q = g.pets.filter((p) => SP[p.s] && SP[p.s].rar === 5 && p.lv === LV).pop(); if (q) { q.lv = lv; q.xp = 0; q.e = Math.min(q.e || 0, stageOf(q.s, lv)); const d = g.dex[q.s]; if (d && d[0] === 1) d[1] = lv; } return q || { i: '' };
+    }
+    const all = Object.keys(SP).filter((s) => SP[s].rar === 5), left = all.filter((s) => !g.pets.some((p) => p.s === s)), L2 = left.length ? left : all, p = mk(L2[Math.min(L2.length - 1, Math.floor(rnd() * L2.length))], lv);
+    g.gf.push(no, no + ':' + lv); g.pets.push(p); if (g.team.length < 3) g.team.push(p.i); dex(g, p); return p;
   }
   return { call, G, me, live, battles, rooms, codes, L, giftMyth };
 }
