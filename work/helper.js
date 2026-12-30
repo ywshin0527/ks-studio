@@ -34,6 +34,7 @@
     [/일정|달력|캘린더/, function () { return ['할 일에 날짜를 적으면 일정 달력에 보여요. 날짜가 있는 남은 일은 ' + open_().filter(function (t) { return t.due; }).length + '개예요.', [go('cal', '일정 열기')]]; }],
     [/프로젝트/, function () { return [D.projs.length ? '지금 프로젝트예요.\n' + list(D.projs, function (p) { var A = D.tasks.filter(function (t) { return t.proj === p.id; }); return p.name + ': ' + (A.length ? '일 ' + A.length + '개 중 ' + A.filter(function (t) { return t.st === 3; }).length + '개 완료' : '아직 일이 없어요'); }) : '아직 프로젝트가 없어요. 회장이나 부회장이 만들 수 있어요.', [go('projs', '프로젝트 열기')]]; }],
     [/문서|기획서|회의록/, function () { return ['문서 화면에서 메모, 회의록, 기획서를 같이 쓸 수 있어요. 지금 ' + D.docs.length + '개가 있어요.', [go('docs', '문서 열기')]]; }],
+    [/신문/, function () { return ['신문고에서 별빛신문을 읽을 수 있어요. 신문 그대로도 볼 수 있고, 큰 글씨로도 볼 수 있어요.', [room('news', '신문고 열기')]]; }],
     [/버그|고장|오류|이상해/, function () { var A = (D.bugs || []).filter(function (b) { return b.st < 2; }); return ['게임하다 이상한 걸 찾으면 누구나 버그 신고함에 적을 수 있어요. 고치면 신고한 친구에게 소식이 가요. 지금 고칠 버그는 ' + A.length + '개예요.', [room('bug', '버그 신고함 열기')]]; }],
     [/이달|직원|1등|일등/, function () { var b = (D.best || [])[0]; return [(b ? '가장 최근 이달의 직원은 ' + b.n + '이에요. ' : '아직 이달의 직원을 안 뽑았어요. ') + '끝낸 할 일과 버그로 점수가 쌓이고, 마지막에 회장이 뽑아요.', [go('best', '이달의 직원 보기')]]; }],
     [/디자인|창고|그림/, function () { return ['로고나 캐릭터처럼 디자인한 그림은 자료 창고에 넣어요. 팀원 누구나 내려받을 수 있어요.', [room('storage', '자료 창고 열기')]]; }],
