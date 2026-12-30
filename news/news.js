@@ -1,7 +1,8 @@
 /* 신문고: 별빛신문을 읽는 곳. 새 신문은 ISSUES 맨 앞에 한 줄 더하고 news/<호>/ 에 p1.webp…, cover.webp, text.js 를 넣어요 */
 (function () {
   'use strict';
-  var ISSUES = [{ no: 2, name: '별빛신문 2호', date: '2026년 12월 23일', head: '게임이 모이는 별빛 광장, KS STUDIO', toc: ['게임이 모이는 별빛 광장', '공식 게임 열두 개', '광장 둘러보기', 'STARLIGHT GO와 케스몬', '넓어진 지도', '마을 여행', '마을 대장과 빛씨', '별빛 이야기 스무 장', '편의점과 긴급 사건', '다른 사람은 어떻게 보일까', '우리 집, 바다, 아바타', '동굴, 전설, 시작하는 방법'] }];
+  var ISSUES = [{ no: 3, name: '별빛신문 3호', date: '2026년 12월 31일', head: '던지고, 낚고, 도망쳐라! 피싱 시뮬레이터 특집', toc: ['던지고, 낚고, 도망쳐라!', '낚시하는 방법과 물고기 도감', '다섯 섬, 심해 괴물, 시작하는 방법'] },
+    { no: 2, name: '별빛신문 2호', date: '2026년 12월 23일', head: '게임이 모이는 별빛 광장, KS STUDIO', toc: ['게임이 모이는 별빛 광장', '공식 게임 열두 개', '광장 둘러보기', 'STARLIGHT GO와 케스몬', '넓어진 지도', '마을 여행', '마을 대장과 빛씨', '별빛 이야기 스무 장', '편의점과 긴급 사건', '다른 사람은 어떻게 보일까', '우리 집, 바다, 아바타', '동굴, 전설, 시작하는 방법'] }];
   var pg = document.getElementById('pg'), zoom = false, sx = 0, sy = 0, multi = false;
   /* 주소: #2/3 은 2호 3면을 신문 그대로, #2/3/t 는 큰 글씨로 */
   function at() { var m = /^#(\d+)\/(\d+)(\/t)?$/.exec(location.hash), a = m && ISSUES.filter(function (q) { return q.no === +m[1]; })[0]; return a ? { a: a, p: Math.max(1, Math.min(a.toc.length, +m[2])), t: !!m[3] } : null; }
