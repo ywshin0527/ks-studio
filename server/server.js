@@ -1044,6 +1044,11 @@ const MYTH_GIFTS = [['g1229', 'd733acb9f08989b2d8', 20]];
 async function mythGifts(rows) {
   for (const [no, k, lv] of rows) { const u = Object.keys(C.accounts).find((id) => roleKey(id) === k); if (!u) { console.warn('신화 선물 받을 사람을 못 찾았어요: ' + no); continue; } const w = wallet(u), p = GO.giftMyth(u, no, lv); if (!p) continue; await put('wallets', u, w); console.log('신화 선물을 줬어요: ' + no); }
 }
+/* 준 신화를 바꿔 주기: [번호, 받을 사람, 바꿀 신화들, 레벨]. 하늘을 나는 전기 신화 가운데 하나로 한 번만 */
+const MYTH_SWAPS = [['s1231', 'd733acb9f08989b2d8', ['noesinryong', 'cheonduma', 'cheorikjo', 'noeunkyeong'], 20]];
+async function mythSwaps(rows) {
+  for (const [no, k, ids, lv] of rows) { const u = Object.keys(C.accounts).find((id) => roleKey(id) === k); if (!u) { console.warn('신화를 바꿔 줄 사람을 못 찾았어요: ' + no); continue; } const w = wallet(u), p = GO.swapMyth(u, no, ids, lv); if (!p) continue; await put('wallets', u, w); console.log('신화를 바꿔 줬어요: ' + no); }
+}
 async function boot() {
   const rows = await store.load();
   rows.forEach((r) => { if (C[r.col]) C[r.col][r.id] = typeof r.data === 'string' ? JSON.parse(r.data) : r.data; });
@@ -1059,9 +1064,10 @@ async function boot() {
     console.log('어드민 계정을 만들었어요: ' + ADMIN_ID);
   } else if (!C.accounts[ADMIN_ID]) console.warn('[warn] ADMIN_PASSWORD 가 없어서 어드민 계정이 아직 없어요.');
   await mythGifts(MYTH_GIFTS).catch((e) => console.error('신화 선물 실패', e.message));
+  await mythSwaps(MYTH_SWAPS).catch((e) => console.error('신화 바꾸기 실패', e.message));
   await firstRoles(FIRST_ROLES).then(() => firstTitles(FIRST_TITLES, FIRST_ROLES)).then(() => firstTasks(FIRST_TASKS, FIRST_ROLES)).then(() => addJobs(JOBS, FIRST_ROLES)).catch((e) => console.error('첫 역할 넣기 실패', e.message));
   await new Promise((r) => server.listen(PORT, r));
   console.log('ksstudio server on ' + PORT + ' · store=' + store.kind + ' · docs=' + rows.length);
 }
 if (require.main === module) boot().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { boot, server, C, store, GO, firstRoles, firstTitles, firstTasks, addJobs, mythGifts, AI, roleKey, EVENTS, CALS };
+module.exports = { boot, server, C, store, GO, firstRoles, firstTitles, firstTasks, addJobs, mythGifts, mythSwaps, AI, roleKey, EVENTS, CALS };

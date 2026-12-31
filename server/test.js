@@ -640,6 +640,14 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     const s0 = my[0].s, i0 = my[0].i, K20 = [['t1', m.roleKey('my_a'), 20]]; await m.mythGifts(K20); assert.deepStrictEqual([my[0].s, my[0].i, my[0].lv, my[0].xp, g.pets.length], [s0, i0, 20, 0, n + 1]); my[0].lv = 50; await m.mythGifts(K20); assert.strictEqual(my[0].lv, 50, '나중에 키운 레벨은 안 건드려요'); const nw = m.GO.giftMyth('my_a', 'r0', 20); assert.strictEqual(nw.lv, 20); assert.strictEqual(m.GO.giftMyth('my_a', 'r0', 20), null);
     for (let i = 1; i < 29; i++) m.GO.giftMyth('my_a', 'r' + i); assert.strictEqual(new Set(g.pets.filter((p) => K.SP[p.s].rar === 5).map((p) => p.s)).size, 30);
   });
+  await t('준 신화 바꾸기: 하늘을 나는 전기 신화로 한 번만, 레벨과 자리는 그대로', async () => {
+    const m = require('./server.js'), K = require('./gocore'), F = ['noesinryong', 'cheonduma', 'cheorikjo', 'noeunkyeong']; F.forEach((s) => assert.deepStrictEqual([K.SP[s].type, K.SP[s].rar, K.SP[s].ride], ['elec', 5, 'f']));
+    const mk = async (id) => { assert.ok((await call('POST', '/api/signup', { id, pw: 'pw1234' })).j.token); m.C.wallets[id].mascot = 'bulbul'; return m.GO.G(id); }, R = (id, no) => [[no, m.roleKey(id), F, 20]];
+    const g = await mk('sw_a'); m.GO.giftMyth('sw_a', 'z1', 20); const q = g.pets.find((p) => K.SP[p.s].rar === 5); delete g.dex[q.s]; q.s = 'daejiung'; q.lv = 23; g.dex.daejiung = [1, 23, 0]; g.pets.push(Object.assign({}, q, { i: 'raid', s: 'haeilsang', lv: 50 })); const n = g.pets.length, i = q.i, tm = g.team.slice();
+    await m.mythSwaps(R('sw_a', 'w1')); assert.ok(F.includes(q.s)); assert.deepStrictEqual([q.i, q.lv, g.pets.length, g.team, g.dex.daejiung, g.pets.find((p) => p.i === 'raid').s], [i, 23, n, tm, undefined, 'haeilsang']); assert.ok(g.dex[q.s] && K.rideOf(q) === 'f');
+    const s = q.s; q.s = 'daejiung'; await m.mythSwaps(R('sw_a', 'w1')); assert.strictEqual(q.s, 'daejiung', '두 번은 안 바꿔요'); q.s = s;
+    const h = await mk('sw_b'), c = h.pets.length; await m.mythSwaps(R('sw_b', 'w1')); const p = h.pets[h.pets.length - 1]; assert.deepStrictEqual([h.pets.length, F.includes(p.s), p.lv], [c + 1, true, 20]);
+  });
   await t('첫 화면 문: 팀원인지 아닌지 알려 줘요', async () => {
     const k = (await call('POST', '/api/signup', { id: 'gate_a', pw: 'pw1234' })).j.token, T = async (x) => (await call('GET', '/api/data', null, x)).j.data.me.team; assert.deepStrictEqual([await T(), await T(k), await T(admin)], [false, false, true]);
     await call('POST', '/api/team/member-add', { id: 'gate_a' }, admin); assert.strictEqual(await T(k), true); await call('POST', '/api/team/member-del', { id: 'gate_a' }, admin); assert.strictEqual(await T(k), false);
