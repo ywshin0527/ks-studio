@@ -30,7 +30,9 @@ COLS.forEach((c) => { C[c] = {}; });
 C.vouchers = {}; // 게임에서 쓰는 아이템 코드
 C.chat = {}; // 수다방 채팅 (화면 데이터와 따로 저장해서, 새 글이 올 때마다 전체를 다시 받지 않게 해요)
 let chatSeq = 0; const CHAT_MAX = 200;
-C.team = {}; // 업무방: m_ 팀원, t_ 할 일, i_ 아이디어, c_ 대화, n_ 공지, p_ 프로젝트, d_ 문서, v_ 투표, k_ 링크 자료, g_ 새 게임 정하기, b_ 버그, a_ 디자인, o_ 이달의 직원, y_ 사진, w_ 근무 상태, l_log 활동 기록
+C.plaza = {}; // 이벤트 광장: 이벤트마다 누가 인사했는지
+C.mail = {}; // 친구가 보낸 선물
+C.team = {}; // 2층 업무방: m_ 팀원, t_ 할 일, i_ 아이디어, c_ 팀 수다, e_ 직접 연 이벤트, n_ 공지, p_ 프로젝트, d_ 문서, v_ 투표, k_ 링크 자료, g_ 새 게임 정하기, b_ 버그, a_ 디자인, o_ 이달의 직원, y_ 사진, w_ 근무 상태, l_log 활동 기록
 let ver = 0;
 const BOOT = crypto.randomBytes(4).toString('hex');
 
@@ -247,13 +249,13 @@ async function createDoc(u, col, id, d) {
   }
   if (col === 'posts') {
     const title = str(d.title, 60); if (!title) throw bad('제목을 적어 주세요');
-    return put('posts', id, { title, body: str(d.body, 2000), author: u, authorName: wallet(u).name, notice: !!(admin && d.notice), created: now() });
+    return put('posts', id, { title, body: str(d.body, 2000), author: u, authorName: wallet(u).name, bd: wearOf(wallet(u)).bd, notice: !!(admin && d.notice), created: now() });
   }
   if (col === 'comments') {
     if (!C.posts[d.p] && !isBuiltinPost(d.p)) throw bad('없는 글이에요');
     const memo = d.p === 'xmas-gift', text = str(d.text, memo ? 60 : 200).trim(); if (!text) throw bad('내용이 없어요');
     if (memo && Object.values(C.comments).filter((c) => c.p === 'xmas-gift' && c.u === u).length >= 3) throw bad('메모는 한 사람당 3장까지 붙일 수 있어요', 409);
-    return put('comments', id, { p: String(d.p), u, name: wallet(u).name, text, created: now() });
+    return put('comments', id, { p: String(d.p), u, name: wallet(u).name, bd: wearOf(wallet(u)).bd, text, created: now() });
   }
   if (col === 'mines') {
     if (!admin) throw bad('어드민만 할 수 있어요', 403);
@@ -313,13 +315,115 @@ async function removeAccount(id) {
   for (const k of Object.keys(C.buys)) if (C.buys[k].u === id) await del('buys', k);
   for (const k of Object.keys(C.games)) if (C.games[k].owner === id) await removeGameData(k);
   await forgetTeam(id);
+  for (const k of Object.keys(C.mail)) if (C.mail[k].to === id || C.mail[k].u === id) { delete C.mail[k]; await store.del('mail', k); }
+  for (const k of Object.keys(C.plaza)) if (C.plaza[k].by[id]) { delete C.plaza[k].by[id]; await savePlaza(k); }
   await del('wallets', id); await del('accounts', id);
 }
 
-/* ───── 업무방: 어드민과 대장이 초대한 팀원만 ───── */
+/* ───── 이벤트 광장 (본부 1층) ───── */
+const KT = (y, m, d) => Date.UTC(y, m - 1, d) - 9 * 36e5; // 한국 시간 0시
+const EVENTS = [
+  { id: 'newyear27', name: '2027 새해 잔치', start: KT(2027, 1, 1), end: KT(2027, 2, 1), gift: { n: '세뱃돈', coins: 2027 },
+    goals: [{ n: 10, coins: 100 }, { n: 30, coins: 300 }, { n: 60, coins: 500 }, { n: 100, coins: 1000 }],
+    says: ['새해 복 많이 받으세요!', '올해도 같이 놀아요!', '건강하고 행복하세요!', '떡국 맛있게 먹어요!', '소원 다 이루어져라!', '양의 해 만세!'] },
+];
+const SAYS = ['안녕하세요!', '오늘도 신나게 놀아요!', '만나서 반가워요!', '같이 게임할래요?', '좋은 하루 보내요!', '오늘도 화이팅!'];
+const STAMP = [20, 20, 30, 30, 40, 40, 300]; // 출석 도장 7칸
+const LETTERS = ['항상 고마워!', '같이 놀아서 재밌었어!', '올해도 잘 부탁해!', '너 정말 멋져!', '힘내! 응원할게!', '깜짝 선물이야!'];
+const MAIL_COINS = 30, MAIL_BOX = 30, MAIL_KEEP = 30 * 864e5;
+/* ───── 선물 달력: 하루에 문 하나씩. 놓친 문도 달력이 닫히기 전까지 열 수 있어요. 문마다 선물 서너 개 중 하나를 골라요 ───── */
+const CALS = [
+  { id: 'c_ny27', name: '새해 선물 달력', theme: 'newyear', start: KT(2027, 1, 1), n: 12, end: KT(2027, 2, 1), deco: ['b_bok', 'b_sheep', 'u_sun', 'b_sunrise', 'b_kite'] },
+  { id: 'c_seol27', name: '설날 선물 달력', theme: 'newyear', start: KT(2027, 2, 3), n: 5, end: KT(2027, 2, 14), deco: ['b_soup', 'b_kite', 'u_gold'] },
+  { id: 'c_kid27', name: '어린이날 선물 달력', theme: 'spring', start: KT(2027, 5, 1), n: 5, end: KT(2027, 5, 12), deco: ['b_balloon', 'b_candy', 'u_candy'] },
+  { id: 'c_moon27', name: '추석 선물 달력', theme: 'halloween', start: KT(2027, 9, 11), n: 5, end: KT(2027, 9, 22), deco: ['b_moon', 'b_rabbit', 'u_night'] },
+  { id: 'c_hw27', name: '핼러윈 선물 달력', theme: 'halloween', start: KT(2027, 10, 25), n: 7, end: KT(2027, 11, 7), deco: ['b_pumpkin', 'b_ghost', 'u_night'] },
+  { id: 'c_xmas27', name: '크리스마스 선물 달력', theme: 'xmas', start: KT(2027, 12, 1), n: 25, end: KT(2028, 1, 1), deco: ['b_tree', 'b_snow', 'u_xmas', 'b_santa', 'b_bell', 'b_star'] },
+];
+const DECO = { b_bok: ['🧧', '복주머니 배지'], b_sheep: ['🐏', '양의 해 배지'], b_sunrise: ['🌅', '해돋이 배지'], b_kite: ['🪁', '연날리기 배지'], b_soup: ['🥣', '떡국 배지'], b_balloon: ['🎈', '풍선 배지'], b_candy: ['🍭', '막대사탕 배지'], b_moon: ['🌕', '보름달 배지'], b_rabbit: ['🐰', '달토끼 배지'], b_pumpkin: ['🎃', '호박 배지'], b_ghost: ['👻', '꼬마 유령 배지'], b_tree: ['🎄', '트리 배지'], b_snow: ['⛄', '눈사람 배지'], b_santa: ['🎅', '산타 배지'], b_bell: ['🔔', '종 배지'], b_star: ['⭐', '별 배지'], b_clover: ['🍀', '네잎클로버 배지'], b_rainbow: ['🌈', '무지개 배지'], b_gem: ['💎', '보석 배지'], b_crown: ['👑', '왕관 배지'],
+  u_sun: ['🌇', '해돋이 말풍선'], u_gold: ['🏆', '황금 말풍선'], u_candy: ['🍬', '솜사탕 말풍선'], u_night: ['🌌', '밤하늘 말풍선'], u_xmas: ['🎁', '크리스마스 말풍선'], u_mint: ['🌿', '민트 말풍선'], u_rain: ['🎨', '무지개 말풍선'] };
+const DECO_ANY = ['b_star', 'u_mint', 'b_clover', 'b_rainbow', 'u_rain', 'b_gem', 'b_crown'], CAL_FURN = ['bench', 'bear', 'sakura', 'aqua', 'tent', 'piano', 'swing', 'bean', 'slide', 'lamp'];
+const calsNow = () => teamList('e_').filter((e) => e.cal).map((e) => ({ id: e.id, name: e.name + ' 선물 달력', theme: e.theme, start: dayStart(e.start), n: e.cal, end: e.end, open: e.start, deco: DECO_ANY })).concat(CALS).filter((c) => (c.open || c.start) <= now() && now() < c.end).slice(0, 2);
+const dayStart = (t) => Math.floor((t + 324e5) / 864e5) * 864e5 - 324e5;
+const wearOf = (w) => { const d = (w && w.deco) || {}, on = d.on || {}; return { bd: on.b && DECO[on.b] ? DECO[on.b][0] : '', bub: on.u && DECO[on.u] ? on.u : '' }; };
+function calOpts(c, i, w) { // [종류, 무엇, 그림, 이름]
+  const last = i === c.n - 1, own = (w.deco && w.deco.own) || [], f = CAL_FURN[(i * 3 + c.n) % CAL_FURN.length], coins = last ? 500 : 50 + (i * 7 % 6) * 10;
+  const O = [['coin', coins, '✦', '스타더스트 ' + coins]];
+  if (last) O.push(['egg', 'egg', '🥚', 'STARLIGHT GO 비밀 알']); else O.push(i % 3 === 1 ? ['furn', f, '🪑', 'STARLIGHT GO 가구: ' + GOC.FURN[f][0]] : ['orb', 'orbbox', '🔮', 'STARLIGHT GO 보주 상자']);
+  const L = c.deco.concat(DECO_ANY), k = Array.from({ length: L.length }, (_, j) => L[(last ? 0 : i) + j < L.length ? (last ? 0 : i) + j : ((last ? 0 : i) + j) % L.length]).find((x) => !own.includes(x)); if (k) O.push(['deco', k, DECO[k][0], '꾸미기: ' + DECO[k][1]]);
+  const it = last ? 'ticket_ltd' : i % 3 === 2 || !k ? 'ticket' : ''; if (it) O.push(['item', it, '🎫', ITEMS[it].game + ' ' + ITEMS[it].n]); return O;
+}
+function calView(u) {
+  const w = u ? wallet(u) : {}; return calsNow().map((c) => { const got = (w.cal && w.cal[c.id]) || {}; return { id: c.id, name: c.name, theme: c.theme, end: c.end, doors: Array.from({ length: c.n }, (_, i) => { const t = c.start + i * 864e5; return got[i] ? { t, got: got[i] } : t > now() ? { t, lock: 1 } : { t, opts: calOpts(c, i, w).map((o) => [o[2], o[3]]) }; }) }; });
+}
+function calPick(b, u, w) {
+  const c = calsNow().find((x) => x.id === str(b.cal, 40)), i = Math.floor(+b.i); if (!c) throw bad('달력이 닫혔어요', 404); if (!(i >= 0 && i < c.n)) throw bad('없는 문이에요'); if (c.start + i * 864e5 > now()) throw bad('아직 열 수 없는 문이에요');
+  const all = w.cal || (w.cal = {}), g = all[c.id] || {}; if (g[i]) throw bad('이미 연 문이에요', 409); const o = calOpts(c, i, w)[Math.floor(+b.c)]; if (!o || (b.n && b.n !== o[3])) throw bad('선물을 다시 골라 주세요'); let name = o[3], e = o[2], pet = '';
+  if (o[0] === 'coin') w.coins += o[1];
+  else if (o[0] === 'deco') { const d = w.deco || (w.deco = { own: [], on: {} }); d.own.push(o[1]); if (!d.on[o[1][0]]) d.on[o[1][0]] = o[1]; }
+  else if (o[0] === 'item') { w.items = w.items || {}; w.items[o[1]] = (w.items[o[1]] || 0) + 1; }
+  else if (o[0] === 'furn') { if (!w.mascot) throw bad('STARLIGHT GO에서 케스몬을 먼저 골라 주세요. 다른 선물도 있어요!', 409); const h = GO.G(u).home; if ((h.own[o[1]] || 0) + h.it.filter((x) => x.k === o[1]).length >= 12) throw bad('이 가구는 벌써 12개나 있어요. 다른 선물을 골라요!', 409); h.own[o[1]] = (h.own[o[1]] || 0) + 1; }
+  else { const cost = GOC.SHOP[o[1]][1]; w.coins += cost; let r; try { r = GO.call(u, 'shop', { id: o[1] }); } catch (x) { w.coins -= cost; throw x; } /* 게임 상점과 똑같이 뽑고 값은 우리가 내요 */ if (r.got && r.got.pet) pet = r.got.pet.s; if (r.got && r.got.orb) name = GOC.ORBS[r.got.orb.k]; }
+  g[i] = pet ? [e, name, pet] : [e, name]; delete all[c.id]; all[c.id] = g; Object.keys(all).slice(0, -4).forEach((k) => { delete all[k]; }); return { won: g[i], kind: o[0] };
+}
 const teamList = (k) => Object.keys(C.team).filter((id) => id.startsWith(k)).map((id) => C.team[id]);
+const eventNow = () => teamList('e_').concat(EVENTS).find((e) => e.start <= now() && now() < e.end) || null; // 직접 연 이벤트가 먼저예요
 const isTeam = (u) => !!u && (isAdmin(u) || Object.prototype.hasOwnProperty.call(C.team, 'm_' + u));
-const TEAM_MAX = { t_: 300, i_: 200, c_: 200, m_: 30, n_: 30, p_: 30, d_: 60, v_: 40, k_: 100, w_: 60, r_: 60, l_: 4, s_: 60, j_: 60, h_: 200, q_: 36, g_: 20, b_: 120, a_: 60, o_: 60, y_: 260 }, WORK = ['work', 'rest', 'off'], LOG_MAX = 120;
+const plazaDoc = (id) => C.plaza[id] || (C.plaza[id] = { n: 0, by: {} });
+const savePlaza = (id) => store.put('plaza', id, C.plaza[id]);
+const myMail = (u) => Object.keys(C.mail).filter((k) => C.mail[k].to === u);
+function plazaView(u) {
+  const e = eventNow(), says = e ? e.says : SAYS, d = C.plaza[e ? e.id : 'daily'] || { n: 0, by: {} }, w = u ? wallet(u) : null, c = (w && w.claims) || {}, st = (w && w.stamp) || { n: 0, d: '' };
+  const people = Object.keys(d.by).filter((id) => C.wallets[id]).sort((a, b) => d.by[b].t - d.by[a].t).slice(0, 14).map((id) => ({ id, n: str(C.wallets[id].name, 16) || id, m: isMascot(C.wallets[id].mascot) ? C.wallets[id].mascot : '', k: d.by[id].k, ...wearOf(C.wallets[id]) }));
+  return { ok: true, cals: calView(u), deco: u ? { own: ((w.deco && w.deco.own) || []).filter((k) => DECO[k]).map((k) => [k, ...DECO[k]]), on: (w.deco && w.deco.on) || {} } : { own: [], on: {} }, now: now(), team: isTeam(u), look: u ? lookOf(u) : null, soon: teamList('e_').filter((x) => x.show && x.start > now()).map((x) => ({ name: x.name, start: x.start })), ev: e && { id: e.id, theme: e.theme || '', name: e.name, end: e.end, gift: e.gift, got: !!c['ev_' + e.id], goals: e.goals.map((g, i) => ({ n: g.n, coins: g.coins, got: !!c['ev_' + e.id + '_' + i] })) },
+    says, n: d.n, people, hi: !!(u && d.by[u] && d.by[u].d === kst()), stamp: { n: st.d === kst() || st.n < STAMP.length ? st.n : 0, today: st.d === kst(), list: STAMP }, letters: LETTERS, mailCoins: MAIL_COINS, sent: !!(w && w.mailDay === kst()),
+    mail: u ? myMail(u).map((k) => ({ id: k, n: C.mail[k].n, k: C.mail[k].k, t: C.mail[k].t })).sort((a, b) => b.t - a.t) : [] };
+}
+async function plazaPost(act, body, u) {
+  const e = eventNow(), w = wallet(u); w.claims = w.claims || {};
+  const pay = async (coins, extra) => { w.coins += coins; await put('wallets', u, w); return Object.assign(plazaView(u), { coins }, extra || {}); };
+  if (act === 'hi') { // 인사: 하루에 한 번, 모두의 인사가 모여요
+    const id = e ? e.id : 'daily', d = plazaDoc(id), k = Math.floor(+body.k); if (!((e ? e.says : SAYS)[k])) throw bad('없는 인사예요');
+    if (d.by[u] && d.by[u].d === kst()) throw bad('오늘은 이미 인사했어요. 내일 또 인사해요!', 409);
+    d.by[u] = { d: kst(), k, t: now() }; d.n++; await savePlaza(id); return plazaView(u);
+  }
+  if (act === 'door') { const x = calPick(body, u, w); await put('wallets', u, w); return Object.assign(plazaView(u), x); }
+  if (act === 'wear') { // 꾸미기 달기, 떼기
+    const k = str(body.k, 20), d = w.deco; if (!d || !d.own.includes(k) || !Object.prototype.hasOwnProperty.call(DECO, k)) throw bad('가진 꾸미기가 아니에요', 404); if (d.on[k[0]] === k) delete d.on[k[0]]; else d.on[k[0]] = k; await put('wallets', u, w); return plazaView(u);
+  }
+  if (act === 'gift') { // 이벤트 선물: 인사한 사람만, 이벤트마다 한 번
+    if (!e) throw bad('지금은 열린 이벤트가 없어요');
+    if (!(plazaDoc(e.id).by[u])) throw bad('먼저 인사를 해 주세요!');
+    if (w.claims['ev_' + e.id]) throw bad('이미 받았어요', 409);
+    w.claims['ev_' + e.id] = true; return pay(e.gift.coins);
+  }
+  if (act === 'goal') { // 다 같이 모으기 선물
+    if (!e) throw bad('지금은 열린 이벤트가 없어요');
+    const i = Math.floor(+body.i), g = e.goals[i], d = plazaDoc(e.id); if (!g) throw bad('없는 선물이에요');
+    if (d.n < g.n) throw bad('인사가 아직 모자라요'); if (!d.by[u]) throw bad('먼저 인사를 해 주세요!');
+    if (w.claims['ev_' + e.id + '_' + i]) throw bad('이미 받았어요', 409);
+    w.claims['ev_' + e.id + '_' + i] = true; return pay(g.coins);
+  }
+  if (act === 'stamp') { // 출석 도장: 하루 빠져도 사라지지 않아요
+    const s = w.stamp || { n: 0, d: '' }; if (s.d === kst()) throw bad('오늘은 이미 찍었어요. 내일 또 와요!', 409);
+    const n = (s.n >= STAMP.length ? 0 : s.n) + 1; w.stamp = { n, d: kst() }; return pay(STAMP[n - 1], { full: n === STAMP.length });
+  }
+  if (act === 'send') { // 친구에게 선물: 하루 한 번, 편지는 정해진 말만
+    const to = str(body.to, 16).toLowerCase(), k = Math.floor(+body.k); if (!LETTERS[k]) throw bad('편지를 골라 주세요');
+    if (!Object.prototype.hasOwnProperty.call(C.wallets, to)) throw bad('그런 아이디가 없어요', 404); if (to === u) throw bad('나한테는 못 보내요');
+    if (w.mailDay === kst()) throw bad('오늘은 이미 보냈어요. 내일 또 보내요!', 409);
+    if (myMail(to).length >= MAIL_BOX) throw bad('친구 선물함이 꽉 찼어요');
+    w.mailDay = kst(); await put('wallets', u, w); const id = rid(); C.mail[id] = { to, u, n: str(w.name, 16) || u, k, t: now() }; await store.put('mail', id, C.mail[id]); return plazaView(u);
+  }
+  if (act === 'open') {
+    const id = str(body.id, 40), m = Object.prototype.hasOwnProperty.call(C.mail, id) ? C.mail[id] : null; if (!m || m.to !== u) throw bad('없는 선물이에요', 404);
+    delete C.mail[id]; await store.del('mail', id); return pay(MAIL_COINS);
+  }
+  throw bad('없는 주소예요', 404);
+}
+
+/* ───── 2층 업무방: 어드민과 대장이 초대한 팀원만 ───── */
+const TEAM_MAX = { t_: 300, i_: 200, c_: 200, m_: 30, e_: 40, n_: 30, p_: 30, d_: 60, v_: 40, k_: 100, w_: 60, r_: 60, l_: 4, s_: 60, j_: 60, h_: 200, q_: 36, g_: 20, b_: 120, a_: 60, o_: 60, y_: 260 }, WORK = ['work', 'rest', 'off'], LOG_MAX = 120, THEMES = ['party', 'newyear', 'spring', 'summer', 'halloween', 'xmas'];
 const line = (v, n) => str(typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ') : '', n);
 const nameOf = (id) => (C.wallets[id] && str(C.wallets[id].name, 16)) || id;
 /* 계정을 지우면 팀 자료에서도 그 사람 흔적을 지워요 */
@@ -352,9 +456,9 @@ function teamView(u) {
     bugs: teamList('b_').map((x) => ({ id: x.id, game: x.game, text: x.text, how: x.how, pri: x.pri, st: x.st, by: x.by, n: who(x.by), t: x.t, who: x.who, whoN: x.who ? who(x.who) : '', doneBy: x.doneBy || '', doneN: who(x.doneBy), doneT: x.doneT || 0, pic: hasPic(x.id) })),
     assets: teamList('a_').filter((x) => seeA(x, u)).sort((a, b) => b.t - a.t).map((x) => ({ id: x.id, name: x.name, cat: x.cat, by: x.by, n: who(x.by), t: x.t, logo: x.logo && !(x.logo.end && now() >= x.logo.end) ? { at: x.logo.at, end: x.logo.end } : null, priv: x.priv && !(x.priv.at && now() >= x.priv.at) && !(x.logo && now() >= x.logo.at) ? { at: x.priv.at, withN: x.priv.with.map(who) } : null })), best: teamList('o_').sort((a, b) => (a.id < b.id ? 1 : -1)).map((x) => ({ m: x.id, who: x.who, n: who(x.who), msg: x.msg })),
     links: teamList('k_').sort((a, b) => b.t - a.t).map((x) => ({ id: x.id, name: x.name, url: x.url, by: x.by, n: who(x.by) })), log: ((C.team.l_log || {}).list || []).slice(-60).reverse().map((x) => ({ t: x.t, n: who(x.by), by: x.by, k: x.k, x: x.x, to: x.to })) };
-  return { ok: true, now: now(), me: u, boss: isOwner(u), reports: teamList('h_').filter((x) => isOwner(u) || x.by === u).sort((a, b) => b.t - a.t).slice(0, 80).map((x) => ({ id: x.id, by: x.by, n: who(x.by), text: x.text, url: x.url, pic: x.pic, t: x.t, read: x.read, re: x.re, msg: x.msg, seen: x.seen })), tut: !!C.team['s_' + u], ai: aiOn(), titles: TITLES, wait: isOwner(u) ? (C.team.l_first || {}).wait || [] : [], ...more, members: ids.map((id) => ({ id, n: nameOf(id), boss: isOwner(id), fix: isAdmin(id), w: workOf(id), role: (C.team['r_' + id] || { list: [] }).list, title: titleOf(id) })),
+  return { ok: true, now: now(), me: u, boss: isOwner(u), reports: teamList('h_').filter((x) => isOwner(u) || x.by === u).sort((a, b) => b.t - a.t).slice(0, 80).map((x) => ({ id: x.id, by: x.by, n: who(x.by), text: x.text, url: x.url, pic: x.pic, t: x.t, read: x.read, re: x.re, msg: x.msg, seen: x.seen })), tut: !!C.team['s_' + u], ai: aiOn(), titles: TITLES, wait: isOwner(u) ? (C.team.l_first || {}).wait || [] : [], ...more, members: ids.map((id) => ({ id, n: nameOf(id), m: isMascot(C.wallets[id].mascot) ? C.wallets[id].mascot : '', boss: isOwner(id), fix: isAdmin(id), w: workOf(id), role: (C.team['r_' + id] || { list: [] }).list, title: titleOf(id) })),
     tasks: teamList('t_').sort(byT).map((x) => Object.assign({}, x, { whoN: x.who ? nameOf(x.who) : '', cm: (x.cm || []).map((c) => Object.assign({ n: who(c.by) }, c)) })), ideas: teamList('i_').map((x) => ({ id: x.id, text: x.text, t: x.t, by: x.by, byN: nameOf(x.by), up: x.ups.length, mine: x.ups.includes(u) })).sort((a, b) => b.up - a.up || b.t - a.t),
-    chat: teamList('c_').sort(byT).slice(-80).map((x) => ({ id: x.id, by: x.by, n: nameOf(x.by), text: x.text, t: x.t })) };
+    chat: teamList('c_').sort(byT).slice(-80).map((x) => ({ id: x.id, by: x.by, n: nameOf(x.by), text: x.text, t: x.t })), events: teamList('e_').sort((a, b) => a.start - b.start).map((e) => ({ id: e.id, name: e.name, start: e.start, end: e.end, coins: e.gift.coins, theme: e.theme, cal: e.cal || 0, n: (C.plaza[e.id] || { n: 0 }).n })) };
 }
 /* 대장이 정한 첫 역할. 저장소가 공개라 아이디는 알아볼 수 없게 바꿔 적었어요. 서버가 켜질 때 딱 한 번만 넣고, 그 뒤에는 대장이 업무방에서 고쳐요 */
 const FIRST_ROLES = [
@@ -521,6 +625,15 @@ async function teamPost(act, b, u) {
     return Object.assign(teamView(u), { done: rows.length, miss });
   }
   else if (act === 'member-del') { boss(); const x = get('m_'); await drop('m_' + x.id); for (const k of ['w_', 'r_', 'j_', 's_']) if (C.team[k + x.id]) await drop(k + x.id); for (const a of teamList('a_')) if (a.priv && a.priv.with.includes(x.id)) { a.priv.with = a.priv.with.filter((q) => q !== x.id); await save('a_' + a.id, a); } for (const t of teamList('t_')) if (t.who === x.id) { t.who = ''; await save('t_' + t.id, t); } }
+  else if (act === 'event-add') { // 스타더스트를 주는 일이라 대장만 열 수 있어요
+    boss(); const name = line(b.name, 24), start = Math.floor(+b.start), end = Math.floor(+b.end), coins = Math.floor(+b.coins); if (!name) throw bad('이벤트 이름을 적어 주세요');
+    if (!(start > 0 && end > start && end > now())) throw bad('날짜를 다시 봐 주세요'); if (end - start > 62 * 864e5) throw bad('이벤트는 두 달까지 열 수 있어요'); if (start > now() + 400 * 864e5) throw bad('너무 먼 날이에요');
+    if (!(coins >= 1 && coins <= 3000)) throw bad('선물은 1~3000 스타더스트로 정해 주세요');
+    const hit = teamList('e_').find((e) => e.start < end && start < e.end); if (hit) throw bad('그때는 이미 「' + hit.name + '」이 있어요', 409);
+    const cal = Math.floor(+(b.cal || 0)); if (!(cal >= 0 && cal <= 25)) throw bad('선물 달력 문은 25개까지예요'); if (cal && dayStart(start) + (cal - 1) * 864e5 >= end) throw bad('선물 달력 문이 이벤트 날보다 많아요. 끝나는 날을 늘려 주세요');
+    const says = (Array.isArray(b.says) ? b.says : []).map((x) => line(x, 24)).filter(Boolean).slice(0, 6), id = 'x' + rid();
+    await save('e_' + id, { id, name, start, end, cal, theme: THEMES.includes(b.theme) ? b.theme : 'party', show: b.show !== false, gift: { n: line(b.gift, 12) || '이벤트 선물', coins }, goals: [{ n: 10, coins: 50 }, { n: 30, coins: 100 }, { n: 60, coins: 200 }, { n: 100, coins: 300 }], says: says.length ? says : SAYS });
+  } else if (act === 'event-del') { boss(); const x = get('e_'); await drop('e_' + x.id); if (C.plaza[x.id]) { delete C.plaza[x.id]; await store.del('plaza', x.id); } }
   /* 새 게임 정하기: 게임 올리고 투표(0) → 누가 만들지 투표(1) → 끝(2). 끝나면 프로젝트와 할 일이 저절로 생겨요 */
   else if (act === 'game-add') {
     let x = teamList('g_').find((q) => q.st < 2); if (x && x.st) throw bad('지금은 누가 만들지 정하는 중이에요. 끝나면 올려 주세요', 409); const name = line(b.name, 30), t = memo2(b.text, 300), pic = out ? '' : pick(26e4), mineN = x ? x.games.filter((q) => q.by === u).length : 0; if (!name || !t) throw bad('게임 이름과 설명을 적어 주세요');
@@ -558,6 +671,16 @@ async function teamPost(act, b, u) {
   else if (act === 'best-pick') { boss(); const m = str(b.m, 7), id = who(b.who), a = kst().slice(0, 7), c = new Date(Date.UTC(+a.slice(0, 4), +a.slice(5) - 2, 1)).toISOString().slice(0, 7); if (m !== a && m !== c) throw bad('이번 달이나 지난달만 뽑을 수 있어요'); if (!id) throw bad('팀원을 골라 주세요'); await save('o_' + m, { id: m, who: id, msg: line(b.msg, 80), t: now() }); await log('이달의 직원으로 뽑았어요', nameOf(id), id); }
   else throw bad('없는 주소예요', 404);
   return openView(u);
+}
+
+/* ───── 3D 본부: 지금 누가 어디 서 있는지 (메모리에만 두고 저장하지 않아요) ───── */
+const HQ = new Map(), num = (v, a, b) => { v = +v; return Number.isFinite(v) ? Math.max(a, Math.min(b, Math.round(v * 100) / 100)) : 0; };
+const lookOf = (id) => { const w = C.wallets[id] || {}, g = w.go, p = g && Array.isArray(g.pets) && g.pets.find((x) => x && x.i === g.main); return { m: isMascot(w.mascot) ? w.mascot : '', st: p && p.s === w.mascot ? Math.max(0, Math.min(2, p.e | 0)) : 0 }; };
+function hqMove(b, u) {
+  const f = +b.f === 2 && isTeam(u) ? 2 : 1, t = now(); if (b.bye) { HQ.delete(u); return { ok: true, list: [] }; }
+  HQ.set(u, { f, x: num(b.x, -20, 20), z: num(b.z, -20, 20), r: num(b.r, -10, 10), t }); const list = [];
+  for (const [id, p] of HQ) { if (t - p.t > 9000 || !C.wallets[id]) { HQ.delete(id); continue; } if (id !== u && p.f === f && list.length < 14) list.push(Object.assign({ id, n: nameOf(id), x: p.x, z: p.z, r: p.r, bd: wearOf(C.wallets[id]).bd }, lookOf(id))); }
+  return { ok: true, f, list };
 }
 
 /* ───── 요청 처리 ───── */
@@ -656,6 +779,8 @@ async function route(req, method, path, q, body, u, ip) {
     need(); const name = str(body.name, 16); if (!name) throw bad('이름을 적어 주세요');
     const w = wallet(u); w.name = name; await put('wallets', u, w); return ok();
   }
+  if (method === 'GET' && path === '/api/plaza') return plazaView(u);
+  if (method === 'POST' && path === '/api/hq') { need(); if (!limit(hits, 'hq|' + u, 240, 60000)) throw bad('조금 천천히 해 주세요', 429); return hqMove(body, u); }
   if (method === 'GET' && (path === '/api/logo' || path === '/api/logo/pic')) { const x = logoNow(); return !x ? { ok: true, v: '' } : Object.assign({ ok: true, v: x.id + '-' + x.logo.t, at: x.logo.at, end: x.logo.end }, path === '/api/logo/pic' ? { pic: x.logo.pic } : {}); }
   if (path === '/api/open' || path.startsWith('/api/open/')) {
     need(); await tickGames(); if (method === 'GET') return openView(u);
@@ -666,6 +791,7 @@ async function route(req, method, path, q, body, u, ip) {
     if (method === 'GET') return teamView(u);
     if (!limit(hits, 'team|' + u, 150, 60000)) throw bad('조금 천천히 해 주세요', 429); return teamPost(path.slice(10), body, u);
   }
+  if (method === 'POST' && path.startsWith('/api/plaza/')) { need(); if (!limit(hits, 'plaza|' + u, 30, 60000)) throw bad('조금 천천히 해 주세요', 429); return plazaPost(path.slice(11), body, u); }
   if (method === 'GET' && path === '/api/chat') {
     const after = Math.max(0, Math.floor(+q.get('after') || 0));
     const msgs = Object.keys(C.chat).map((id) => C.chat[id]).filter((m) => m.s > after).sort((a, b) => a.s - b.s).slice(-100);
@@ -868,10 +994,10 @@ async function route(req, method, path, q, body, u, ip) {
     adm(); const g = C.games[str(body.g, 80)]; if (!g) throw bad('없는 게임이에요', 404);
     g.official = !!body.official; if (g.official) g.ownerName = 'KS STUDIO'; await put('games', body.g, g); return ok();
   }
-  if (method === 'GET' && path === '/api/admin/export') { adm(); return { docs: COLS.concat('team').flatMap((col) => Object.keys(C[col]).filter((id) => { const a = col === 'team' && /^[ay]_/.test(id) && C.team['a_' + id.slice(2)]; return !a || seeA(a, u); }).map((id) => ({ col, id, data: C[col][id] }))) }; }
+  if (method === 'GET' && path === '/api/admin/export') { adm(); return { docs: COLS.concat('plaza', 'mail', 'team').flatMap((col) => Object.keys(C[col]).filter((id) => { const a = col === 'team' && /^[ay]_/.test(id) && C.team['a_' + id.slice(2)]; return !a || seeA(a, u); }).map((id) => ({ col, id, data: C[col][id] }))) }; }
   if (method === 'POST' && path === '/api/admin/import') { // 백업 파일 불러오기 (같은 id는 덮어써요)
     adm(); if (!isOwner(u)) throw bad('백업 불러오기는 메인 어드민만 할 수 있어요', 403); const docs = Array.isArray(body.docs) ? body.docs : []; let n = 0;
-    for (const d of docs) if (d && COLS.concat('team').indexOf(d.col) >= 0 && typeof d.id === 'string' && d.data && typeof d.data === 'object') { await put(d.col, d.id, d.data); n++; }
+    for (const d of docs) if (d && COLS.concat('plaza', 'mail', 'team').indexOf(d.col) >= 0 && typeof d.id === 'string' && d.data && typeof d.data === 'object') { await put(d.col, d.id, d.data); n++; }
     return ok({ count: n });
   }
   throw bad('없는 주소예요', 404);
@@ -901,7 +1027,7 @@ const server = http.createServer((req, res) => {
   req.on('data', (c) => { size += c.length; if (size > maxBody) { req.destroy(); } else chunks.push(c); });
   req.on('end', async () => {
     try {
-      if (req.method !== 'GET' && !url.pathname.startsWith('/api/go/') && !limit(hits, 'w|' + ip, +process.env.WRITE_LIMIT || 120, 60000)) throw bad('요청이 너무 많아요', 429);
+      if (req.method !== 'GET' && !url.pathname.startsWith('/api/go/') && url.pathname !== '/api/hq' && !limit(hits, 'w|' + ip, +process.env.WRITE_LIMIT || 120, 60000)) throw bad('요청이 너무 많아요', 429);
       let body = {};
       if (chunks.length) { try { body = JSON.parse(Buffer.concat(chunks).toString()); } catch (e) { throw bad('요청 형식이 올바르지 않아요'); } }
       const auth = req.headers.authorization || '', u = verify(auth.startsWith('Bearer ') ? auth.slice(7) : '');
@@ -929,6 +1055,7 @@ async function boot() {
   /* 새 규칙(신화 돌려보내기, 레벨 25쯤으로)을 접속 안 한 사람에게도 한 번만 적용해요 */
   let fixed = 0; for (const [u, w] of Object.entries(C.wallets)) if (w && w.go && !(w.go.mz && w.go.lz)) try { GO.G(u); await put('wallets', u, w); fixed++; } catch (e) { console.error('새 규칙 적용 실패', e.message); }
   if (fixed) console.log('새 규칙을 ' + fixed + '명에게 적용했어요');
+  for (const k of Object.keys(C.mail)) if (now() - C.mail[k].t > MAIL_KEEP) { delete C.mail[k]; await store.del('mail', k); }
   for (const k of Object.keys(C.chat)) chatSeq = Math.max(chatSeq, C.chat[k].s || 0);
   if (ADMIN_PASSWORD && !C.accounts[ADMIN_ID]) {
     const salt = crypto.randomBytes(8).toString('hex');
@@ -943,4 +1070,4 @@ async function boot() {
   console.log('ksstudio server on ' + PORT + ' · store=' + store.kind + ' · docs=' + rows.length);
 }
 if (require.main === module) boot().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { boot, server, C, store, GO, firstRoles, firstTitles, firstTasks, addJobs, mythGifts, mythSwaps, AI, roleKey };
+module.exports = { boot, server, C, store, GO, firstRoles, firstTitles, firstTasks, addJobs, mythGifts, mythSwaps, AI, roleKey, EVENTS, CALS };
