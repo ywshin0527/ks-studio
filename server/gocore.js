@@ -996,7 +996,15 @@ function create(env) {
     const all = Object.keys(SP).filter((s) => SP[s].rar === 5), left = all.filter((s) => !g.pets.some((p) => p.s === s)), L2 = left.length ? left : all, p = mk(L2[Math.min(L2.length - 1, Math.floor(rnd() * L2.length))], lv);
     g.gf.push(no, no + ':' + lv); g.pets.push(p); if (g.team.length < 3) g.team.push(p.i); dex(g, p); return p;
   }
-  return { call, G, me, live, battles, rooms, codes, L, giftMyth };
+  /* 선물한 신화를 다른 신화로 한 번만 바꿔요. 레벨, 팀 자리, 보주는 그대로예요. 레이드로 얻은 50레벨 신화는 안 건드려요 */
+  function swapMyth(u, no, ids, lv) {
+    const g = G(u); g.gf = g.gf || []; if (g.gf.includes(no)) return null; g.gf.push(no);
+    const q = g.pets.filter((p) => SP[p.s] && SP[p.s].rar === 5 && p.lv < LV).sort((a, b) => b.lv - a.lv).pop(); if (q && ids.includes(q.s)) return q;
+    const left = ids.filter((s) => !g.pets.some((p) => p.s === s)), L2 = left.length ? left : ids, s = pick(L2);
+    if (!q) { const p = mk(s, lv); g.pets.push(p); if (g.team.length < 3) g.team.push(p.i); dex(g, p); return p; }
+    const o = q.s; q.s = s; q.e = stageOf(s, q.lv); if (g.dex[o] && g.dex[o][0] <= 1 && !g.pets.some((p) => p.s === o)) delete g.dex[o]; dex(g, q); return q;
+  }
+  return { call, G, me, live, battles, rooms, codes, L, giftMyth, swapMyth };
 }
 return { HID, BELL, SIG, SKYI, skyB, skyR, skyArc, hidH, hidOf, hidOk, hidFloor, TOUGH, WALL, needS, stonesOf, XM, XMAS_IDS, xmDate, xgifts, BLD, SPOT, MED, CASES, caseOf, TOWNS, FOLK, BADGE, RULE, inTown, townAt, roadDa, npcLv, PONDS, RACE, RINGS, digs, DAILY, STAMP, BADGES, LV, SHOP, SP, REPS, WILD_IDS, SECRET, FX, SFX, SK, TRAIT, CAVES, croom, cmaze, ghostAt, mythAt, mythMv, CGUARD, legendsOf, mythsOf, MYTH, LEGD, CAVEN, VER, RLV, CLV, CDAY, candyCost, HOME, FURN, SKIN, FOOD, heartOf, rivalAt, RAR, RCOL, TYPES, ADV, eff, stageOf, hOf, szName, rideOf, swimOf, SEA, ISLES, seaAt, petNeed, tlNeed, ARMS, ORBS, ORBV, orbText, ORBSK, orbFit, orbMove, orbSay, OKEYS, R0, R1, SX, zoneAt, STOPS, GATES, LOBBY, LEGEND, RAIDT, legendOn, NPCS, HOLE, TRADER, LAB, ROOM, PED, STORY, AR, inAtk, moves, stats, create };
 });
