@@ -2,7 +2,7 @@
 process.env.GO_LEGEND = '1'; // 전설 레이드가 열려 있을 때도 검사해요
 // 서버 규칙 자동 점검: STORE=memory 로 서버를 띄우고 실제 요청을 보내 봐요.  실행: node test.js
 process.env.STORE = 'memory'; process.env.PORT = '0'; process.env.ADMIN_ID = 'boss'; process.env.ADMIN_PASSWORD = 'adminpw1';
-{ const Z = require('./gocore'), mk = Z.create; Z.create = (e) => mk(Object.assign({ xmas: false, morph: 0 }, e)); } // 날짜와 우연에 흔들리지 않게
+{ const Z = require('./gocore'), mk = Z.create; Z.create = (e) => mk(Object.assign({ xmas: false, ny: false, morph: 0 }, e)); } // 날짜와 우연에 흔들리지 않게
 process.env.TOKEN_SECRET = 'test-secret'; process.env.KART_COOLDOWN_MS = '0'; process.env.BATTLE_DAILY = '2'; process.env.WRITE_LIMIT = '2000'; process.env.GO_LUCK = '1'; process.env.SUB_ADMINS = 'lk_studio'; // 보조 어드민 기능 시험용
 const assert = require('assert');
 const { boot, server, C, EVENTS, CALS, GO } = require('./server');
@@ -235,10 +235,10 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
   const go = (act, b, tk) => call(act === 'me' ? 'GET' : 'POST', '/api/go/' + act, act === 'me' ? null : b || {}, tk);
   const join = async (id, m) => { const tk = (await call('POST', '/api/signup', { id, pw: 'pw1234' })).j.token; await call('POST', '/api/mascot', { id: m || 'doldol' }, tk); return tk; };
   await t('탐험: 규칙집과 화면 목록이 같고, 대표만 처음에 고를 수 있고, 이상한 요청은 막음', async () => {
-    const { KSWILD } = require('../go/wild.js'); assert.deepStrictEqual(KSWILD.list.map((m) => m.id + m.type + m.rar + m.evo).sort(), K.WILD_IDS.concat(K.XMAS_IDS).map((id) => id + K.SP[id].type + K.SP[id].rar + K.SP[id].evo).sort());
+    const { KSWILD } = require('../go/wild.js'); assert.deepStrictEqual(KSWILD.list.map((m) => m.id + m.type + m.rar + m.evo).sort(), K.WILD_IDS.concat(K.XMAS_IDS, K.NY_IDS).map((id) => id + K.SP[id].type + K.SP[id].rar + K.SP[id].evo).sort());
     const gg = (await call('POST', '/api/signup', { id: 'gogo', pw: 'pw1234' })).j.token;
     assert.strictEqual((await go('look')).s, 401); assert.strictEqual((await go('look', {}, gg)).s, 400);
-    for (const id of K.WILD_IDS.concat(K.XMAS_IDS)) assert.strictEqual((await call('POST', '/api/mascot', { id }, gg)).s, 400, id);
+    for (const id of K.WILD_IDS.concat(K.XMAS_IDS, K.NY_IDS)) assert.strictEqual((await call('POST', '/api/mascot', { id }, gg)).s, 400, id);
     await call('POST', '/api/mascot', { id: 'doldol' }, gg); const me = (await go('me', null, gg)).j.me; assert.strictEqual(me.pets.length, 1); assert.strictEqual(me.pets[0].s, 'doldol'); assert.strictEqual(me.main, me.pets[0].i);
     for (const a of ['constructor', '__proto__', 'nope']) assert.strictEqual((await go(a, {}, gg)).s, 404);
     assert.strictEqual((await go('look', { x: K.SX, z: 0 }, gg)).s, 403); // 숨은 곳은 찾아야 갈 수 있어요
@@ -462,6 +462,19 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
     assert.strictEqual((await call('POST', '/api/delete-account', { pw: 'second1' }, a)).s, 200);
     assert.strictEqual((await call('POST', '/api/login', { id: 'alice', pw: 'second1' })).s, 401);
     assert.ok(!(await call('GET', '/api/data', null, admin)).j.data.games.some((g) => g.owner === 'alice')); // 올린 게임도 같이 지워짐
+  });
+  await t('새해 잔치: 기간, 세배, 연, 윷놀이, 소원, 해맞이 북', async () => {
+    const K = require('./gocore'); let T = Date.UTC(2026, 11, 31, 14, 59), n = 0; const W = {}, c = K.create({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 0, mascot: 'hexa' }), save() {}, now: () => T, rid: () => 'y' + ++n, bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0, xmas: undefined, ny: undefined, morph: 0 }), ny = () => c.call('a', 'me', {}).me.ny, at = { ...K.NY.at }, call = (k, o) => c.call('a', 'ny', { k, ...at, ...o });
+    assert.strictEqual(ny().on, 0); assert.throws(() => call('bow'), /끝났/); T += 60000; assert.strictEqual(ny().on, 1);
+    c.call('a', 'skin', { c: 4 }); assert.strictEqual(c.G('a').look.c, 2); const r = call('bow'); assert.ok(r.got.hat && r.got.orb && W.a.coins >= 100); assert.throws(() => call('bow'), /내일/); c.call('a', 'skin', { c: 4 }); assert.strictEqual(c.G('a').look.c, 4);
+    const ks = K.nyKites(Math.floor((T + 324e5) / 864e5)); assert.strictEqual(ks.length, 5); ks.forEach((p, i) => { const q = K.kiteAt(p, i, T / 1000); assert.ok(Math.hypot(q.x, q.z) > 30); call('kite', { n: i, x: q.x, z: q.z }); }); assert.throws(() => call('kite', { n: 0, ...ks[0] }), /이미/); assert.strictEqual(ny().c, 18);
+    assert.deepStrictEqual([K.yutGo(0, 5), K.yutGo(5, 5), K.yutGo(10, 4), K.yutGo(23, 5), K.yutGo(4, 3), K.yutGo(18, 5), K.yutGo(25, 2)], [[1, 2, 3, 4, 5], [21, 22, 23, 24, 25], [28, 29, 23, 26], [26, 27, 20], [5, 6, 7], [19, 20], [15, 16]]);
+    /* 윷놀이 30판: 늘 끝나고, 상은 하루 세 판만 */
+    let won = 0; const c0 = ny().c; for (let k = 0; k < 30; k++) { call('yut'); let g = null; for (let s = 0; s < 400 && !g; s++) { const y = c.G('a').ny.y; if (!y.r) { assert.throws(() => call('move', { i: 0 }), /던져/); call('throw'); assert.throws(() => call('throw'), /옮겨/); } const i = y.m[0] === 20 ? 1 : y.m[1] === 20 ? 0 : s % 2, j = call('move', { i }); assert.ok(j.m.concat(j.f).every((p) => p >= 0 && p <= 29)); g = j.got; } assert.ok(g); won += g.win; assert.strictEqual(g.c > 0, k < 3); } assert.ok(won > 4 && won < 27, won); assert.ok(ny().c >= c0 + 6 && ny().c <= c0 + 15);
+    call('wish', { n: 2 }); assert.ok(c.G('a').buf.star2 > T); assert.throws(() => call('wish', { n: 1 }), /내일/); assert.throws(() => call('buy', { id: 'toString' }), /없는/);
+    const g = c.G('a'); g.ny.c = 30; g.pets[0].lv = 40; call('buy', { id: 'nlamp' }); assert.strictEqual(g.home.own.nlamp, 1); assert.throws(() => c.call('a', 'home', { k: 'buy', id: 'nlamp' }), /떡국/); const b = call('sun').battle; assert.strictEqual(b.foe.team[0].s, 'samjogo'); assert.strictEqual(ny().c, 5); assert.strictEqual(ny().sun, 1); c.call('a', 'act', { k: 'run' });
+    const seen = { x: 0, n: 0 }; for (let i = 0; i < 60; i++) { c.L('a').list = []; c.call('a', 'look', { x: 0, z: 90 }).list.forEach((s) => { const d = K.SP[s.s]; if (d.xm) { assert.ok(d.rar < 4); seen[d.ny ? 'n' : 'x']++; } }); } assert.ok(seen.x > 10 && seen.n > 10);
+    T = Date.UTC(2027, 1, 1); assert.strictEqual(ny().on, 0); for (let i = 0; i < 20; i++) { c.L('a').list = []; c.call('a', 'look', { x: 0, z: 90 }).list.forEach((s) => assert.ok(!K.SP[s.s].xm)); }
   });
   await t('크리스마스: 기간, 선물, 가게, 고요한 밤의 종, 전설로 변신', async () => {
     const K = require('./gocore'); let T = Date.UTC(2026, 11, 25, 3), n = 0; const W = {}, mk = (o) => K.create(Object.assign({ wallet: (u) => W[u] || (W[u] = { name: u, coins: 0, mascot: 'hexa' }), save() {}, now: () => T, rid: () => 'x' + ++n, bad: (m, s) => Object.assign(Error(m), { s }), main() {}, spawnMs: 0 }, o)), c = mk({ xmas: undefined }), xm = () => c.call('a', 'me', {}).me.xm;

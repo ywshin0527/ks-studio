@@ -53,6 +53,13 @@ const D = {
   yangmalnyang: ['#ffa94d #e02b3c #ffd23f n C Es G'],
   nunsongyeou: ['#dcebff #5f9cf0 #bff4ff q Mc Ts* Ec G'],
   poinryong: ['#1f8f52 #ef3347 #ffe08a b Wl* Mp* Kp* Ha'],
+  /* 새해 */
+  haedodi: ['#ff8f2a #ffe27a #ffd23f t Wi Fi* X'],
+  tteokgukong: ['#dfeaff #3f74d9 #e0fbff n L o'],
+  kkachiseol: ['#2b3560 #ef3347 #7ae7ff b Wf* Kl G'],
+  yeonnari: ['#fff1d6 #ef3347 #ffe14d n Wb o'],
+  bokjumi: ['#d9264f #ffd23f #fff2a8 n Wp L o'],
+  samjogo: ['#241a3a #ffb02e #ffd23f k Wi* Ti* Fi* X'],
   hwaryang: ['#e8472f #ffe08a #ffb02e q Mi Ti Fi', '#a3182f #ffcf4a #ff7a1a q Mi* Wi Ti* Hd B'],
   chotto: ['#f7a8d0 #ffd76a #ffb02e t Kp Wi L Fi'],
   maekomi: ['#c81e3a #3fae5f #ff8a2e t Wd Hd Si Ti'],

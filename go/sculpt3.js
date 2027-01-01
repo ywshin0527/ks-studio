@@ -1,6 +1,6 @@
 /* 크리스마스 케스몬. 도구는 sculpt.js 것을 빌려 써요. 앞 +z, 위 +y, 발바닥 y=0 */
 export function xmas(t) {
-  const { T, hex, blob, tint, horn, ball, mir, at, rot, sc, grad, dye, sq, lathe, tube, rope, slab, star, lump, leaf, heart, coneEar, quad, biped, dragon, round, stub, INK } = t;
+  const { T, hex, blob, tint, horn, ball, mir, at, rot, sc, grad, dye, sq, lathe, tube, rope, slab, star, lump, leaf, flower, heart, coneEar, quad, biped, dragon, round, stub, INK } = t;
   const PI = Math.PI, sin = Math.sin, cos = Math.cos, merge = (L) => T.mergeGeometries(L.map((g) => { g.deleteAttribute('uv'); return g; })), ring = (r, w, c, y) => at(tint(new T.TorusGeometry(r, w, 10, 34), c).rotateX(PI / 2), 0, y || 0, 0);
   const RED = '#e02b3c', DRED = '#a8152b', SNOW = '#fbfdff', GREEN = '#1f8f52', GOLD = '#fbbf24', BULB = ['#ff5a6e', '#ffd84d', '#5fe08a', '#5fc8ff', '#ff9df0'];
   /* 산타 모자: 옆으로 폭 접혀요 */
@@ -11,7 +11,44 @@ export function xmas(t) {
   const bell = (s) => merge([ball(0, 0, 0, .075, .075, .075, GOLD), rot(tint(new T.TorusGeometry(.076, .012, 6, 20), '#fde68a'), PI / 2), sq(.01, .03, .03, 4, '#6b3f0a').translate(0, -.035, .055), ball(0, .08, 0, .02, .02, .02, '#d99a1b')]).scale(s, s, s);
   const antler = (s, c) => { const L = [horn([[0, 0, 0], [.12, .2, -.02], [.17, .4, 0], [.13, .58, .04]], .042, c, 12), horn([[.12, .2, -.02], [.24, .28, .04], [.29, .4, .07]], .032, c, 7), horn([[.165, .38, 0], [.06, .48, .04], [.03, .57, .07]], .028, c, 7)]; return merge(L).scale(s, s, s); };
   const flake = (r, w, c) => { const L = []; for (let i = 0; i < 6; i++) { const a = i * PI / 3, p = (q, b) => [cos(a + (b || 0)) * q, sin(a + (b || 0)) * q, 0]; L.push(rope([[0, 0, 0], p(r)], w, c, 3), rope([p(r * .55), p(r * .85, .3)], w * .8, c, 3), rope([p(r * .55), p(r * .85, -.3)], w * .8, c, 3)); } return merge(L); };
+  /* 복주머니: 입구를 꽉 묶은 둥근 주머니 */
+  const pouch = (s, c, c2) => { const g = lump(.5, .46, .44, c, (a, y) => 1 + .035 * Math.max(0, y + .1) * cos(a * 12) - .1 * Math.max(0, y - .3), 60); return merge([grad(g, c2 || c, c), at(lathe([[.2, 0], [.17, .05], [.25, .16], [.34, .27], [.3, .28], [0, .2]], c, 40), 0, .36, 0), at(ring(.2, .035, GOLD), 0, .41, 0)]).scale(s, s, s); };
   return {
+    /* 새해 친구들: 해돋이 병아리 */
+    haedodi(k) {
+      const A = '#ffb02e'; k.body(grad(blob([[[0, .42, 0], [0, .5, .02], .4, .38, A], [[0, .5, -.3], [0, .62, -.44], .12, .06, A]], .05, .07), '#ffe27a', '#ff8a2e')); k.body(at(sq(.24, .22, .1, 2.2, '#fff6dc'), 0, .4, .32));
+      for (let i = 0; i < 13; i++) { const a = -1.75 + i * 3.5 / 12, l = (i % 2 ? .17 : .27) * Math.sqrt(k.G); k.glow(at(rot(sc(coneEar(.07, l, .05, i % 2 ? '#ff6a2e' : '#ffd23f'), 1), 0, 0, -a), sin(a) * .42, .5 + cos(a) * .4, -.12)); }
+      k.add(at(horn([[0, 0, 0], [0, -.01, .07], [0, -.03, .13]], .065, '#ff7a1a', 8), 0, .55, .37)); const w = blob([[[0, 0, 0], [.17, -.08, -.02], .09, .06, '#ffc24a'], [[.17, -.08, -.02], [.25, 0, -.04], .06, .035, '#ff8a2e']], .03, .03); k.wing(w, .36, .5, 0);
+      k.leg(.13, .03, '#ff7a1a', { r: .07, h: .12 }); k.look({ y: .68, gap: .15, e: 'dot', m: 0, blush: '#ff7f6a' }); k.seat = [0, .85, -.05]; k.hop = 1; if (k.st) for (const s of [-1, 1]) k.add(at(sc(sq(.12, .035, .1, 2, '#ffffff', 18), 1), s * .33, .09, .2), at(sq(.09, .03, .08, 2, '#ffe3ec', 18), s * .44, .07, .12));
+    },
+    /* 떡국 그릇 */
+    tteokgukong(k) {
+      k.body(at(grad(lathe([[0, 0], [.2, 0], [.22, .05], [.2, .08], [.36, .2], [.47, .4], [.5, .56], [.53, .58], [.5, .6], [0, .56]], '#f4f8ff', 44), '#ffffff', '#b9d4f4'), 0, .04, 0)); k.add(at(ring(.512, .022, '#3f74d9'), 0, .615, 0), at(ring(.27, .016, '#3f74d9'), 0, .17, 0)); k.add(at(sq(.475, .03, .475, 2, '#fff4d8', 36), 0, .625, 0));
+      for (const [x, z, r, t] of [[-.2, .12, .3, .1], [.16, .18, -.25, -.15], [.02, -.02, .15, .3], [-.24, -.16, -.3, .2], [.25, -.1, .3, -.2], [0, -.27, -.2, 0], [-.02, .3, .32, .05]]) k.add(at(rot(sq(.135, .03, .095, 2.4, '#ffffff', 20), r, t * 4, t), x, .68, z)); for (const [x, z, a, c] of [[.1, .06, .5, '#ffd23f'], [-.1, -.06, -.6, '#ffd23f'], [.05, -.14, 1.2, '#2f9e5a'], [-.14, .26, .3, '#2f9e5a'], [.28, .08, -.8, '#2f9e5a']]) k.add(at(rot(sq(.085, .016, .024, 3, c, 14), 0, a, 0), x, .715, z)); for (const [x, z] of [[.18, -.02], [-.3, 0], [.0, .17]]) k.add(ball(x, .72, z, .024, .018, .024, '#e0392b'));
+      for (const s of [-1, 1]) k.glow(rope([[s * .12, .84, -.05], [s * .12 + .05, .94, -.05], [s * .12 - .03, 1.04, -.05], [s * .12 + .03, 1.14 + k.st * .1, -.05]], .018, '#ffffff', 12)); if (k.st) { k.add(rope([[.24, .7, -.1], [.46, 1.06, -.22]], .024, '#c98a3f', 4), rope([[.31, .7, -.06], [.55, 1.02, -.14]], .024, '#c98a3f', 4)); k.both(at(flower(.5, '#ff8fb3'), .4, .3, .3)); }
+      k.leg(.16, .05, '#3f74d9', { r: .08, h: .1 }); k.arm(.38, .42, .06, '#dbe9fb', { r: .06, l: .13 }); k.look({ y: .4, gap: .15, e: 'big', c: '#3f74d9', m: 'open', blush: '#ff9db3' }); k.seat = [0, .85, -.05];
+    },
+    /* 반가운 소식 까치 */
+    kkachiseol(k) {
+      const N = '#232a4a', B = '#3f6fd6'; k.body(blob([[[0, .4, -.03], [0, .72, 0], .31, .28, N], [[0, .36, .12], [0, .48, .13], .23, .2, '#ffffff'], [[-.06, .8, .05], [.06, .8, .05], .27, .27, N], [[0, .32, -.22], [0, .34, -.38], .13, .06, N]], .045, .05));
+      k.add(at(rot(horn([[0, 0, 0], [0, -.01, .1], [0, -.05, .2]], .06, '#3a3550', 8), 0), 0, .78, .29)); const f = []; for (let i = -2; i <= 2; i++) f.push(rot(blob([[[0, 0, 0], [0, .1, -.5 * k.G + Math.abs(i) * .06], .05, .045, i % 2 ? B : N]], .03, .02), 0, i * .17, 0)); k.tail(merge(f), 0, .36, -.32);
+      const w = blob([[[0, 0, 0], [.2, -.1, -.05], .11, .1, '#ffffff'], [[.2, -.1, -.05], [.36, -.26, -.14], .09, .045, B], [[.06, -.12, -.06], [.25, -.3, -.14], .07, .04, N]], .03, .03); k.wing(w, .25, .6, -.02);
+      /* 목에는 색동 띠, 머리에는 빨간 댕기 */ k.add(at(ring(.25, .045, RED), 0, .6, .03)); ['#ffd23f', '#3fae5f', '#3f74d9'].forEach((c, i) => k.add(at(rot(sq(.05, .032, .025, 4, c, 14), .2, 0, 0), .1, .53 - i * .06, .3))); k.add(at(bow(.95, RED), .0, 1.08, -.0)); if (k.st) for (const s of [-1, 1]) k.add(at(rot(leaf(.3, '#3fae5f', '#c9f59a'), -.2, 0, -s * .7), s * .1, 1.05, -.1));
+      k.leg(.12, .03, '#4a4560', { r: .06, h: .14 }); k.look({ y: .88, gap: .13, e: 'big', c: '#ffc83d', m: 0, blush: '#ff8fa8' }); k.seat = [0, .95, -.1];
+    },
+    /* 방패연 */
+    yeonnari(k) {
+      const W = .42, H = .5; k.body(at(sq(W, H, .07, 7, '#fffaf0', 44), 0, .78, 0)); const P = (w, h, c, x, y, z) => at(sq(w, h, .012, 7, c, 18), x, y, z === undefined ? .066 : z); k.add(P(.4, .075, RED, 0, 1.2, .05), P(.13, .08, '#2f6fd6', -.27, .36, .055), P(.13, .08, '#ffd23f', 0, .36, .055), P(.13, .08, '#3fae5f', .27, .36, .055)); k.add(at(ring(.3, .03, '#2b2350').rotateX(PI / 2), 0, .82, .05)); k.add(rope([[-.4, 1.25, -.06], [.4, .32, -.06]], .018, '#c99a5a', 4), rope([[.4, 1.25, -.06], [-.4, .32, -.06]], .018, '#c99a5a', 4));
+      for (const s of [-1, 0, 1]) { const L = []; for (let i = 0; i < 6; i++) L.push([[s * .24 + sin(i * 1.1) * .06, -.1 * i, -.07 * i], [s * .24 + sin((i + 1) * 1.1) * .06, -.1 * (i + 1), -.07 * (i + 1)], .045, .04, [RED, '#ffd23f', '#3f74d9'][(i + s + 1) % 3]]); k.tail(blob(L.slice(0, 4 + k.st * 2), .03, .02), 0, .34, -.02); }
+      k.arm(.72, .4, .02, '#fff1d6', { r: .05, l: .17, up: 1 }); if (k.st) { k.both(at(rot(merge([rope([[0, 0, 0], [.1, .24, 0]], .02, '#c99a5a', 3), at(star(.1, .05, '#ffe14d'), .12, .32, 0)]), 0, 0, -.2), .3, 1.24, 0)); k.glow(at(slab(null, .02, '#ffe14d', .004, (h) => { h.moveTo(.03, .1); h.lineTo(-.05, -.01); h.lineTo(0, -.01); h.lineTo(-.03, -.1); h.lineTo(.05, .02); h.lineTo(0, .02); h.closePath(); }), 0, 1.2, .085)); }
+      k.look({ y: .86, gap: .15, e: 'big', c: '#f5b400', m: 'open', blush: '#ff8fa8' }); k.seat = [0, 1.25, -.02]; k.hop = .7; k.base.length = 1;
+    },
+    /* 복주머니 */
+    bokjumi(k) {
+      const c = k.st ? '#c81e4a' : '#e8365a'; k.body(at(pouch(1, c, '#ff6f8a'), 0, .5, 0)); for (const s of [-1, 1]) { k.add(rope([[s * .15, .92, .16], [s * .3, .86, .28], [s * .36, .7, .32]], .022, GOLD, 8), ball(s * .36, .66, .33, .045, .045, .045, GOLD), at(sq(.03, .07, .03, 4, '#ffe08a', 12), s * .36, .58, .33)); }
+      k.add(at(rot(merge([flower(.62, '#ffffff', GOLD)]), -.35, 0, 0), 0, .955, .24)); ['#3f74d9', '#ffd23f', '#3fae5f'].forEach((q, i) => k.add(k.stick(sq(.035, .05, .012, 4, q, 12), -.24 + i * .09, .25, .002), k.stick(sq(.035, .05, .012, 4, q, 12), .24 - i * .09, .25, .002))); if (k.st) { for (const [x, y, z, r] of [[-.16, 1.2, 0, .3], [.14, 1.24, -.04, -.3], [0, 1.34, 0, 0]]) k.glow(at(rot(tint(new T.CylinderGeometry(.1, .1, .03, 28), '#ffd84d'), PI / 2, 0, r), x, y, z)); }
+      k.leg(.15, .05, c, { r: .09, h: .12 }); k.arm(.48, .42, .06, '#ff6f8a', { r: .06, l: .14, up: 1 }); k.look({ y: .56, gap: .15, e: 'dot', m: 'cat', blush: '#ffb3c8' }); k.seat = [0, 1.1, -.05]; k.hop = 1;
+    },
     /* 코가 빛나는 아기 사슴 */
     rudolkong(k) {
       quad(k, { a: '#b87445', b: '#fff0d8', foot: '#6b3f2a', nose: '#b87445', head: .32, face: { e: 'big', c: '#7a4a2b', m: 'smile' }, paint: (p, c, n) => (n[1] > .2 && p[2] < .1 && p[1] < .75 && sin(p[0] * 34) * sin(p[2] * 30 + 1) > .62 ? hex('#ffe3bd') : null) });
