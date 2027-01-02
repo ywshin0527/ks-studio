@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KS STUDIO 숏폼</title>
+<meta name="description" content="KS STUDIO가 만든 짧은 영상을 위아래로 넘겨 보는 곳">
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="shorts.css?v=1">
+</head>
+<body>
+<header><a class="br" href="../#home" aria-label="KS STUDIO로 돌아가기"><img src="logo.svg" alt="" width="34" height="34"><b>숏폼</b></a><button id="snd" type="button" aria-pressed="false">소리 켜기</button></header>
+<main id="feed" tabindex="0" aria-label="숏폼 영상 목록"></main>
+<nav id="ud" aria-label="영상 넘기기"><button type="button" data-d="-1" aria-label="앞 영상"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button type="button" data-d="1" aria-label="다음 영상"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></nav>
+<div id="say" role="status"></div>
+<script src="list.js?v=1"></script>
+<script src="shorts.js?v=1"></script>
+</body>
+</html>
